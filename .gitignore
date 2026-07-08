@@ -1,0 +1,42 @@
+# Data directories
+data/
+audio/
+video/
+trash/
+imagej/
+
+# Model files
+models/
+
+# Test results
+test_results/
+test_results_bomb/
+test_results_bomb_real/
+test_results_imn/
+
+# AutoDL config
+.autodl/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Logs
+*.log
+*.out
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Temp files
+*.tmp
+*.temp
+
+# Virtual environment
+venv/
+.env/

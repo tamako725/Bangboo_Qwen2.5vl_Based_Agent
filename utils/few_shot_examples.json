@@ -1,0 +1,542 @@
+[
+  {
+    "id": "M1U0I0E0_001",
+    "scenario": "ACTIVE_ATTENTION",
+    "image_description": "房间内安静，人类坐在远处看书，没有看向机器人",
+    "speech_text": "",
+    "expected_output": {
+      "action_class": "M1U0I0E0",
+      "delta_E": -1,
+      "delta_U": -1,
+      "delta_I": -1,
+      "reason": "机器人主动安静观察周围环境，缓慢转头看四周，无特定关注目标",
+      "confidence": 0.85,
+      "image_analysis": "房间内安静，人类坐在远处看书，没有看向机器人，处于专注状态"
+    }
+  },
+  {
+    "id": "M1U0I0E1_001",
+    "scenario": "ACTIVE_ATTENTION",
+    "image_description": "窗外传来鸟鸣声，窗帘微微飘动，人类正在专注工作",
+    "speech_text": "",
+    "expected_output": {
+      "action_class": "M1U0I0E1",
+      "delta_E": 1,
+      "delta_U": 0,
+      "delta_I": 0,
+      "reason": "机器人听到环境声音后主动好奇探索，快速转头关注环境变化",
+      "confidence": 0.88,
+      "image_analysis": "窗外传来鸟鸣声，窗帘微微飘动，人类正在专注工作，没有注意到周围变化"
+    }
+  },
+  {
+    "id": "M1U0I0E1_002",
+    "scenario": "ACTIVE_ATTENTION",
+    "image_description": "房间角落有一只小猫走过，人类并未注意到",
+    "speech_text": "",
+    "expected_output": {
+      "action_class": "M1U0I0E1",
+      "delta_E": 2,
+      "delta_U": -1,
+      "delta_I": 0,
+      "reason": "机器人主动注意到移动的小猫，快速转头好奇观察非用户目标",
+      "confidence": 0.92,
+      "image_analysis": "房间角落有一只小猫走过，人类并未注意到，仍在进行自己的活动"
+    }
+  },
+  {
+    "id": "M1U0I1E0_001",
+    "scenario": "ACTIVE_ATTENTION",
+    "image_description": "人类坐在沙发上休息，偶尔看向机器人方向",
+    "speech_text": "",
+    "expected_output": {
+      "action_class": "M1U0I1E0",
+      "delta_E": 0,
+      "delta_U": -1,
+      "delta_I": 1,
+      "reason": "机器人主动温柔注视用户，缓慢转头看向用户并保持眼神交流",
+      "confidence": 0.87,
+      "image_analysis": "人类坐在沙发上休息，偶尔看向机器人方向，表现出轻微的关注"
+    }
+  },
+  {
+    "id": "M1U0I1E0_002",
+    "scenario": "ACTIVE_ATTENTION",
+    "image_description": "人类刚刚结束工作，放下手中的文件",
+    "speech_text": "",
+    "expected_output": {
+      "action_class": "M1U0I1E0",
+      "delta_E": -1,
+      "delta_U": -2,
+      "delta_I": 2,
+      "reason": "机器人主动温柔注视用户，缓慢转头看向用户，表达陪伴意愿",
+      "confidence": 0.89,
+      "image_analysis": "人类刚刚结束工作，放下手中的文件，看起来有些疲惫"
+    }
+  },
+  {
+    "id": "M1U0I1E1_001",
+    "scenario": "ACTIVE_ATTENTION",
+    "image_description": "人类坐在餐桌旁，看起来有些无聊",
+    "speech_text": "",
+    "expected_output": {
+      "action_class": "M1U0I1E1",
+      "delta_E": 2,
+      "delta_U": -2,
+      "delta_I": 2,
+      "reason": "机器人主动邀请关注，轻快探头看向用户，轻声吸引注意",
+      "confidence": 0.9,
+      "image_analysis": "人类坐在餐桌旁，看起来有些无聊，似乎希望有人陪伴"
+    }
+  },
+  {
+    "id": "M1U0I1E1_002",
+    "scenario": "ACTIVE_ATTENTION",
+    "image_description": "人类放下手机，看向房间四周",
+    "speech_text": "",
+    "expected_output": {
+      "action_class": "M1U0I1E1",
+      "delta_E": 1,
+      "delta_U": -1,
+      "delta_I": 2,
+      "reason": "机器人主动邀请关注，轻快探头看向用户，表达互动意愿",
+      "confidence": 0.86,
+      "image_analysis": "人类放下手机，看向房间四周，似乎在寻找什么"
+    }
+  },
+  {
+    "id": "M1U1I0E0_001",
+    "scenario": "ACTIVE_ATTENTION",
+    "image_description": "房间内光线变暗，窗外有影子飘过",
+    "speech_text": "",
+    "expected_output": {
+      "action_class": "M1U1I0E0",
+      "delta_E": -1,
+      "delta_U": 1,
+      "delta_I": 0,
+      "reason": "机器人犹豫观察环境变化，缓慢转头，似乎想看又不敢",
+      "confidence": 0.82,
+      "image_analysis": "房间内光线变暗，窗外有影子飘过，人类正在做自己的事情"
+    }
+  },
+  {
+    "id": "M1U1I0E1_001",
+    "scenario": "ACTIVE_ATTENTION",
+    "image_description": "房间里传来陌生的敲门声，人类正在厨房",
+    "speech_text": "",
+    "expected_output": {
+      "action_class": "M1U1I0E1",
+      "delta_E": 2,
+      "delta_U": 2,
+      "delta_I": 0,
+      "reason": "机器人紧张确认环境声音来源，快速转头看向声音方向",
+      "confidence": 0.88,
+      "image_analysis": "房间里传来陌生的敲门声，人类正在厨房，没有注意到"
+    }
+  },
+  {
+    "id": "M1U1I1E0_001",
+    "scenario": "ACTIVE_ATTENTION",
+    "image_description": "人类正在和朋友视频通话，笑声传来",
+    "speech_text": "",
+    "expected_output": {
+      "action_class": "M1U1I1E0",
+      "delta_E": 0,
+      "delta_U": 2,
+      "delta_I": 1,
+      "reason": "机器人害羞偷看用户，偷偷看向用户发现被看后立刻转回",
+      "confidence": 0.85,
+      "image_analysis": "人类正在和朋友视频通话，笑声传来，气氛愉快"
+    }
+  },
+  {
+    "id": "M1U1I1E0_002",
+    "scenario": "ACTIVE_ATTENTION",
+    "image_description": "人类独自在房间里哼歌，心情很好",
+    "speech_text": "",
+    "expected_output": {
+      "action_class": "M1U1I1E0",
+      "delta_E": -1,
+      "delta_U": 1,
+      "delta_I": 2,
+      "reason": "机器人害羞偷看正在哼歌的用户，眼神躲闪",
+      "confidence": 0.83,
+      "image_analysis": "人类独自在房间里哼歌，心情很好，表现出放松的状态"
+    }
+  },
+  {
+    "id": "M1U1I1E1_001",
+    "scenario": "ACTIVE_ATTENTION",
+    "image_description": "人类突然回头看向机器人的方向",
+    "speech_text": "",
+    "expected_output": {
+      "action_class": "M1U1I1E1",
+      "delta_E": 1,
+      "delta_U": 2,
+      "delta_I": 2,
+      "reason": "机器人被用户发现后慌张打招呼，突然看向用户然后害羞低下头",
+      "confidence": 0.87,
+      "image_analysis": "人类突然回头看向机器人的方向，似乎发现了什么"
+    }
+  },
+  {
+    "id": "REST_001",
+    "scenario": "REST",
+    "image_description": "人类在房间另一端工作，背对着机器人，正在使用电脑",
+    "speech_text": "",
+    "expected_output": {
+      "action_class": "M4U0I0E1",
+      "delta_E": 0,
+      "delta_U": -2,
+      "delta_I": -2,
+      "reason": "人类远离机器人，专注于工作，无任何互动意图，机器人进入待机呼吸状态",
+      "confidence": 0.95,
+      "image_analysis": "人类在房间另一端工作，背对着机器人，正在使用电脑"
+    }
+  },
+  {
+    "id": "REST_002",
+    "scenario": "REST",
+    "image_description": "人类躺在沙发上睡觉，盖着毯子，呼吸平稳",
+    "speech_text": "",
+    "expected_output": {
+      "action_class": "M4U0I0E0",
+      "delta_E": -2,
+      "delta_U": -2,
+      "delta_I": -2,
+      "reason": "人类处于睡眠状态，完全静止，无任何意识活动，机器人进入深度睡眠",
+      "confidence": 0.98,
+      "image_analysis": "人类躺在沙发上睡觉，盖着毯子，呼吸平稳，完全静止"
+    }
+  },
+  {
+    "id": "REST_003",
+    "scenario": "REST",
+    "image_description": "人类在房间角落看书，坐姿端正，视线集中在书本上",
+    "speech_text": "",
+    "expected_output": {
+      "action_class": "M4U0I0E1",
+      "delta_E": -1,
+      "delta_U": -2,
+      "delta_I": -2,
+      "reason": "人类专注于阅读，动作缓慢，完全未关注机器人，机器人进入待机呼吸",
+      "confidence": 0.92,
+      "image_analysis": "人类在房间角落看书，坐姿端正，视线集中在书本上"
+    }
+  },
+  {
+    "id": "REST_004",
+    "scenario": "REST",
+    "image_description": "人类在厨房做饭，忙碌地切菜、搅拌，背向机器人",
+    "speech_text": "",
+    "expected_output": {
+      "action_class": "M4U0I0E1",
+      "delta_E": 1,
+      "delta_U": -2,
+      "delta_I": -2,
+      "reason": "人类动作活跃但专注于做饭，远离机器人，无互动，机器人保持待机",
+      "confidence": 0.9,
+      "image_analysis": "人类在厨房做饭，忙碌地切菜、搅拌，背向机器人"
+    }
+  },
+  {
+    "id": "REST_005",
+    "scenario": "REST",
+    "image_description": "人类在阳台浇花，弯腰动作，注意力集中在植物上",
+    "speech_text": "",
+    "expected_output": {
+      "action_class": "M4U0I0E1",
+      "delta_E": 0,
+      "delta_U": -2,
+      "delta_I": -2,
+      "reason": "人类进行日常活动，远离机器人，完全无互动意图，机器人待机",
+      "confidence": 0.93,
+      "image_analysis": "人类在阳台浇花，弯腰动作，注意力集中在植物上"
+    }
+  },
+  {
+    "id": "REST_006",
+    "scenario": "REST",
+    "image_description": "人类坐在餐桌旁吃饭，低头进食，偶尔看向食物",
+    "speech_text": "",
+    "expected_output": {
+      "action_class": "M4U0I0E1",
+      "delta_E": 0,
+      "delta_U": -2,
+      "delta_I": -2,
+      "reason": "人类专注于进食，无任何与机器人互动的迹象，机器人待机",
+      "confidence": 0.94,
+      "image_analysis": "人类坐在餐桌旁吃饭，低头进食，偶尔看向食物"
+    }
+  },
+  {
+    "id": "REST_007",
+    "scenario": "REST",
+    "image_description": "人类在跑步机上跑步，面向前方，双手摆动",
+    "speech_text": "",
+    "expected_output": {
+      "action_class": "M4U0I0E1",
+      "delta_E": 2,
+      "delta_U": -1,
+      "delta_I": -2,
+      "reason": "人类动作剧烈但专注于运动，远离机器人，无互动，机器人待机",
+      "confidence": 0.91,
+      "image_analysis": "人类在跑步机上跑步，面向前方，双手摆动"
+    }
+  },
+  {
+    "id": "REST_008",
+    "scenario": "REST",
+    "image_description": "人类在房间里打电话，来回走动，背对机器人",
+    "speech_text": "",
+    "expected_output": {
+      "action_class": "M4U0I0E1",
+      "delta_E": 1,
+      "delta_U": 0,
+      "delta_I": -2,
+      "reason": "人类专注于通话，远离机器人，无互动意图，机器人待机",
+      "confidence": 0.9,
+      "image_analysis": "人类在房间里打电话，来回走动，背对机器人"
+    }
+  },
+  {
+    "id": "NON_CONTACT_001",
+    "scenario": "NON_CONTACT_RESPONSE",
+    "image_description": "人类挥手向机器人打招呼，面带微笑，身体前倾",
+    "speech_text": "你好啊，机器人！",
+    "expected_output": {
+      "action_class": "M2U0I1E1",
+      "delta_E": 2,
+      "delta_U": -2,
+      "delta_I": 2,
+      "reason": "人类主动挥手并说话，表情友好，机器人开心回应呼唤",
+      "confidence": 0.95,
+      "image_analysis": "人类挥手向机器人打招呼，面带微笑，身体前倾"
+    }
+  },
+  {
+    "id": "NON_CONTACT_002",
+    "scenario": "NON_CONTACT_RESPONSE",
+    "image_description": "人类手指指向机器人，表情严肃，眉头微蹙",
+    "speech_text": "你过来一下",
+    "expected_output": {
+      "action_class": "M2U1I1E1",
+      "delta_E": 1,
+      "delta_U": 1,
+      "delta_I": 1,
+      "reason": "人类通过手势和语音召唤机器人，表情严肃，机器人被叫到后慌张害羞",
+      "confidence": 0.92,
+      "image_analysis": "人类手指指向机器人，表情严肃，眉头微蹙"
+    }
+  },
+  {
+    "id": "NON_CONTACT_003",
+    "scenario": "NON_CONTACT_RESPONSE",
+    "image_description": "人类大声说话，双手张开，身体后仰",
+    "speech_text": "不要靠近我！",
+    "expected_output": {
+      "action_class": "M2U1I0E1",
+      "delta_E": 2,
+      "delta_U": 2,
+      "delta_I": -2,
+      "reason": "人类大声拒绝，动作幅度大，表现出强烈不安和排斥，机器人紧张回应环境",
+      "confidence": 0.96,
+      "image_analysis": "人类大声说话，双手张开，身体后仰，表现出拒绝"
+    }
+  },
+  {
+    "id": "NON_CONTACT_004",
+    "scenario": "NON_CONTACT_RESPONSE",
+    "image_description": "人类轻轻点头，微笑，目光柔和",
+    "speech_text": "好的，我知道了",
+    "expected_output": {
+      "action_class": "M2U0I1E0",
+      "delta_E": 0,
+      "delta_U": -2,
+      "delta_I": 1,
+      "reason": "人类温和回应，表情放松，机器人温柔回应呼唤",
+      "confidence": 0.9,
+      "image_analysis": "人类轻轻点头，微笑，目光柔和，表现出同意"
+    }
+  },
+  {
+    "id": "NON_CONTACT_005",
+    "scenario": "NON_CONTACT_RESPONSE",
+    "image_description": "人类耸肩，双手摊开，表情困惑",
+    "speech_text": "这是什么意思？",
+    "expected_output": {
+      "action_class": "M2U1I1E0",
+      "delta_E": 0,
+      "delta_U": 1,
+      "delta_I": 1,
+      "reason": "人类表现出困惑，有疑问，关注机器人寻求解释，机器人害羞回应呼唤",
+      "confidence": 0.88,
+      "image_analysis": "人类耸肩，双手摊开，表情困惑，似乎有疑问"
+    }
+  },
+  {
+    "id": "NON_CONTACT_006",
+    "scenario": "NON_CONTACT_RESPONSE",
+    "image_description": "人类拍手，跳跃，非常兴奋",
+    "speech_text": "太棒了！太厉害了！",
+    "expected_output": {
+      "action_class": "M2U0I1E1",
+      "delta_E": 2,
+      "delta_U": -2,
+      "delta_I": 2,
+      "reason": "人类表现出极度兴奋和赞赏，动作幅度大，高度关注，机器人开心回应呼唤",
+      "confidence": 0.97,
+      "image_analysis": "人类拍手，跳跃，非常兴奋，表现出赞赏"
+    }
+  },
+  {
+    "id": "NON_CONTACT_007",
+    "scenario": "NON_CONTACT_RESPONSE",
+    "image_description": "人类后退一步，双手挡在身前，表情紧张",
+    "speech_text": "等等，别过来",
+    "expected_output": {
+      "action_class": "M2U1I1E1",
+      "delta_E": 1,
+      "delta_U": 2,
+      "delta_I": -1,
+      "reason": "人类后退并警告，表现出明显不安和排斥，机器人被叫到后慌张害羞",
+      "confidence": 0.94,
+      "image_analysis": "人类后退一步，双手挡在身前，表情紧张"
+    }
+  },
+  {
+    "id": "NON_CONTACT_008",
+    "scenario": "NON_CONTACT_RESPONSE",
+    "image_description": "人类歪头，眨眼睛，好奇地观察机器人",
+    "speech_text": "你能做什么呀？",
+    "expected_output": {
+      "action_class": "M2U0I1E1",
+      "delta_E": 1,
+      "delta_U": -1,
+      "delta_I": 2,
+      "reason": "人类表现出好奇，主动询问，高度关注机器人能力，机器人积极回应",
+      "confidence": 0.91,
+      "image_analysis": "人类歪头，眨眼睛，好奇地观察机器人"
+    }
+  },
+  {
+    "id": "CONTACT_001",
+    "scenario": "CONTACT_RESPONSE",
+    "image_description": "人类轻轻触摸机器人的手臂，微笑，身体靠近",
+    "speech_text": "你好可爱",
+    "expected_output": {
+      "action_class": "M3U0I1E0",
+      "delta_E": 0,
+      "delta_U": -2,
+      "delta_I": 2,
+      "reason": "人类主动轻柔接触，表情友好，表现出高度喜爱和放松，机器人抚摸融化",
+      "confidence": 0.96,
+      "image_analysis": "人类轻轻触摸机器人的手臂，微笑，身体靠近"
+    }
+  },
+  {
+    "id": "CONTACT_002",
+    "scenario": "CONTACT_RESPONSE",
+    "image_description": "人类拥抱机器人，双臂环绕，脸颊贴近",
+    "speech_text": "谢谢你帮助我",
+    "expected_output": {
+      "action_class": "M3U0I1E1",
+      "delta_E": 1,
+      "delta_U": -2,
+      "delta_I": 2,
+      "reason": "人类给予拥抱，表达感谢，极度放松和信任，机器人开心被摸",
+      "confidence": 0.98,
+      "image_analysis": "人类拥抱机器人，双臂环绕，脸颊贴近"
+    }
+  },
+  {
+    "id": "CONTACT_003",
+    "scenario": "CONTACT_RESPONSE",
+    "image_description": "人类用力推开机器人，表情愤怒，身体前倾",
+    "speech_text": "离我远点！",
+    "expected_output": {
+      "action_class": "M3U1I0E1",
+      "delta_E": 2,
+      "delta_U": 2,
+      "delta_I": -2,
+      "reason": "人类暴力推开，表情愤怒，极度不安和排斥，机器人短促回避",
+      "confidence": 0.97,
+      "image_analysis": "人类用力推开机器人，表情愤怒，身体前倾"
+    }
+  },
+  {
+    "id": "CONTACT_004",
+    "scenario": "CONTACT_RESPONSE",
+    "image_description": "人类轻轻拍机器人的肩膀，点头示意",
+    "speech_text": "干得好",
+    "expected_output": {
+      "action_class": "M3U0I1E0",
+      "delta_E": 0,
+      "delta_U": -2,
+      "delta_I": 1,
+      "reason": "人类给予拍肩鼓励，表情认可，放松状态，机器人安静接受接触",
+      "confidence": 0.93,
+      "image_analysis": "人类轻轻拍机器人的肩膀，点头示意"
+    }
+  },
+  {
+    "id": "CONTACT_005",
+    "scenario": "CONTACT_RESPONSE",
+    "image_description": "人类拽机器人的手臂，拉向某个方向",
+    "speech_text": "跟我来",
+    "expected_output": {
+      "action_class": "M3U1I1E1",
+      "delta_E": 1,
+      "delta_U": 1,
+      "delta_I": 1,
+      "reason": "人类拖拽机器人，有明确意图但动作较强，适度不安，机器人被摸后慌张",
+      "confidence": 0.9,
+      "image_analysis": "人类拽机器人的手臂，拉向某个方向"
+    }
+  },
+  {
+    "id": "CONTACT_006",
+    "scenario": "CONTACT_RESPONSE",
+    "image_description": "人类牵着机器人的手，微笑，步伐缓慢",
+    "speech_text": "我们一起走吧",
+    "expected_output": {
+      "action_class": "M3U0I1E0",
+      "delta_E": 0,
+      "delta_U": -2,
+      "delta_I": 2,
+      "reason": "人类牵手同行，表达信任和亲密，极度放松，机器人抚摸融化",
+      "confidence": 0.95,
+      "image_analysis": "人类牵着机器人的手，微笑，步伐缓慢"
+    }
+  },
+  {
+    "id": "CONTACT_007",
+    "scenario": "CONTACT_RESPONSE",
+    "image_description": "人类拍打机器人的头部，表情戏谑",
+    "speech_text": "哈哈，真好玩",
+    "expected_output": {
+      "action_class": "M3U0I0E1",
+      "delta_E": 1,
+      "delta_U": 0,
+      "delta_I": 1,
+      "reason": "人类拍打头部，带有玩乐性质，中性偏感兴趣，机器人惊讶反应",
+      "confidence": 0.87,
+      "image_analysis": "人类拍打机器人的头部，表情戏谑"
+    }
+  },
+  {
+    "id": "CONTACT_008",
+    "scenario": "CONTACT_RESPONSE",
+    "image_description": "人类小心翼翼地触摸机器人的手，表情紧张",
+    "speech_text": "你会疼吗？",
+    "expected_output": {
+      "action_class": "M3U1I1E0",
+      "delta_E": -1,
+      "delta_U": 1,
+      "delta_I": 2,
+      "reason": "人类轻柔谨慎接触，关心机器人感受，高度兴趣但有些不安，机器人害羞被摸",
+      "confidence": 0.9,
+      "image_analysis": "人类小心翼翼地触摸机器人的手，表情紧张"
+    }
+  }
+]
