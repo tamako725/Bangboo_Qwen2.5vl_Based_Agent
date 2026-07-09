@@ -41,9 +41,12 @@ def load_system_prompt():
             return f.read()
     return ""
 
-def build_prompt(system_prompt, prev_E, prev_U, prev_I, speech_text=""):
+def build_prompt(system_prompt, prev_E, prev_U, prev_I, speech_text="", speech_emotion="", keyword="", intent=""):
     user_input = {
         "speech_text": speech_text,
+        "speech_emotion": speech_emotion,
+        "keyword": keyword,
+        "intent": intent,
         "image_description": "图像中显示人类正在进行活动，请根据图像内容判断动作类型",
         "prev_E": prev_E,
         "prev_U": prev_U,
@@ -82,7 +85,6 @@ def clean_response(response):
     try:
         parsed = json.loads(cleaned)
         parsed.setdefault("confidence", 0.8)
-        parsed.setdefault("reason", "模型推理结果")
         return parsed
     except (json.JSONDecodeError, TypeError):
         action_match = re.search(r'M[1-4]', response)
@@ -105,27 +107,40 @@ def run_inference(model, processor, image, prompt):
     import torch
     from qwen_vl_utils import process_vision_info
     
-    messages = [
-        {
-            "role": "user",
-            "content": [
-                {"type": "image", "image": image},
-                {"type": "text", "text": prompt}
-            ]
-        }
-    ]
-    
-    text = processor.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
-    
-    image_inputs, video_inputs = process_vision_info(messages)
-    
-    inputs = processor(
-        text=[text],
-        images=image_inputs,
-        videos=video_inputs,
-        padding=True,
-        return_tensors="pt"
-    ).to(model.device)
+    if image is not None:
+        messages = [
+            {
+                "role": "user",
+                "content": [
+                    {"type": "image", "image": image},
+                    {"type": "text", "text": prompt}
+                ]
+            }
+        ]
+        text = processor.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+        image_inputs, video_inputs = process_vision_info(messages)
+        inputs = processor(
+            text=[text],
+            images=image_inputs,
+            videos=video_inputs,
+            padding=True,
+            return_tensors="pt"
+        ).to(model.device)
+    else:
+        messages = [
+            {
+                "role": "user",
+                "content": [
+                    {"type": "text", "text": prompt}
+                ]
+            }
+        ]
+        text = processor.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+        inputs = processor(
+            text=[text],
+            padding=True,
+            return_tensors="pt"
+        ).to(model.device)
     
     with torch.no_grad():
         outputs = model.generate(
@@ -159,14 +174,14 @@ def initialize(model_name="Qwen2.5-VL-7B-Instruct"):
     _model, _processor = load_model(model_name)
     _system_prompt = load_system_prompt()
 
-def run_bomb_pipeline(frame, prev_E=35, prev_U=15, prev_I=40, speech_text=""):
+def run_bomb_pipeline(frame, prev_E=35, prev_U=15, prev_I=40, speech_text="", speech_emotion="", keyword="", intent=""):
     global _model, _processor, _system_prompt
     
     if _model is None:
         initialize()
     
-    image = process_image(frame)
-    prompt = build_prompt(_system_prompt, prev_E, prev_U, prev_I, speech_text)
+    image = process_image(frame) if frame is not None else None
+    prompt = build_prompt(_system_prompt, prev_E, prev_U, prev_I, speech_text, speech_emotion, keyword, intent)
     response = run_inference(_model, _processor, image, prompt)
     parsed = clean_response(response)
     
