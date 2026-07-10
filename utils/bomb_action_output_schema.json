@@ -3,8 +3,12 @@
   "title": "邦布动作选择与情绪变更输出Schema",
   "description": "基于图像的邦布动作选择与情绪变更任务的输出格式定义",
   "type": "object",
-  "required": ["action_class", "delta_E", "delta_U", "delta_I"],
+  "required": ["scene_cue", "action_class", "delta_E", "delta_U", "delta_I"],
   "properties": {
+    "scene_cue": {
+      "type": "string",
+      "enum": ["no_user", "user_present_no_interaction", "user_appearing", "environment_target", "user_speaking", "user_approaching", "user_gesture_to_robot", "gentle_touch", "abrupt_touch", "safety_risk", "command_stop", "unclear_scene"]
+    },
     "action_class": {
       "type": "string",
       "description": "动作分类编码，格式为M[1-4]",

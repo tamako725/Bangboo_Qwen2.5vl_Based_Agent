@@ -14,18 +14,28 @@ def load_system_prompt():
             return f.read()
     return ""
 
-def build_user_message(image_path, prev_E, prev_U, prev_I, speech_text="", speech_emotion="", keyword="", intent=""):
+def build_user_message(current_image_path, history_image_paths, prev_E, prev_U, prev_I,
+                       speech_text="", speech_emotion="", keyword="", intent="",
+                       vision_context=None):
     content = []
     
-    if image_path:
-        content.append({"type": "image_url", "image_url": {"url": f"file://{image_path}"}})
+    # 先加载时序历史帧（时间更早），再加载当前帧（最新），时序顺序严格区分
+    if history_image_paths and len(history_image_paths) > 0:
+        content.append({"type": "text", "text": "【历史时序图像，按时间由早到晚排列】"})
+        for hist_path in history_image_paths:
+            content.append({"type": "image_url", "image_url": {"url": f"file://{hist_path}"}})
+    
+    if current_image_path:
+        content.append({"type": "text", "text": "【当前最新图像】"})
+        content.append({"type": "image_url", "image_url": {"url": f"file://{current_image_path}"}})
     
     user_input = {
         "speech_text": speech_text,
         "speech_emotion": speech_emotion,
         "keyword": keyword,
         "intent": intent,
-        "image_description": "图像中显示人类正在进行活动，请根据图像内容判断动作类型",
+        "vision_context": vision_context or {},
+        "image_description": "图像可能是主用户裁剪或完整环境画面。先依据vision_context判断输入类型；只有时序图像提供明确、连续、面向机器人的动作证据时才判定手势互动。",
         "prev_E": prev_E,
         "prev_U": prev_U,
         "prev_I": prev_I
@@ -65,6 +75,7 @@ def clean_response(response):
     
     try:
         parsed = json.loads(cleaned)
+        parsed.setdefault("scene_cue", "unclear_scene")
         parsed.setdefault("confidence", 0.8)
         return parsed
     except (json.JSONDecodeError, TypeError):
@@ -75,6 +86,7 @@ def clean_response(response):
         
         if action_match:
             return {
+                "scene_cue": "unclear_scene",
                 "action_class": action_match.group(),
                 "delta_E": int(delta_E_match.group(1)) if delta_E_match else 0,
                 "delta_U": int(delta_U_match.group(1)) if delta_U_match else 0,
@@ -87,7 +99,7 @@ def clean_response(response):
 def process_image(frame, temp_dir="/root/autodl-tmp/imagej/temp"):
     os.makedirs(temp_dir, exist_ok=True)
     
-    if isinstance(frame, np.ndarray):
+    if isinstance(frame, np.float32):
         image = Image.fromarray(frame).convert('RGB')
     elif isinstance(frame, Image.Image):
         image = frame.convert('RGB')
@@ -105,7 +117,7 @@ _system_prompt = None
 _sampling_params = None
 _image_dir = "/root/autodl-tmp/imagej"
 
-def initialize(model_name="Qwen2___5-VL-3B-Instruct", model_dir="/root/autodl-tmp/models/Qwen"):
+def initialize(model_name="Qwen2.5-VL-3B-Instruct", model_dir="/root/autodl-tmp/models/Qwen"):
     global _llm, _system_prompt, _sampling_params
     
     print(f"Loading {model_name} model with vLLM...")
@@ -118,12 +130,11 @@ def initialize(model_name="Qwen2___5-VL-3B-Instruct", model_dir="/root/autodl-tm
         tensor_parallel_size=1,
         max_model_len=8192,
         gpu_memory_utilization=0.8,
-        trust_remote_code=True,
         swap_space=4,
         mm_processor_cache_gb=4,
         allowed_local_media_path=_image_dir,
         quantization="bitsandbytes",
-        dtype="auto",
+        dtype=torch.bfloat16,
         disable_log_stats=True,
     )
     
@@ -138,15 +149,21 @@ def initialize(model_name="Qwen2___5-VL-3B-Instruct", model_dir="/root/autodl-tm
     print(f"Model loaded! GPU: {torch.cuda.get_device_name(0)}")
     sys.stdout.flush()
 
-def run_bomb_pipeline(frame, prev_E=35, prev_U=15, prev_I=40, speech_text="", speech_emotion="", keyword="", intent=""):
+def run_bomb_pipeline(current_frame_path, prev_E=35, prev_U=15, prev_I=40,
+                      history_image_paths=None, speech_text="", speech_emotion="",
+                      keyword="", intent="", vision_context=None):
     global _llm, _system_prompt, _sampling_params
     
     if _llm is None:
         initialize()
     
-    image_path = process_image(frame) if frame is not None else None
+    history_image_paths = history_image_paths if history_image_paths is not None else []
+    image_path = current_frame_path
     
-    user_content = build_user_message(image_path, prev_E, prev_U, prev_I, speech_text, speech_emotion, keyword, intent)
+    user_content = build_user_message(
+        image_path, history_image_paths, prev_E, prev_U, prev_I,
+        speech_text, speech_emotion, keyword, intent, vision_context,
+    )
     
     messages = [
         {"role": "system", "content": _system_prompt},
@@ -156,9 +173,7 @@ def run_bomb_pipeline(frame, prev_E=35, prev_U=15, prev_I=40, speech_text="", sp
     outputs = _llm.chat(messages, sampling_params=_sampling_params)
     response_text = outputs[0].outputs[0].text.strip()
     
-    if image_path and image_path.startswith("/root/autodl-tmp/imagej/temp"):
-        os.remove(image_path)
-    
+    # 移除此处os.remove，统一由bomb_server批量清理，避免重复删文件报错
     parsed = clean_response(response_text)
     
     return parsed

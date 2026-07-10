@@ -42,7 +42,8 @@ def copy_sampled_images(sampled_images, target_dir):
     return copied_info
 
 
-def build_prompt(system_prompt, prev_E, prev_U, prev_I):
+# 【修改1：废弃原字符串拼接build_prompt，改为构造动态user文本内容，system统一外置复用】
+def build_user_text(prev_E, prev_U, prev_I):
     user_input = json.dumps({
         "speech_text": "",
         "image_description": "请描述图片中人物正在做什么，然后判断邦布的行为通道M和情绪变化",
@@ -50,8 +51,7 @@ def build_prompt(system_prompt, prev_E, prev_U, prev_I):
         "prev_U": prev_U,
         "prev_I": prev_I
     }, ensure_ascii=False)
-
-    return f"{system_prompt}\n\n用户输入：{user_input}\n\n输出："
+    return f"用户输入：{user_input}\n输出："
 
 
 def validate_output(output, schema):
@@ -94,8 +94,9 @@ def run_test(model_name, model_path, system_prompt_path, schema_path, image_dir,
     if generate_kwargs is None:
         generate_kwargs = {}
 
+    # 全局固定System Prompt，全程只加载一次，复用前缀缓存
     with open(system_prompt_path, 'r', encoding='utf-8') as f:
-        system_prompt = f.read()
+        global_system_text = f.read()
 
     with open(schema_path, 'r', encoding='utf-8') as f:
         output_schema = json.load(f)
@@ -145,7 +146,8 @@ def run_test(model_name, model_path, system_prompt_path, schema_path, image_dir,
         print(f"Image: {os.path.basename(image_path)}")
         print(f"Previous E={prev_E}, U={prev_U}, I={prev_I}")
 
-        prompt = build_prompt(system_prompt, prev_E, prev_U, prev_I)
+        # 仅生成动态变化的用户文本，system固定外置，对齐服务端消息结构
+        user_text = build_user_text(prev_E, prev_U, prev_I)
 
         try:
             image = Image.open(image_path).convert('RGB')
@@ -154,12 +156,14 @@ def run_test(model_name, model_path, system_prompt_path, schema_path, image_dir,
             continue
 
         start_time = time.time()
+        # 【修改2：消息结构和服务端完全对齐：system角色 + user图文混合，支持前缀缓存复用】
         messages = [
+            {"role": "system", "content": global_system_text},
             {
                 "role": "user",
                 "content": [
                     {"type": "image", "image": image},
-                    {"type": "text", "text": prompt}
+                    {"type": "text", "text": user_text}
                 ]
             }
         ]
@@ -210,13 +214,13 @@ def run_test(model_name, model_path, system_prompt_path, schema_path, image_dir,
 
             brace_count = 0
             json_end = -1
-            for i, char in enumerate(cleaned_response):
+            for char_idx, char in enumerate(cleaned_response):
                 if char == '{':
                     brace_count += 1
                 elif char == '}':
                     brace_count -= 1
                     if brace_count == 0:
-                        json_end = i + 1
+                        json_end = char_idx + 1
                         break
 
             if json_end > 0:
