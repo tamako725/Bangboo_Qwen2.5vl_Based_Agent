@@ -4,11 +4,13 @@ import json
 import re
 import numpy as np
 from PIL import Image
-import torch
 from vllm import LLM, SamplingParams
 
+SERVER_DIR = os.path.dirname(os.path.abspath(__file__))
+PROJECT_DIR = os.path.dirname(SERVER_DIR)
+
 def load_system_prompt():
-    prompt_path = "/root/autodl-tmp/utils/bomb_action_system_prompt.txt"
+    prompt_path = os.environ.get("BOMB_SYSTEM_PROMPT", os.path.join(SERVER_DIR, "bomb_action_system_prompt.txt"))
     if os.path.exists(prompt_path):
         with open(prompt_path, 'r', encoding='utf-8') as f:
             return f.read()
@@ -96,7 +98,8 @@ def clean_response(response):
             }
         return None
 
-def process_image(frame, temp_dir="/root/autodl-tmp/imagej/temp"):
+def process_image(frame, temp_dir=None):
+    temp_dir = temp_dir or os.environ.get("BOMB_TEMP_IMG_DIR", os.path.join(PROJECT_DIR, "runtime", "images", "temp"))
     os.makedirs(temp_dir, exist_ok=True)
     
     if isinstance(frame, np.float32):
@@ -115,26 +118,31 @@ def process_image(frame, temp_dir="/root/autodl-tmp/imagej/temp"):
 _llm = None
 _system_prompt = None
 _sampling_params = None
-_image_dir = "/root/autodl-tmp/imagej"
+_image_dir = os.environ.get("BOMB_IMAGE_DIR", os.path.join(PROJECT_DIR, "runtime", "images"))
 
-def initialize(model_name="Qwen2.5-VL-3B-Instruct", model_dir="/root/autodl-tmp/models/Qwen"):
+def initialize(model_name="Qwen3-VL-4B-Instruct", model_dir=None):
     global _llm, _system_prompt, _sampling_params
     
     print(f"Loading {model_name} model with vLLM...")
     sys.stdout.flush()
     
+    model_dir = model_dir or os.environ.get("BOMB_MODEL_DIR", "/root/autodl-tmp/models/Qwen")
     model_path = os.path.join(model_dir, model_name)
+    if not os.path.isdir(model_path):
+        raise FileNotFoundError(f"模型目录不存在: {model_path}")
+    # BF16 权重不能再指定 bitsandbytes；量化模型可通过环境变量显式开启。
+    quantization = os.environ.get("BOMB_QUANTIZATION", "").strip() or None
     
     _llm = LLM(
         model=model_path,
         tensor_parallel_size=1,
-        max_model_len=8192,
-        gpu_memory_utilization=0.8,
-        swap_space=4,
-        mm_processor_cache_gb=4,
+        max_model_len=int(os.environ.get("BOMB_MAX_MODEL_LEN", "8192")),
+        gpu_memory_utilization=float(os.environ.get("BOMB_GPU_MEMORY_UTILIZATION", "0.85")),
+        swap_space=float(os.environ.get("BOMB_SWAP_SPACE_GB", "4")),
+        mm_processor_cache_gb=float(os.environ.get("BOMB_MM_CACHE_GB", "2")),
         allowed_local_media_path=_image_dir,
-        quantization="bitsandbytes",
-        dtype=torch.bfloat16,
+        quantization=quantization,
+        dtype=os.environ.get("BOMB_DTYPE", "bfloat16"),
         disable_log_stats=True,
     )
     
@@ -146,7 +154,7 @@ def initialize(model_name="Qwen2.5-VL-3B-Instruct", model_dir="/root/autodl-tmp/
     
     _system_prompt = load_system_prompt()
     
-    print(f"Model loaded! GPU: {torch.cuda.get_device_name(0)}")
+    print(f"Model loaded: {model_path} (dtype={os.environ.get('BOMB_DTYPE', 'bfloat16')}, quantization={quantization})")
     sys.stdout.flush()
 
 def run_bomb_pipeline(current_frame_path, prev_E=35, prev_U=15, prev_I=40,

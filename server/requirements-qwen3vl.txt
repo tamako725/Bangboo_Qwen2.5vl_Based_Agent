@@ -1,0 +1,8 @@
+# 建议在全新的 Python 3.11 环境中安装。vLLM 会选择匹配的 PyTorch/CUDA 依赖。
+vllm>=0.11.0
+qwen-vl-utils>=0.0.14
+fastapi>=0.115,<1
+uvicorn[standard]>=0.30,<1
+opencv-python-headless>=4.10,<5
+numpy>=1.26,<3
+pillow>=10,<13

@@ -10,22 +10,24 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 
-sys.path.insert(0, '/root/autodl-tmp/utils')
+SERVER_DIR = os.path.dirname(os.path.abspath(__file__))
+PROJECT_DIR = os.path.dirname(SERVER_DIR)
+sys.path.insert(0, SERVER_DIR)
 from bomb_action_pipeline_vllm import initialize, run_bomb_pipeline
 from server_runtime import InferenceMetrics, TestRecordWriter
 
 # 全局常量
-TEMP_IMG_DIR = "/root/autodl-tmp/imagej/temp"
+TEMP_IMG_DIR = os.environ.get("BOMB_TEMP_IMG_DIR", os.path.join(PROJECT_DIR, "runtime", "images", "temp"))
 os.makedirs(TEMP_IMG_DIR, exist_ok=True)
 # 测试数据持久化目录
-RECORD_ROOT = "/root/autodl-tmp/test_record"
+RECORD_ROOT = os.environ.get("BOMB_RECORD_ROOT", os.path.join(PROJECT_DIR, "runtime", "test_record"))
 os.makedirs(RECORD_ROOT, exist_ok=True)
 
 DEFAULT_MODEL_PATH = os.environ.get(
     "BOMB_MODEL_PATH",
     os.path.join(
         os.environ.get("BOMB_MODEL_DIR", "/root/autodl-tmp/models/Qwen"),
-        os.environ.get("BOMB_MODEL_NAME", "Qwen2.5-VL-7B-Instruct"),
+        os.environ.get("BOMB_MODEL_NAME", "Qwen3-VL-4B-Instruct"),
     ),
 )
 MODEL_NAME = os.path.basename(os.path.normpath(DEFAULT_MODEL_PATH))
@@ -320,7 +322,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--model-path",
         default=DEFAULT_MODEL_PATH,
-        help="模型完整路径；默认使用7B，目录名用于隔离测试记录",
+        help="模型完整路径；默认使用 Qwen3-VL-4B-Instruct",
     )
     parser.add_argument("--host", default="0.0.0.0")
     parser.add_argument("--port", type=int, default=6008)
