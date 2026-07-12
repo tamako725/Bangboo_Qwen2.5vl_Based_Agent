@@ -104,8 +104,9 @@ async def websocket_endpoint(websocket: WebSocket):
 
     try:
         while True:
-            round_start = time.perf_counter()
             data = await websocket.receive_json()
+            round_start = time.perf_counter()
+            decode_start = round_start
             frame = None
             current_temp_path = None
             temp_path_list = []  # 存储当前轮所有临时图片路径（当前帧+历史时序帧）
@@ -151,6 +152,8 @@ async def websocket_endpoint(websocket: WebSocket):
                     cv2.imwrite(hist_temp_path, hist_frame)
                     history_img_paths.append(hist_temp_path)
                     temp_path_list.append(hist_temp_path)
+
+            decode_cost = (time.perf_counter() - decode_start) * 1000
 
             speech_text = data.get("speech_text", "")
             speech_emotion = data.get("speech_emotion", "")
@@ -230,6 +233,7 @@ async def websocket_endpoint(websocket: WebSocket):
                         pass
                 continue
             infer_cost = (time.perf_counter() - infer_start) * 1000
+            decision_start = time.perf_counter()
             # Enforce facts supplied by the camera pipeline. The VLM still
             # decides object/scene semantics, but cannot invent a social user
             # when YOLO reports an environment-only frame.
@@ -274,8 +278,17 @@ async def websocket_endpoint(websocket: WebSocket):
                 response = {"error": "模型推理失败"}
                 print("[错误] 模型推理失败")
 
+            decision_cost = (time.perf_counter() - decision_start) * 1000
+            server_total_cost = (time.perf_counter() - round_start) * 1000
+            response["timing"] = {
+                "server_decode_ms": round(decode_cost, 2),
+                "perception_inference_ms": round(infer_cost, 2),
+                "decision_postprocess_ms": round(decision_cost, 2),
+                "server_total_ms": round(server_total_cost, 2),
+            }
+
             pre_record_cost = (time.perf_counter() - round_start) * 1000
-            timing = {"inference_ms": round(infer_cost, 2), "pre_record_total_ms": round(pre_record_cost, 2)}
+            timing = {**response["timing"], "pre_record_total_ms": round(pre_record_cost, 2)}
             record_dir = None
             try:
                 record_dir = record_writer.save(

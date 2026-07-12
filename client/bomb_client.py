@@ -33,6 +33,10 @@ SERVER_URL = os.environ.get(
 
 latest_frame = None
 latest_audio_data = {"text": "", "emotion": "", "keyword": "", "intent": ""}
+latest_transcript_display = ""
+latest_keyword_display = ""
+latest_result_display = "等待首次推理..."
+latest_timing_display = "等待首次推理..."
 frame_lock = threading.Lock()
 audio_lock = threading.Lock()
 ws_connected = False
@@ -43,6 +47,8 @@ CAMERA_STALE_AFTER_SECONDS = FRAME_SEND_INTERVAL_SECONDS * 2
 latest_frame_timestamp = 0.0
 latest_vision_mode = "no_camera"
 latest_person_detected = False
+latest_preprocess_ms = 0.0
+latest_audio_asr_ms = 0.0
 
 # 时序滑动窗口：缓存最近3帧，用于动态手势识别
 frame_history = deque(maxlen=3)
@@ -136,7 +142,7 @@ def analyze_speech(text):
     return {"text": text, "keyword": keyword, "intent": intent, "emotion": emotion}
 
 async def send_frames():
-    global ws_connected, frame_id, latest_frame
+    global ws_connected, frame_id, latest_frame, latest_result_display, latest_timing_display
     reconnect_delay = 1
     max_reconnect_delay = 30
     
@@ -166,6 +172,7 @@ async def send_frames():
                         "frame_age_seconds": None,
                     }
                     speech_data = {"text": "", "emotion": "", "keyword": "", "intent": ""}
+                    encode_start = time.perf_counter()
                     
                     # 读取当前帧 + 时序历史帧
                     with frame_lock, history_lock:
@@ -230,8 +237,11 @@ async def send_frames():
                             message["keyword"] = speech_data["keyword"]
                         if speech_data.get("intent"):
                             message["intent"] = speech_data["intent"]
+
+                    encode_cost = (time.perf_counter() - encode_start) * 1000
                     
                     try:
+                        request_start = time.perf_counter()
                         await asyncio.wait_for(
                             ws.send(json.dumps(message)),
                             timeout=5.0
@@ -242,6 +252,29 @@ async def send_frames():
                             timeout=30.0
                         )
                         response = json.loads(response_raw)
+                        round_trip_cost = (time.perf_counter() - request_start) * 1000
+                        server_timing = response.get("timing", {})
+                        server_total = float(server_timing.get("server_total_ms", 0.0))
+                        timing = {
+                            "client_yolo_preprocess_ms": round(latest_preprocess_ms, 2),
+                            "client_audio_asr_ms": round(latest_audio_asr_ms, 2),
+                            "client_encode_ms": round(encode_cost, 2),
+                            **server_timing,
+                            "estimated_network_ms": round(max(0.0, round_trip_cost - server_total), 2),
+                            "round_trip_ms": round(round_trip_cost, 2),
+                        }
+                        response["timing"] = timing
+                        latest_result_display = json.dumps(response, ensure_ascii=False, indent=2)
+                        latest_timing_display = (
+                            f"1. YOLO人物检测/裁剪: {timing['client_yolo_preprocess_ms']:.2f} ms\n"
+                            f"2. FunASR语音感知（最近一次）: {timing['client_audio_asr_ms']:.2f} ms\n"
+                            f"3. JPEG编码与请求组装: {timing['client_encode_ms']:.2f} ms\n"
+                            f"4. 云端图片解码/落盘: {timing.get('server_decode_ms', 0):.2f} ms\n"
+                            f"5. Qwen3-VL多模态感知: {timing.get('perception_inference_ms', 0):.2f} ms\n"
+                            f"6. 规则决策与结果组装: {timing.get('decision_postprocess_ms', 0):.2f} ms\n"
+                            f"7. 估算网络传输与代理开销: {timing['estimated_network_ms']:.2f} ms\n"
+                            f"端到端请求往返: {timing['round_trip_ms']:.2f} ms"
+                        )
                         
                         if "action" in response:
                             if "delta_E" in response:
@@ -267,8 +300,10 @@ async def send_frames():
 
 def video_callback(img):
     global latest_frame, latest_frame_timestamp, latest_vision_mode, latest_person_detected
+    global latest_preprocess_ms
     if img is None:
         return
+    preprocess_start = time.perf_counter()
     try:
         # gr.Image supplies RGB; OpenCV, YOLO numpy input and JPEG encoding use BGR.
         frame_bgr = cv2.cvtColor(img, cv2.COLOR_RGB2BGR)
@@ -276,6 +311,7 @@ def video_callback(img):
     except Exception as exc:
         print(f"[YOLO error] {exc}")
         return
+    latest_preprocess_ms = (time.perf_counter() - preprocess_start) * 1000
     captured_at = time.monotonic()
     person_detected = crop_result.image is not None
     output_frame = crop_result.image if person_detected else frame_bgr
@@ -294,7 +330,8 @@ audio_buffer = []
 audio_start_time = None
 
 def audio_callback(audio):
-    global latest_audio_data, audio_buffer, audio_start_time
+    global latest_audio_data, latest_transcript_display, latest_keyword_display
+    global audio_buffer, audio_start_time, latest_audio_asr_ms
     
     if audio is None:
         return
@@ -310,12 +347,16 @@ def audio_callback(audio):
         try:
             full_audio = np.concatenate(audio_buffer)
             
+            asr_start = time.perf_counter()
             text = transcribe_with_funasr(full_audio, sample_rate)
+            latest_audio_asr_ms = (time.perf_counter() - asr_start) * 1000
             
             if text:
                 speech_data = analyze_speech(text)
                 with audio_lock:
                     latest_audio_data = speech_data
+                    latest_transcript_display = speech_data["text"]
+                    latest_keyword_display = speech_data["keyword"]
                 print(f"[语音] {text} | 关键词={speech_data['keyword']} | 意图={speech_data['intent']}")
             else:
                 with audio_lock:
@@ -381,31 +422,45 @@ def main():
             value="",
             interactive=False
         )
+
+        result_output = gr.Textbox(
+            label="最近模型结果",
+            value="等待首次推理...",
+            lines=8,
+            interactive=False
+        )
+
+        timing_output = gr.Textbox(
+            label="阶段耗时",
+            value="等待首次推理...",
+            lines=8,
+            interactive=False
+        )
         
         video_input.stream(video_callback, inputs=[video_input])
         audio_input.stream(audio_callback, inputs=[audio_input])
         
-        def update_status():
-            while True:
-                time.sleep(0.5)
-                if ws_connected:
-                    if latest_frame is not None:
-                        status_output.value = "✅ 已连接，时序帧采集中..."
-                    else:
-                        status_output.value = "✅ 已连接，等待摄像头帧..."
-                else:
-                    status_output.value = "🔄 重连服务器中..."
-                
-                with audio_lock:
-                    if latest_audio_data["text"]:
-                        speech_output.value = latest_audio_data["text"]
-                        keyword_output.value = latest_audio_data["keyword"]
-        
-        threading.Thread(target=update_status, daemon=True).start()
+        def read_ui_state():
+            if ws_connected:
+                status = "✅ 已连接，时序帧采集中..." if latest_frame is not None else "✅ 已连接，等待摄像头帧..."
+            else:
+                status = "🔄 重连服务器中..."
+            with audio_lock:
+                transcript = latest_transcript_display
+                detected_keyword = latest_keyword_display
+            return status, transcript, detected_keyword, latest_result_display, latest_timing_display
+
+        ui_timer = gr.Timer(0.5)
+        ui_timer.tick(
+            fn=read_ui_state,
+            outputs=[status_output, speech_output, keyword_output, result_output, timing_output],
+            show_progress="hidden",
+            queue=False,
+        )
         
         demo.launch(
             server_name="127.0.0.1",
-            server_port=7861,
+            server_port=int(os.environ.get("BOMB_CLIENT_PORT", "7861")),
             debug=False
         )
 

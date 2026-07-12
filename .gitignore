@@ -40,3 +40,9 @@ __pycache__/
 # Virtual environment
 venv/
 .env/
+.client-venv*/
+client/model_cache/
+/qwen3_cloud_timing_update.tar.gz
+
+# macOS metadata
+.DS_Store
