@@ -13,6 +13,7 @@ import tempfile
 import warnings
 from collections import deque
 from primary_user_cropper import PrimaryUserCropper
+from speech_processor import SpeechProcessor
 
 warnings.filterwarnings("ignore")
 
@@ -32,7 +33,7 @@ SERVER_URL = os.environ.get(
 )
 
 latest_frame = None
-latest_audio_data = {"text": "", "emotion": "", "keyword": "", "intent": ""}
+pending_speech_events = deque()
 latest_transcript_display = ""
 latest_keyword_display = ""
 latest_result_display = "等待首次推理..."
@@ -42,104 +43,35 @@ audio_lock = threading.Lock()
 ws_connected = False
 frame_id = 0
 primary_user_cropper = PrimaryUserCropper(YOLO_MODEL_PATH)
-FRAME_SEND_INTERVAL_SECONDS = 3.0
+speech_processor = SpeechProcessor(
+    min_rms=int(os.environ.get("BOMB_VAD_MIN_RMS", "1200")),
+    end_silence_ms=int(os.environ.get("BOMB_VAD_END_SILENCE_MS", "1300")),
+    min_voiced_ms=int(os.environ.get("BOMB_VAD_MIN_VOICED_MS", "500")),
+)
+FRAME_SEND_INTERVAL_SECONDS = float(os.environ.get("BOMB_SEND_INTERVAL_SECONDS", "0.8"))
 CAMERA_STALE_AFTER_SECONDS = FRAME_SEND_INTERVAL_SECONDS * 2
 latest_frame_timestamp = 0.0
 latest_vision_mode = "no_camera"
 latest_person_detected = False
 latest_preprocess_ms = 0.0
 latest_audio_asr_ms = 0.0
+latest_speech_detected = False
+
+MAX_FRAME_WIDTH = 640
+MAX_FRAME_HEIGHT = 480
+
+def resize_frame(frame):
+    h, w = frame.shape[:2]
+    if w <= MAX_FRAME_WIDTH and h <= MAX_FRAME_HEIGHT:
+        return frame
+    scale = min(MAX_FRAME_WIDTH / w, MAX_FRAME_HEIGHT / h)
+    return cv2.resize(frame, (int(w * scale), int(h * scale)), interpolation=cv2.INTER_AREA)
 
 # 时序滑动窗口：缓存最近3帧，用于动态手势识别
 frame_history = deque(maxlen=3)
 history_lock = threading.Lock()
 
-_funasr_model = None
 
-def init_funasr():
-    global _funasr_model
-    if _funasr_model is None:
-        print("Loading FunASR model...")
-        from funasr import AutoModel
-        _funasr_model = AutoModel(
-            model="iic/speech_seaco_paraformer_large_asr_nat-zh-cn-16k-common-vocab8404-pytorch",
-            vad_model="iic/speech_fsmn_vad_zh-cn-16k-common-pytorch",
-            punc_model="iic/punc_ct-transformer_zh-cn-common-vocab272727-pytorch",
-            model_revision="v2.0.4",
-            cache_dir=MODEL_CACHE_DIR,
-            disable_update=True
-        )
-        print("✅ FunASR loaded")
-
-def transcribe_with_funasr(audio_data, sample_rate):
-    if audio_data.dtype == np.float32:
-        audio_data = (audio_data * 32767).astype(np.int16)
-    elif audio_data.dtype == np.float64:
-        audio_data = (audio_data * 32767).astype(np.int16)
-    
-    with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as f:
-        temp_path = f.name
-    
-    import wave
-    with wave.open(temp_path, 'wb') as wf:
-        wf.setnchannels(1)
-        wf.setsampwidth(2)
-        wf.setframerate(sample_rate)
-        wf.writeframes(audio_data.tobytes())
-    
-    try:
-        init_funasr()
-        result = _funasr_model.generate(input=temp_path)
-        text = result[0]["text"] if result and len(result) > 0 else ""
-    except Exception as e:
-        text = ""
-        print(f"[语音错误] {e}")
-    
-    if os.path.exists(temp_path):
-        os.remove(temp_path)
-    return text.strip()
-
-def analyze_speech(text):
-    keyword = ""
-    intent = "unknown"
-    emotion = ""
-    
-    keywords_list = ["邦布", "伊艾斯"]
-    for kw in keywords_list:
-        if kw in text:
-            keyword = kw
-            break
-    
-    greeting_keywords = ["你好", "嗨", "哈喽", "早上好", "下午好", "晚上好", "晚安", "嗨嗨"]
-    praise_keywords = ["真棒", "厉害", "漂亮", "可爱", "好棒", "牛", "赞", "优秀"]
-    question_keywords = ["吗", "怎么", "什么", "怎么", "哪里", "哪个", "谁", "几"]
-    command_keywords = ["过来", "过去", "看", "听", "做", "拿", "放", "跳", "舞", "唱歌", "停", "别动"]
-    goodbye_keywords = ["再见", "拜拜", "下次见", "走了", "回见"]
-    comfort_keywords = ["难过", "伤心", "哭", "不开心", "安慰", "抱抱"]
-    teasing_keywords = ["哈哈", "笑死", "好玩", "逗你", "开玩笑"]
-    
-    if keyword:
-        intent = "greeting"
-    elif any(kw in text for kw in greeting_keywords):
-        intent = "greeting"
-    elif any(kw in text for kw in praise_keywords):
-        intent = "praise"
-    elif any(kw in text for kw in question_keywords):
-        intent = "question"
-    elif any(kw in text for kw in command_keywords):
-        intent = "command"
-    elif any(kw in text for kw in goodbye_keywords):
-        intent = "goodbye"
-    elif any(kw in text for kw in comfort_keywords):
-        intent = "comfort_seeking"
-    elif any(kw in text for kw in teasing_keywords):
-        intent = "teasing"
-    elif text:
-        # Unknown speech is not automatically ambient sound. The server/VLM
-        # can still determine from semantics whether it addresses the robot.
-        intent = "unknown"
-    
-    return {"text": text, "keyword": keyword, "intent": intent, "emotion": emotion}
 
 async def send_frames():
     global ws_connected, frame_id, latest_frame, latest_result_display, latest_timing_display
@@ -172,6 +104,7 @@ async def send_frames():
                         "frame_age_seconds": None,
                     }
                     speech_data = {"text": "", "emotion": "", "keyword": "", "intent": ""}
+                    speech_detected = False
                     encode_start = time.perf_counter()
                     
                     # 读取当前帧 + 时序历史帧
@@ -205,11 +138,11 @@ async def send_frames():
                     
                     # 读取语音
                     with audio_lock:
-                        if latest_audio_data["text"]:
-                            speech_data = latest_audio_data.copy()
-                            latest_audio_data["text"] = ""
+                        speech_detected = latest_speech_detected
+                        if pending_speech_events:
+                            speech_data = pending_speech_events.popleft()
                     
-                    if current_frame is None and not speech_data["text"]:
+                    if current_frame is None and not speech_data["text"] and not speech_detected:
                         continue
                     
                     message = {}
@@ -229,6 +162,7 @@ async def send_frames():
                             message["image_history"] = history_frames_base64
                     
                     # 语音字段
+                    message["speech_detected"] = speech_detected
                     if speech_data["text"]:
                         message["speech_text"] = speech_data["text"]
                         if speech_data.get("emotion"):
@@ -315,6 +249,7 @@ def video_callback(img):
     captured_at = time.monotonic()
     person_detected = crop_result.image is not None
     output_frame = crop_result.image if person_detected else frame_bgr
+    output_frame = resize_frame(output_frame)
     visual_mode = "primary_user_crop" if person_detected else "environment_scene"
     with frame_lock, history_lock:
         if latest_vision_mode != visual_mode:
@@ -326,47 +261,37 @@ def video_callback(img):
         # 推入时序滑动窗口，自动淘汰最早帧，最多存3帧
         frame_history.append((captured_at, output_frame.copy()))
 
-audio_buffer = []
-audio_start_time = None
-
 def audio_callback(audio):
-    global latest_audio_data, latest_transcript_display, latest_keyword_display
-    global audio_buffer, audio_start_time, latest_audio_asr_ms
+    global latest_transcript_display, latest_keyword_display
+    global latest_speech_detected, latest_audio_asr_ms
     
     if audio is None:
         return
     
     sample_rate, data = audio
     
-    audio_buffer.append(data)
-    if audio_start_time is None:
-        audio_start_time = time.time()
-    
-    current_time = time.time()
-    if current_time - audio_start_time >= 3.0:
-        try:
-            full_audio = np.concatenate(audio_buffer)
-            
-            asr_start = time.perf_counter()
-            text = transcribe_with_funasr(full_audio, sample_rate)
-            latest_audio_asr_ms = (time.perf_counter() - asr_start) * 1000
-            
-            if text:
-                speech_data = analyze_speech(text)
-                with audio_lock:
-                    latest_audio_data = speech_data
-                    latest_transcript_display = speech_data["text"]
-                    latest_keyword_display = speech_data["keyword"]
-                print(f"[语音] {text} | 关键词={speech_data['keyword']} | 意图={speech_data['intent']}")
-            else:
-                with audio_lock:
-                    latest_audio_data = {"text": "", "emotion": "", "keyword": "", "intent": ""}
-            
-        except Exception as e:
-            print(f"[语音错误] {e}")
-        
-        audio_buffer = []
-        audio_start_time = None
+    detected = speech_processor.process_audio_chunk(sample_rate, data)
+    with audio_lock:
+        was_detected = latest_speech_detected
+        latest_speech_detected = detected
+
+    if detected and not was_detected:
+        print("[VAD] 检测到近场语音，开始累积整句")
+    elif was_detected and not detected:
+        print("[VAD] 句末静音达到阈值，触发整句 ASR")
+
+    # This is normally a no-op. ASR runs only after the VAD state machine has
+    # observed enough trailing silence to emit a complete utterance event.
+    asr_start = time.perf_counter()
+    result = speech_processor.check_and_extract_completed_sentence()
+    if result:
+        asr_cost = (time.perf_counter() - asr_start) * 1000
+        with audio_lock:
+            pending_speech_events.append(result)
+            latest_audio_asr_ms = asr_cost
+            latest_transcript_display = result["text"]
+            latest_keyword_display = result["keyword"]
+        print(f"[语音整句] {result['text']} | 关键词={result['keyword']} | 意图={result['intent']}")
 
 def start_ws_thread():
     loop = asyncio.new_event_loop()
@@ -378,6 +303,11 @@ def main():
     print(f"服务器地址: {SERVER_URL}")
     print(f"模型缓存目录: {MODEL_CACHE_DIR}")
     print(f"语音引擎: FunASR (paraformer-zh)")
+    print(
+        f"VAD: min_rms={speech_processor.min_rms:.0f}, "
+        f"end_silence={speech_processor.end_silence_frames * speech_processor.frame_duration_ms}ms, "
+        f"send_interval={FRAME_SEND_INTERVAL_SECONDS:.1f}s"
+    )
     print(f"支持: 图像时序3帧+语音 / 仅图像 / 仅语音")
     
     threading.Thread(target=start_ws_thread, daemon=True).start()
