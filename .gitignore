@@ -4,7 +4,7 @@ audio/
 video/
 trash/
 imagej/
-
+docs/client_server_interface.md
 # Model files
 models/
 
@@ -42,6 +42,7 @@ venv/
 .env/
 .client-venv*/
 client/model_cache/
+client/Ultralytics/
 /qwen3_cloud_timing_update.tar.gz
 
 # macOS metadata

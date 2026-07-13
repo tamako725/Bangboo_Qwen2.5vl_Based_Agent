@@ -26,7 +26,7 @@ os.makedirs(RECORD_ROOT, exist_ok=True)
 DEFAULT_MODEL_PATH = os.environ.get(
     "BOMB_MODEL_PATH",
     os.path.join(
-        os.environ.get("BOMB_MODEL_DIR", "/root/autodl-tmp/models/Qwen"),
+        os.environ.get("BOMB_MODEL_DIR", os.path.join(PROJECT_DIR, "models")),
         os.environ.get("BOMB_MODEL_NAME", "Qwen3-VL-4B-Instruct"),
     ),
 )
@@ -118,12 +118,6 @@ async def websocket_endpoint(websocket: WebSocket):
                 np_arr = np.frombuffer(img_data, np.uint8)
                 frame = cv2.imdecode(np_arr, cv2.IMREAD_COLOR)
 
-                target_width, target_height = 640, 480
-                h, w = frame.shape[:2]
-                if w > target_width or h > target_height:
-                    scale = min(target_width / w, target_height / h)
-                    frame = cv2.resize(frame, (int(w * scale), int(h * scale)), interpolation=cv2.INTER_AREA)
-
                 temp_filename = f"temp_{hash(img_base64) % 1000000}.jpg"
                 temp_path = os.path.join(TEMP_IMG_DIR, temp_filename)
                 cv2.imwrite(temp_path, frame)
@@ -139,14 +133,6 @@ async def websocket_endpoint(websocket: WebSocket):
                     hist_frame = cv2.imdecode(hist_np, cv2.IMREAD_COLOR)
                     if hist_frame is None:
                         continue
-                    hist_h, hist_w = hist_frame.shape[:2]
-                    if hist_w > 640 or hist_h > 480:
-                        hist_scale = min(640 / hist_w, 480 / hist_h)
-                        hist_frame = cv2.resize(
-                            hist_frame,
-                            (int(hist_w * hist_scale), int(hist_h * hist_scale)),
-                            interpolation=cv2.INTER_AREA,
-                        )
                     hist_filename = f"hist_{idx}_{hash(hist_b64) % 1000000}.jpg"
                     hist_temp_path = os.path.join(TEMP_IMG_DIR, hist_filename)
                     cv2.imwrite(hist_temp_path, hist_frame)
@@ -159,6 +145,7 @@ async def websocket_endpoint(websocket: WebSocket):
             speech_emotion = data.get("speech_emotion", "")
             keyword = data.get("keyword", "")
             intent = data.get("intent", "")
+            speech_detected = bool(data.get("speech_detected", False))
             vision_context = data.get("vision_context", {})
             if not isinstance(vision_context, dict):
                 vision_context = {}
@@ -196,11 +183,11 @@ async def websocket_endpoint(websocket: WebSocket):
                 if intent != "unknown":
                     print(f"[语义意图] {intent}")
 
-            if frame is None and not speech_text and len(history_img_paths) == 0:
+            if frame is None and not speech_text and not speech_detected and len(history_img_paths) == 0:
                 await websocket.send_json({"error": "没有图像和语音数据"})
                 continue
 
-            print(f"[推理] 图像={frame is not None} 历史时序帧={len(history_img_paths)} 语音={bool(speech_text)}")
+            print(f"[推理] 图像={frame is not None} 历史时序帧={len(history_img_paths)} 语音检测={speech_detected} 语音文本={bool(speech_text)}")
 
             # 同步推理函数，传入时序历史帧列表
             def run_inference_sync():
