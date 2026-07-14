@@ -31,7 +31,7 @@ class SpeechProcessorTests(unittest.TestCase):
             vad=EnergyVad(),
             transcriber=transcriber,
             min_rms=1200,
-            end_silence_ms=1200,
+            end_silence_ms=400,
             min_voiced_ms=300,
         )
         return processor, calls
@@ -48,20 +48,29 @@ class SpeechProcessorTests(unittest.TestCase):
         processor, calls = self.make_processor()
 
         self.assertTrue(processor.process_audio_chunk(SAMPLE_RATE, frames(3000, 25)))
-        self.assertTrue(processor.process_audio_chunk(SAMPLE_RATE, frames(0, 20)))
+        # 300 ms is shorter than the configured 400 ms sentence boundary.
+        self.assertTrue(processor.process_audio_chunk(SAMPLE_RATE, frames(0, 10)))
         self.assertTrue(processor.process_audio_chunk(SAMPLE_RATE, frames(3000, 25)))
-        self.assertFalse(processor.process_audio_chunk(SAMPLE_RATE, frames(0, 45)))
+        self.assertFalse(processor.process_audio_chunk(SAMPLE_RATE, frames(0, 15)))
 
         result = processor.check_and_extract_completed_sentence()
         self.assertEqual(result["text"], "这是一句完整的话")
         self.assertEqual(len(calls), 1)
         self.assertEqual(calls[0][1], SAMPLE_RATE)
 
+    def test_400ms_pause_finishes_sentence(self):
+        processor, calls = self.make_processor()
+
+        self.assertTrue(processor.process_audio_chunk(SAMPLE_RATE, frames(3000, 20)))
+        self.assertFalse(processor.process_audio_chunk(SAMPLE_RATE, frames(0, 14)))
+        self.assertIsNotNone(processor.check_and_extract_completed_sentence())
+        self.assertEqual(len(calls), 1)
+
     def test_filler_only_result_is_not_emitted(self):
         processor, calls = self.make_processor(transcript="嗯。")
 
         processor.process_audio_chunk(SAMPLE_RATE, frames(3000, 20))
-        processor.process_audio_chunk(SAMPLE_RATE, frames(0, 45))
+        processor.process_audio_chunk(SAMPLE_RATE, frames(0, 15))
 
         self.assertIsNone(processor.check_and_extract_completed_sentence())
         self.assertEqual(len(calls), 1)

@@ -12,8 +12,10 @@ import os
 import tempfile
 import warnings
 from collections import deque
+from decision_fusion import LocalDecisionFusion
 from primary_user_cropper import PrimaryUserCropper
 from speech_processor import SpeechProcessor
+from tactile_runtime import TactileRuntime
 
 warnings.filterwarnings("ignore")
 
@@ -38,6 +40,7 @@ latest_transcript_display = ""
 latest_keyword_display = ""
 latest_result_display = "等待首次推理..."
 latest_timing_display = "等待首次推理..."
+tactile_status = "disabled"
 frame_lock = threading.Lock()
 audio_lock = threading.Lock()
 ws_connected = False
@@ -45,17 +48,20 @@ frame_id = 0
 primary_user_cropper = PrimaryUserCropper(YOLO_MODEL_PATH)
 speech_processor = SpeechProcessor(
     min_rms=int(os.environ.get("BOMB_VAD_MIN_RMS", "1200")),
-    end_silence_ms=int(os.environ.get("BOMB_VAD_END_SILENCE_MS", "1300")),
+    end_silence_ms=int(os.environ.get("BOMB_VAD_END_SILENCE_MS", "400")),
     min_voiced_ms=int(os.environ.get("BOMB_VAD_MIN_VOICED_MS", "500")),
 )
-FRAME_SEND_INTERVAL_SECONDS = float(os.environ.get("BOMB_SEND_INTERVAL_SECONDS", "0.8"))
-CAMERA_STALE_AFTER_SECONDS = FRAME_SEND_INTERVAL_SECONDS * 2
+FRAME_SEND_INTERVAL_SECONDS = float(os.environ.get("BOMB_SEND_INTERVAL_SECONDS", "1.0"))
+CAMERA_STALE_AFTER_SECONDS = 3.0
 latest_frame_timestamp = 0.0
 latest_vision_mode = "no_camera"
 latest_person_detected = False
+latest_vision_state = {}
 latest_preprocess_ms = 0.0
 latest_audio_asr_ms = 0.0
 latest_speech_detected = False
+decision_fusion = None
+tactile_runtime = None
 
 MAX_FRAME_WIDTH = 640
 MAX_FRAME_HEIGHT = 480
@@ -65,11 +71,50 @@ def resize_frame(frame):
     if w <= MAX_FRAME_WIDTH and h <= MAX_FRAME_HEIGHT:
         return frame
     scale = min(MAX_FRAME_WIDTH / w, MAX_FRAME_HEIGHT / h)
-    return cv2.resize(frame, (int(w * scale), int(h * scale)), interpolation=cv2.INTER_AREA)
+    target_size = (max(1, int(w * scale)), max(1, int(h * scale)))
+    return cv2.resize(frame, target_size, interpolation=cv2.INTER_AREA)
 
 # 时序滑动窗口：缓存最近3帧，用于动态手势识别
 frame_history = deque(maxlen=3)
 history_lock = threading.Lock()
+
+
+def publish_fused_result(snapshot):
+    global latest_result_display
+    latest_result_display = json.dumps(snapshot, ensure_ascii=False, indent=2)
+
+
+def handle_tactile_state(touch_state=None, physical_state=None):
+    if decision_fusion is None:
+        return
+    snapshot = decision_fusion.accept_local_state(
+        touch_state=touch_state,
+        physical_state=physical_state,
+    )
+    publish_fused_result(snapshot)
+    fused = snapshot["fused_decision"]
+    if touch_state:
+        print(
+            f"[本地触觉] {touch_state['touch_area']}_{touch_state['touch_type']} -> "
+            f"{fused['action_code']} ({fused['action_name']})"
+        )
+    if physical_state and (
+        physical_state.get("fall_detected")
+        or physical_state.get("physical_state") in ("being_carried", "shaking")
+    ):
+        print(
+            f"[本地物理状态] {physical_state['physical_state']} -> "
+            f"{fused['action_code']} ({fused['action_name']})"
+        )
+
+
+def handle_tactile_status(status):
+    global tactile_status
+    tactile_status = status
+    if status.startswith("connected:"):
+        print(f"✅ 触觉串口已连接: {status.split(':', 1)[1]}")
+    else:
+        print(f"⚠️ 触觉串口: {status}")
 
 
 
@@ -95,6 +140,7 @@ async def send_frames():
                     
                     frame_id += 1
                     current_frame = None
+                    history_frames = []
                     history_frames_base64 = []
                     now = time.monotonic()
                     vision_context = {
@@ -114,6 +160,7 @@ async def send_frames():
                         if camera_active and latest_frame is not None:
                             current_frame = latest_frame.copy()
                             vision_context = {
+                                **latest_vision_state,
                                 "camera_active": True,
                                 "visual_mode": latest_vision_mode,
                                 "person_detected": latest_person_detected,
@@ -125,16 +172,21 @@ async def send_frames():
                         # 当前帧已经单独放在 image 中，历史序列不能重复包含它。
                         # 人物动作保留2张过去帧；环境全景只需1张过去帧，避免视觉token超限。
                         history_limit = 2 if latest_vision_mode == "primary_user_crop" else 1
-                        eligible_history = [
-                            (captured_at, frame)
+                        history_frames = [
+                            frame
                             for captured_at, frame in frame_history
                             if now - captured_at <= CAMERA_STALE_AFTER_SECONDS
                             and captured_at < latest_frame_timestamp
                         ][-history_limit:]
-                        for captured_at, f in eligible_history:
-                            _, buf = cv2.imencode('.jpg', f, [cv2.IMWRITE_JPEG_QUALITY, 75])
-                            b64 = base64.b64encode(buf).decode("utf-8")
-                            history_frames_base64.append(b64)
+
+                    # Frames are already transport-sized. Encode outside the locks so
+                    # camera callbacks are not blocked by JPEG/Base64 work.
+                    for history_frame in history_frames:
+                        _, buf = cv2.imencode(
+                            '.jpg', history_frame, [cv2.IMWRITE_JPEG_QUALITY, 75]
+                        )
+                        b64 = base64.b64encode(buf).decode("utf-8")
+                        history_frames_base64.append(b64)
                     
                     # 读取语音
                     with audio_lock:
@@ -147,6 +199,13 @@ async def send_frames():
                     
                     message = {}
                     message["vision_context"] = vision_context
+                    if decision_fusion is not None:
+                        decision_state = decision_fusion.snapshot()["fused_decision"]
+                        message.update({
+                            "prev_E": decision_state["E"],
+                            "prev_U": decision_state["U"],
+                            "prev_I": decision_state["I"],
+                        })
                     # 当前主图像
                     if current_frame is not None:
                         _, buffer = cv2.imencode('.jpg', current_frame, [cv2.IMWRITE_JPEG_QUALITY, 80])
@@ -198,7 +257,12 @@ async def send_frames():
                             "round_trip_ms": round(round_trip_cost, 2),
                         }
                         response["timing"] = timing
-                        latest_result_display = json.dumps(response, ensure_ascii=False, indent=2)
+                        if decision_fusion is not None:
+                            publish_fused_result(
+                                decision_fusion.accept_qwen(response, audio_state=speech_data)
+                            )
+                        else:
+                            latest_result_display = json.dumps(response, ensure_ascii=False, indent=2)
                         latest_timing_display = (
                             f"1. YOLO人物检测/裁剪: {timing['client_yolo_preprocess_ms']:.2f} ms\n"
                             f"2. FunASR语音感知（最近一次）: {timing['client_audio_asr_ms']:.2f} ms\n"
@@ -234,20 +298,27 @@ async def send_frames():
 
 def video_callback(img):
     global latest_frame, latest_frame_timestamp, latest_vision_mode, latest_person_detected
-    global latest_preprocess_ms
+    global latest_preprocess_ms, latest_vision_state
     if img is None:
         return
     preprocess_start = time.perf_counter()
+    captured_at = time.monotonic()
     try:
         # gr.Image supplies RGB; OpenCV, YOLO numpy input and JPEG encoding use BGR.
         frame_bgr = cv2.cvtColor(img, cv2.COLOR_RGB2BGR)
-        crop_result = primary_user_cropper.crop(frame_bgr)
+        crop_result = primary_user_cropper.crop(frame_bgr, now=captured_at)
     except Exception as exc:
         print(f"[YOLO error] {exc}")
         return
     latest_preprocess_ms = (time.perf_counter() - preprocess_start) * 1000
-    captured_at = time.monotonic()
     person_detected = crop_result.image is not None
+    vision_state = crop_result.vision_state or {
+        "person_present": person_detected,
+        "primary_user_detected": person_detected,
+        "distance_trend": "unknown",
+        "distance_level": "unknown",
+        "interesting_event": False,
+    }
     output_frame = crop_result.image if person_detected else frame_bgr
     output_frame = resize_frame(output_frame)
     visual_mode = "primary_user_crop" if person_detected else "environment_scene"
@@ -258,8 +329,13 @@ def video_callback(img):
         latest_frame_timestamp = captured_at
         latest_vision_mode = visual_mode
         latest_person_detected = person_detected
+        latest_vision_state = vision_state
         # 推入时序滑动窗口，自动淘汰最早帧，最多存3帧
         frame_history.append((captured_at, output_frame.copy()))
+    if decision_fusion is not None:
+        publish_fused_result(
+            decision_fusion.accept_vision_state(vision_state, now=captured_at)
+        )
 
 def audio_callback(audio):
     global latest_transcript_display, latest_keyword_display
@@ -299,6 +375,7 @@ def start_ws_thread():
     loop.run_until_complete(send_frames())
 
 def main():
+    global decision_fusion, tactile_runtime, tactile_status
     print(f"启动邦布实时客户端（时序3帧动态手势版）...")
     print(f"服务器地址: {SERVER_URL}")
     print(f"模型缓存目录: {MODEL_CACHE_DIR}")
@@ -308,7 +385,29 @@ def main():
         f"end_silence={speech_processor.end_silence_frames * speech_processor.frame_duration_ms}ms, "
         f"send_interval={FRAME_SEND_INTERVAL_SECONDS:.1f}s"
     )
-    print(f"支持: 图像时序3帧+语音 / 仅图像 / 仅语音")
+    print(f"支持: 图像时序3帧+语音+本地触觉 / 仅图像 / 仅语音 / 仅触觉")
+
+    tactile_enabled = os.environ.get("BOMB_TACTILE_ENABLED", "1").lower() not in {
+        "0", "false", "no", "off"
+    }
+    if tactile_enabled:
+        try:
+            decision_fusion = LocalDecisionFusion()
+            publish_fused_result(decision_fusion.snapshot())
+            tactile_runtime = TactileRuntime(
+                on_state=handle_tactile_state,
+                on_status=handle_tactile_status,
+            )
+            tactile_runtime.start()
+            tactile_status = "connecting"
+            print("✅ 本地触觉融合已启动（触觉/IMU不会发送给Qwen3）")
+            if not tactile_runtime.imu_enabled:
+                print("IMU融合默认关闭；修复line_d_dev.py回归用例后可设置 BOMB_IMU_ENABLED=1")
+        except Exception as exc:
+            tactile_status = f"error:{type(exc).__name__}:{exc}"
+            print(f"⚠️ 本地触觉融合启动失败，图像/语音仍可运行: {exc}")
+    else:
+        print("本地触觉融合已通过 BOMB_TACTILE_ENABLED=0 关闭")
     
     threading.Thread(target=start_ws_thread, daemon=True).start()
     
@@ -371,10 +470,13 @@ def main():
         audio_input.stream(audio_callback, inputs=[audio_input])
         
         def read_ui_state():
+            if decision_fusion is not None:
+                publish_fused_result(decision_fusion.tick())
             if ws_connected:
                 status = "✅ 已连接，时序帧采集中..." if latest_frame is not None else "✅ 已连接，等待摄像头帧..."
             else:
                 status = "🔄 重连服务器中..."
+            status = f"{status} | 触觉={tactile_status}"
             with audio_lock:
                 transcript = latest_transcript_display
                 detected_keyword = latest_keyword_display

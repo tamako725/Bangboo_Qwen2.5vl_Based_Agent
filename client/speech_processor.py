@@ -115,7 +115,7 @@ class SpeechProcessor:
         frame_duration_ms=30,
         start_window_ms=300,
         start_voiced_ratio=0.8,
-        end_silence_ms=1300,
+        end_silence_ms=400,
         min_voiced_ms=500,
         min_rms=1200,
         max_utterance_seconds=20,

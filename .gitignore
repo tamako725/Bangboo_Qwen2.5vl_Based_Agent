@@ -44,6 +44,7 @@ venv/
 client/model_cache/
 client/Ultralytics/
 /qwen3_cloud_timing_update.tar.gz
+/qwen3_cloud_tactile_fusion_update.tar.gz
 
 # macOS metadata
 .DS_Store

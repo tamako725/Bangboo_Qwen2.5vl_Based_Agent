@@ -168,6 +168,16 @@ async def websocket_endpoint(websocket: WebSocket):
                 "visual_event": visual_event,
             }
 
+            def bounded_previous_state(name, default):
+                try:
+                    return max(0.0, min(100.0, float(data.get(name, default))))
+                except (TypeError, ValueError):
+                    return default
+
+            prev_E = bounded_previous_state("prev_E", 35.0)
+            prev_U = bounded_previous_state("prev_U", 15.0)
+            prev_I = bounded_previous_state("prev_I", 40.0)
+
             VALID_INTENTS = {"greeting", "praise", "question", "command", "command_stop",
                             "goodbye", "comfort_seeking", "emotional_disclosure",
                             "touch_affection", "teasing", "environmental_play", "unknown"}
@@ -194,9 +204,9 @@ async def websocket_endpoint(websocket: WebSocket):
                 return run_bomb_pipeline(
                     current_frame_path=current_temp_path,
                     history_image_paths=history_img_paths,
-                    prev_E=35,
-                    prev_U=15,
-                    prev_I=40,
+                    prev_E=prev_E,
+                    prev_U=prev_U,
+                    prev_I=prev_I,
                     speech_text=speech_text,
                     speech_emotion=speech_emotion,
                     keyword=keyword,

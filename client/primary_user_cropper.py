@@ -5,9 +5,11 @@ from __future__ import annotations
 import os
 import threading
 import time
+from collections import deque
 from dataclasses import dataclass
 from typing import Optional
 
+import cv2
 import numpy as np
 
 # Keep Ultralytics settings/cache beside the project instead of under the user
@@ -17,11 +19,28 @@ os.environ.setdefault(
 )
 
 
+HEIGHT_WINDOW_SECONDS = 0.7
+TREND_GROWTH_THRESHOLD = 1.15
+TREND_SHRINK_THRESHOLD = 0.87
+DISTANCE_LEVEL_TOO_CLOSE = 0.90
+DISTANCE_LEVEL_NEAR = 0.70
+DISTANCE_LEVEL_MID = 0.50
+
+OCCLUSION_BRIGHTNESS_DROP_RATIO = 0.5
+OCCLUSION_BLUR_VARIANCE_THRESHOLD = 50.0
+OCCLUSION_SKIN_RATIO_THRESHOLD = 0.6
+OCCLUSION_DETECTION_FAIL_STREAK = 5
+OCCLUSION_MIN_SIGNALS = 2
+OCCLUSION_BASELINE_EMA_ALPHA = 0.05
+OCCLUSION_BASELINE_MAX_STALE_SECONDS = 20.0
+
+
 @dataclass(frozen=True)
 class CropResult:
     image: Optional[np.ndarray]
     bbox: Optional[tuple[int, int, int, int]]
     confidence: float = 0.0
+    vision_state: Optional[dict] = None
 
 
 def _area_ratio(bbox, frame_width, frame_height):
@@ -56,12 +75,52 @@ class _PrimaryUserTracker:
         self.lost_since = None
         self.switch_candidate = None
         self.switch_candidate_since = None
+        self.height_history = deque()
+        self.identity_version = 0
+
+    def _reset_height_history(self):
+        self.height_history.clear()
+        self.identity_version += 1
+
+    def _push_height_sample(self, bbox, now):
+        height = max(0.0, bbox[3] - bbox[1])
+        self.height_history.append((now, height))
+        while self.height_history and now - self.height_history[0][0] > HEIGHT_WINDOW_SECONDS:
+            self.height_history.popleft()
+
+    def get_distance_trend(self):
+        if len(self.height_history) < 2:
+            return "unknown"
+        earliest_time, earliest_height = self.height_history[0]
+        latest_time, latest_height = self.height_history[-1]
+        if latest_time - earliest_time < HEIGHT_WINDOW_SECONDS * 0.5 or earliest_height <= 0:
+            return "unknown"
+        growth = latest_height / earliest_height
+        if growth > TREND_GROWTH_THRESHOLD:
+            return "approaching"
+        if growth < TREND_SHRINK_THRESHOLD:
+            return "leaving"
+        return "stable"
+
+    def get_distance_level(self, frame_height):
+        if self.primary is None or frame_height <= 0:
+            return "unknown"
+        height_ratio = max(0.0, self.primary["bbox"][3] - self.primary["bbox"][1]) / frame_height
+        if height_ratio > DISTANCE_LEVEL_TOO_CLOSE:
+            return "too_close"
+        if height_ratio > DISTANCE_LEVEL_NEAR:
+            return "near"
+        if height_ratio > DISTANCE_LEVEL_MID:
+            return "mid"
+        return "far"
 
     def update(self, persons, area_threshold, now):
         candidates = [p for p in persons if p["area_ratio"] > area_threshold]
         if self.primary is None:
             if candidates:
                 self.primary = max(candidates, key=lambda p: p["area_ratio"])
+                self._reset_height_history()
+                self._push_height_sample(self.primary["bbox"], now)
             return self.primary
 
         best_match = max(persons, key=lambda p: _iou(self.primary["bbox"], p["bbox"]), default=None)
@@ -69,6 +128,7 @@ class _PrimaryUserTracker:
         if best_match is not None and best_iou > self.iou_threshold:
             self.primary = best_match
             self.lost_since = None
+            self._push_height_sample(self.primary["bbox"], now)
         elif self.lost_since is None:
             self.lost_since = now
 
@@ -79,6 +139,9 @@ class _PrimaryUserTracker:
             self.lost_since = None
             self.switch_candidate = None
             self.switch_candidate_since = None
+            self._reset_height_history()
+            if self.primary is not None:
+                self._push_height_sample(self.primary["bbox"], now)
             return self.primary
 
         challengers = [
@@ -101,7 +164,62 @@ class _PrimaryUserTracker:
                 self.primary = challenger
                 self.switch_candidate = None
                 self.switch_candidate_since = None
+                self._reset_height_history()
+                self._push_height_sample(self.primary["bbox"], now)
         return self.primary
+
+
+class _CameraOcclusionDetector:
+    """B.8 full-frame occlusion voting aligned with the latest line_b_dev.py."""
+
+    def __init__(self):
+        self.brightness_baseline = None
+        self.detection_fail_streak = 0
+        self._baseline_frozen_since = None
+
+    def update(self, frame, person_present, now):
+        self.detection_fail_streak = 0 if person_present else self.detection_fail_streak + 1
+        gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+        brightness = float(gray.mean())
+        blur_variance = float(cv2.Laplacian(gray, cv2.CV_64F).var())
+        hsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
+        skin_mask = cv2.inRange(
+            hsv,
+            np.array([0, 60, 60], dtype=np.uint8),
+            np.array([20, 180, 255], dtype=np.uint8),
+        )
+        skin_ratio = float(np.count_nonzero(skin_mask)) / skin_mask.size
+        if self.brightness_baseline is None:
+            self.brightness_baseline = brightness
+
+        signals_hit = sum((
+            self.brightness_baseline > 0
+            and brightness < self.brightness_baseline * OCCLUSION_BRIGHTNESS_DROP_RATIO,
+            blur_variance < OCCLUSION_BLUR_VARIANCE_THRESHOLD,
+            skin_ratio > OCCLUSION_SKIN_RATIO_THRESHOLD,
+        ))
+        is_occluded = signals_hit >= OCCLUSION_MIN_SIGNALS
+        if not is_occluded:
+            self._baseline_frozen_since = None
+            alpha = OCCLUSION_BASELINE_EMA_ALPHA
+            self.brightness_baseline = (
+                (1 - alpha) * self.brightness_baseline + alpha * brightness
+            )
+        else:
+            if self._baseline_frozen_since is None:
+                self._baseline_frozen_since = now
+            elif now - self._baseline_frozen_since >= OCCLUSION_BASELINE_MAX_STALE_SECONDS:
+                self.brightness_baseline = brightness
+                self._baseline_frozen_since = now
+
+        return is_occluded, {
+            "brightness": brightness,
+            "blur_variance": blur_variance,
+            "skin_ratio": skin_ratio,
+            "signals_hit": signals_hit,
+            # Debug only: absence of a person is no longer an occlusion vote.
+            "detection_fail_streak": self.detection_fail_streak,
+        }
 
 
 class PrimaryUserCropper:
@@ -113,6 +231,7 @@ class PrimaryUserCropper:
         self.padding_ratio = padding_ratio
         self._model = None
         self._tracker = _PrimaryUserTracker()
+        self._occlusion_detector = _CameraOcclusionDetector()
         self._lock = threading.Lock()
 
     def _load_model(self):
@@ -127,8 +246,9 @@ class PrimaryUserCropper:
 
     def crop(self, frame, now=None):
         if frame is None or frame.size == 0:
-            return CropResult(None, None)
+            return CropResult(None, None, vision_state={})
         with self._lock:
+            now = now if now is not None else time.monotonic()
             self._load_model()
             height, width = frame.shape[:2]
             results = self._model(frame, classes=[0], conf=self.confidence, verbose=False)
@@ -140,9 +260,29 @@ class PrimaryUserCropper:
                     "area_ratio": _area_ratio(bbox, width, height),
                     "conf": float(box.conf[0].item()),
                 })
-            primary = self._tracker.update(persons, self.area_threshold, now or time.time())
+            person_present = bool(persons)
+            primary = self._tracker.update(persons, self.area_threshold, now)
+            is_occluded, occlusion_debug = self._occlusion_detector.update(
+                frame, person_present, now
+            )
+            vision_state = {
+                "person_present": person_present,
+                "primary_user_detected": primary is not None,
+                "primary_user_track_id": (
+                    f"user_{self._tracker.identity_version}" if primary is not None else "none"
+                ),
+                "distance_trend": self._tracker.get_distance_trend(),
+                "distance_level": self._tracker.get_distance_level(height),
+                "gesture": "cover_camera" if is_occluded else "none",
+                "eye_contact": False,
+                "face_emotion": "unknown",
+                "is_occluded": is_occluded,
+                "occlusion_debug": occlusion_debug,
+                "interesting_event": is_occluded,
+                "confidence": primary.get("conf", 0.0) if primary is not None else 0.0,
+            }
             if primary is None:
-                return CropResult(None, None)
+                return CropResult(None, None, vision_state=vision_state)
 
             x1, y1, x2, y2 = primary["bbox"]
             pad_x = (x2 - x1) * self.padding_ratio
@@ -152,4 +292,9 @@ class PrimaryUserCropper:
                 min(width, int(x2 + pad_x)), min(height, int(y2 + pad_y)),
             )
             cx1, cy1, cx2, cy2 = crop_box
-            return CropResult(frame[cy1:cy2, cx1:cx2].copy(), crop_box, primary["conf"])
+            return CropResult(
+                frame[cy1:cy2, cx1:cx2].copy(),
+                crop_box,
+                primary["conf"],
+                vision_state,
+            )
