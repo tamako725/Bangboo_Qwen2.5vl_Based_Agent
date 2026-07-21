@@ -37,7 +37,7 @@ def build_user_message(current_image_path, history_image_paths, prev_E, prev_U, 
         "keyword": keyword,
         "intent": intent,
         "vision_context": vision_context or {},
-        "image_description": "图像可能是主用户裁剪或完整环境画面。先依据vision_context判断输入类型；只有时序图像提供明确、连续、面向机器人的动作证据时才判定手势互动。",
+        "image_description": "图像可能是主用户裁剪或完整环境画面。先依据vision_context判断输入类型。任意单帧清楚看到面向机器人/镜头的手掌、明确指向或展示物体即可判定手势，不要求跨帧运动；时序图像主要用于识别相机或裁剪框造成的全局抖动，全局画面位移本身不是手势。",
         "prev_E": prev_E,
         "prev_U": prev_U,
         "prev_I": prev_I

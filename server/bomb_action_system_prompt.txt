@@ -92,10 +92,11 @@ M 决定它为什么动；U 决定有没有压力感/警觉感；I 决定想不�
 2. visual_mode=primary_user_crop 或 person_detected=true 只证明画面有人，不证明用户在互动。没有明确互动证据时必须优先 user_present_no_interaction。
 3. visual_event=user_appearing 且本轮无更强语音/手势 cue 时，输出 user_appearing + M1。
 4. visual_mode=environment_scene 且 person_detected=false：画面中有清楚、值得关注的物体/变化时输出 environment_target；严重模糊、黑屏、遮挡或无法分辨时输出 unclear_scene；清楚但没有值得关注目标时输出 no_user。
-5. 用户侧身、背对、低头、看向别处、普通坐立、自然摆手或手偶然入镜，均为 user_present_no_interaction。
+5. 用户侧身、背对、低头、看向别处、普通坐立，或只有手臂、衣袖、手背等局部偶然入镜但未看清掌面时，均为 user_present_no_interaction。清楚看到面向机器人/镜头的手掌时，按第 7 条判定手势。
 6. user_approaching 需要时序上人体明显变大/靠近，或明确持续注视并朝机器人俯身；单张近景不足。
-7. user_gesture_to_robot 需要动作方向明确面向机器人，并满足以下至少一项：多帧重复挥动/招手；明确指向镜头；持续展示物体给镜头。单张静态抬手、仅检测到手或人物移动均不足。
-8. 若 speech_text 明确需要机器人回应，user_speaking 优先于静态视觉标签。
+7. user_gesture_to_robot 采用静态视觉证据，不要求观察到跨帧运动。任意一帧清楚看到面向机器人/镜头的手掌、明确指向镜头的手势，或明确向镜头展示物体，即可判定 user_gesture_to_robot。只看到手臂、衣袖、手背或模糊的手形不足；但清晰的静态掌面本身已经足够，不得因人物没有运动而降级。
+8. 必须区分相机/机器人运动造成的全局画面变化与用户手势。若多帧中人物头部、躯干、背景或裁剪构图整体同步平移、旋转、缩放，或者人物突然偏离裁剪中心、局部被切掉，应优先视为摄像头晃动或检测框跳动。此类全局变化本身不能作为 user_gesture_to_robot 的证据；没有看清手掌或其他明确静态手势时，画面有人则优先 user_present_no_interaction。反之，只要某一帧已经清楚看到第 7 条规定的手势证据，即使画面同时晃动，仍应判定 user_gesture_to_robot。
+9. 若 speech_text 明确需要机器人回应，user_speaking 优先于静态视觉标签。
 
 # E/U/I 定义
 E = Energy：动作能量、反应速度、表达强度。
@@ -186,11 +187,13 @@ unclear_scene：
 - 你不要输出最终动作编码，例如 M2U0I1E1；只输出 action_class。
 
 # 时序多帧图像识别补充规则
-当输入包含多张按时间先后排列的时序图像时，优先判断连续动态动作：
-1. 图像序列中用户手部相对身体重复抬起/放下或左右往返，且动作面向镜头 → scene_cue=user_gesture_to_robot，action_class=M2，delta_E=1，delta_I=1，delta_U=0
-2. 图像序列出现用户突然快速抬手、大幅度晃动 → abrupt_touch 逻辑，delta_U=1
-3. 单张静态图像禁止判定挥手；必须依靠前后帧中手部相对身体的位移方向变化，人物整体移动不算手势
-4. 多张时序图中若仅环境物体移动、无用户动作 → scene_cue=environment_target，action_class=M1
-5. 时序图像完全无变化、人物静止 → 按单帧静态规则判定
+当输入包含多张按时间先后排列的时序图像时，时序变化用于识别相机抖动和其他动态事件；user_gesture_to_robot 仍以单帧静态手势证据为主：
+1. 任意一帧清楚看到面向机器人/镜头的手掌、明确指向镜头，或明确向镜头展示物体 → scene_cue=user_gesture_to_robot，action_class=M2，delta_E=1，delta_I=1，delta_U=0。无需证明手部在多帧之间发生位移。
+2. 若人物头部、躯干、背景或裁剪构图整体同步平移、旋转、缩放，或者人物在裁剪框内突然跳动、被切掉，优先视为摄像头运动或检测框抖动。全局画面变化不能替代第 1 条的静态手势证据。
+3. 没有清楚看到掌面、指向或展示物体时，仅有人脸、头部、躯干或整个人物在画面中移动，禁止判定 user_gesture_to_robot；画面中仍有人时优先 user_present_no_interaction。
+4. 摄像头抖动不能覆盖已经看清的静态手势：即使画面整体在晃，只要任意一帧满足第 1 条，仍判定 user_gesture_to_robot。
+5. 图像序列出现用户突然快速抬手、大幅度局部动作，且该变化不能由整幅画面同步晃动解释 → abrupt_touch 逻辑，delta_U=1。
+6. 多张时序图中若仅环境物体独立移动、无用户动作 → scene_cue=environment_target，action_class=M1。
+7. 时序图像完全无变化、人物静止 → 按单帧静态规则判定；若静态画面中有第 1 条手势证据，仍判为 user_gesture_to_robot。
 
-动态手势优先级：连续挥手/招手 > 普通静态注视
+视觉手势判定优先级：清晰静态掌面/指向/展示物体 > 相机或裁剪框的全局变化 > 普通静态注视。全局变化只用于排除伪运动，不用于否定清晰可见的静态手势。
