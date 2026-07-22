@@ -1,0 +1,15 @@
+{
+  "schema_version": 2,
+  "authority": "../index.json",
+  "action_code": "M4U0I1E1",
+  "action_directory": "M4-U0-I1-E1 小幅度待机循环",
+  "status": "document_has_no_screen_timeline",
+  "display": {
+    "source_frame_fps": 4,
+    "atomic_frame_fps": 2,
+    "bvh_expression_fps": 2,
+    "fallback_sequence": "open_ring"
+  },
+  "phases": {},
+  "source_frames": []
+}

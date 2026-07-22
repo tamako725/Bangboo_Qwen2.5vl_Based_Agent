@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "action_code": "M4U0I0E0",
+  "action_name": "睡觉",
+  "fps": 4.0,
+  "playback": "loop",
+  "source": {
+    "category": "sleepy",
+    "frames": [7, 8, 9, 10, 11, 12, 13, 14]
+  },
+  "frames": [
+    "frame_07.png", "frame_08.png", "frame_09.png", "frame_10.png",
+    "frame_11.png", "frame_12.png", "frame_13.png", "frame_14.png"
+  ]
+}

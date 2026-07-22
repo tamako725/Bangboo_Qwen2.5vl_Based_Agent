@@ -12,6 +12,12 @@ import os
 import tempfile
 import warnings
 from collections import deque
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
 from cloud_resilience import CloudResilienceState
 from decision_fusion import LocalDecisionFusion
 from head_pose_stabilizer import HeadPoseStabilizer, JsonHeadPoseProvider
@@ -19,13 +25,16 @@ from local_gesture_runtime import LocalGestureRuntime
 from primary_user_cropper import PrimaryUserCropper
 from speech_processor import SpeechProcessor, warmup_offline_audio_models
 from tactile_runtime import TactileRuntime
+from sim.decision_command_io import write_decision
 
 warnings.filterwarnings("ignore")
 
 PROJECT_DIR = os.path.dirname(os.path.abspath(__file__))
 MODEL_CACHE_DIR = os.path.join(PROJECT_DIR, "model_cache")
 os.makedirs(MODEL_CACHE_DIR, exist_ok=True)
-YOLO_MODEL_PATH = os.path.join(MODEL_CACHE_DIR, "yolov8n.pt")
+YOLO_MODEL_PATH = os.path.abspath(
+    os.environ.get("BOMB_YOLO_MODEL_PATH", os.path.join(MODEL_CACHE_DIR, "yolov8n.pt"))
+)
 
 os.environ["TRANSFORMERS_CACHE"] = MODEL_CACHE_DIR
 os.environ["HF_HOME"] = MODEL_CACHE_DIR
@@ -132,6 +141,12 @@ def prepare_stabilized_history_frame(sample, current_pose, current_crop_box,
 def publish_fused_result(snapshot):
     global latest_result_display
     latest_result_display = json.dumps(snapshot, ensure_ascii=False, indent=2)
+    fused_decision = snapshot.get("fused_decision") if isinstance(snapshot, dict) else None
+    if fused_decision:
+        try:
+            write_decision(fused_decision)
+        except (KeyError, OSError, TypeError, ValueError) as exc:
+            print(f"⚠️ 无法同步决策到仿真: {exc}")
 
 
 def local_decision_loop():
@@ -560,7 +575,15 @@ def main():
     tactile_enabled = os.environ.get("BOMB_TACTILE_ENABLED", "1").lower() not in {
         "0", "false", "no", "off"
     }
-    if tactile_enabled:
+    try:
+        decision_fusion = LocalDecisionFusion()
+        publish_fused_result(decision_fusion.snapshot())
+        print("✅ 本地决策融合已启动，结果将同步到仿真")
+    except Exception as exc:
+        decision_fusion = None
+        print(f"⚠️ 本地决策融合启动失败，将显示原始 Qwen 结果: {exc}")
+
+    if tactile_enabled and decision_fusion is not None:
         try:
             tactile_runtime = TactileRuntime(
                 on_state=handle_tactile_state,
@@ -574,6 +597,9 @@ def main():
         except Exception as exc:
             tactile_status = f"error:{type(exc).__name__}:{exc}"
             print(f"⚠️ 本地触觉融合启动失败，图像/语音仍可运行: {exc}")
+    elif tactile_enabled:
+        tactile_status = "fusion_unavailable"
+        print("⚠️ 决策融合不可用，未启动本地触觉线程")
     else:
         print("本地触觉融合已通过 BOMB_TACTILE_ENABLED=0 关闭")
     
@@ -661,7 +687,7 @@ def main():
         
         try:
             demo.launch(
-                server_name="127.0.0.1",
+                server_name=os.environ.get("BOMB_CLIENT_HOST", "127.0.0.1"),
                 server_port=int(os.environ.get("BOMB_CLIENT_PORT", "7861")),
                 debug=False
             )

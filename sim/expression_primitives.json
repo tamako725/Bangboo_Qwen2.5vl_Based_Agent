@@ -1,0 +1,330 @@
+{
+  "schema_version": 2,
+  "time_ranges": "start_inclusive_end_exclusive",
+  "fidelity": {
+    "representation": "lottie_vector_animation",
+    "subframe_interpolation": true
+  },
+  "sources": {
+    "normal_idle": {
+      "category": "normal",
+      "file": "assets/emotion/邦布面部表情Lottie动画/1. 常态/瞳孔放大缩小4秒.json"
+    },
+    "normal_blink": {
+      "category": "normal",
+      "file": "assets/emotion/邦布面部表情Lottie动画/1. 常态/眨眼.lottie",
+      "archive_member": "animations/main.json"
+    },
+    "serious_transition": {
+      "category": "serious",
+      "file": "assets/emotion/邦布面部表情Lottie动画/2. 认真/认真表情过渡动画4秒.json"
+    },
+    "sad_transition": {
+      "category": "sad",
+      "file": "assets/emotion/邦布面部表情Lottie动画/3. 委屈/委屈眨眼2次.json"
+    },
+    "sleepy_transition": {
+      "category": "sleepy",
+      "file": "assets/emotion/邦布面部表情Lottie动画/4. 眨眼切换、睡觉/犯困睡觉.json"
+    },
+    "happy_transition": {
+      "category": "happy",
+      "file": "assets/emotion/邦布面部表情Lottie动画/5. 开心/开心过渡动画.json"
+    },
+    "excited_transition": {
+      "category": "excited",
+      "file": "assets/emotion/邦布面部表情Lottie动画/6. 激动/激动过渡动画.json"
+    },
+    "dizzy_transition": {
+      "category": "dizzy",
+      "file": "assets/emotion/邦布面部表情Lottie动画/7. 晕/晕过渡动画.json"
+    }
+  },
+  "primitive_catalog": {
+    "001": {
+      "source": "normal_idle",
+      "frames": [
+        0,
+        100
+      ],
+      "playback": "loop"
+    },
+    "002": {
+      "source": "normal_blink",
+      "frames": [
+        0,
+        100
+      ],
+      "playback": "once"
+    },
+    "003": {
+      "source": "serious_transition",
+      "frames": [
+        0,
+        25
+      ],
+      "playback": "once"
+    },
+    "004": {
+      "source": "serious_transition",
+      "frames": [
+        25,
+        65
+      ],
+      "playback": "loop"
+    },
+    "005": {
+      "source": "serious_transition",
+      "frames": [
+        65,
+        100
+      ],
+      "playback": "once"
+    },
+    "006": {
+      "source": "sad_transition",
+      "frames": [
+        0,
+        25
+      ],
+      "playback": "once"
+    },
+    "007": {
+      "source": "sad_transition",
+      "frames": [
+        25,
+        55
+      ],
+      "playback": "loop"
+    },
+    "008": {
+      "source": "sad_transition",
+      "frames": [
+        55,
+        63
+      ],
+      "playback": "once"
+    },
+    "009": {
+      "source": "sad_transition",
+      "frames": [
+        63,
+        100
+      ],
+      "playback": "once"
+    },
+    "010": {
+      "source": "sleepy_transition",
+      "frames": [
+        0,
+        78
+      ],
+      "playback": "once"
+    },
+    "011": {
+      "source": "sleepy_transition",
+      "frames": [
+        78,
+        175
+      ],
+      "playback": "loop"
+    },
+    "012": {
+      "source": "sleepy_transition",
+      "frames": [
+        175,
+        183
+      ],
+      "playback": "once"
+    },
+    "013": {
+      "source": "sleepy_transition",
+      "frames": [
+        183,
+        200
+      ],
+      "playback": "once"
+    },
+    "014": {
+      "source": "happy_transition",
+      "frames": [
+        0,
+        25
+      ],
+      "playback": "once"
+    },
+    "015": {
+      "source": "happy_transition",
+      "frames": [
+        25,
+        93
+      ],
+      "playback": "loop"
+    },
+    "016": {
+      "source": "happy_transition",
+      "frames": [
+        93,
+        115
+      ],
+      "playback": "once"
+    },
+    "017": {
+      "source": "happy_transition",
+      "frames": [
+        115,
+        125
+      ],
+      "playback": "once"
+    },
+    "018": {
+      "source": "excited_transition",
+      "frames": [
+        0,
+        35
+      ],
+      "playback": "once"
+    },
+    "019": {
+      "source": "excited_transition",
+      "frames": [
+        35,
+        83
+      ],
+      "playback": "loop"
+    },
+    "020": {
+      "source": "excited_transition",
+      "frames": [
+        83,
+        94
+      ],
+      "playback": "once"
+    },
+    "021": {
+      "source": "excited_transition",
+      "frames": [
+        94,
+        116
+      ],
+      "playback": "once"
+    },
+    "022": {
+      "source": "excited_transition",
+      "frames": [
+        116,
+        125
+      ],
+      "playback": "once"
+    },
+    "023": {
+      "source": "dizzy_transition",
+      "frames": [
+        0,
+        25
+      ],
+      "playback": "once"
+    },
+    "024": {
+      "source": "dizzy_transition",
+      "frames": [
+        25,
+        64
+      ],
+      "playback": "loop"
+    },
+    "025": {
+      "source": "dizzy_transition",
+      "frames": [
+        64,
+        100
+      ],
+      "playback": "once"
+    }
+  },
+  "category_programs": {
+    "normal": {
+      "entry": [],
+      "loop": [
+        "001"
+      ],
+      "accents": [
+        "002"
+      ],
+      "exit": []
+    },
+    "serious": {
+      "entry": [
+        "003"
+      ],
+      "loop": [
+        "004"
+      ],
+      "exit": [
+        "005"
+      ]
+    },
+    "sad": {
+      "entry": [
+        "006"
+      ],
+      "loop": [
+        "007"
+      ],
+      "exit": [
+        "008",
+        "009"
+      ]
+    },
+    "sleepy": {
+      "entry": [
+        "010"
+      ],
+      "loop": [
+        "011"
+      ],
+      "exit": [
+        "012",
+        "013"
+      ]
+    },
+    "happy": {
+      "entry": [
+        "014"
+      ],
+      "loop": [
+        "015"
+      ],
+      "accents": [
+        "016"
+      ],
+      "exit": [
+        "017"
+      ]
+    },
+    "excited": {
+      "entry": [
+        "018"
+      ],
+      "loop": [
+        "019"
+      ],
+      "exit": [
+        "020",
+        "021",
+        "022"
+      ]
+    },
+    "dizzy": {
+      "entry": [
+        "023"
+      ],
+      "loop": [
+        "024"
+      ],
+      "exit": [
+        "025"
+      ]
+    }
+  }
+}

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark" />
+  <link rel="icon" href="data:," />
+  <title>邦布 · 推理与仿真工作台</title>
+  <link rel="stylesheet" href="/dashboard.css" />
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <h1>邦布 · 推理与仿真工作台</h1>
+      <div class="service-strip" aria-label="服务状态">
+        <div class="service"><span>模型</span><span class="service-state" data-service="model"><i></i><b>检查中</b></span></div>
+        <div class="service"><span>推理端</span><span class="service-state" data-service="client"><i></i><b>检查中</b></span></div>
+        <div class="service"><span>仿真端</span><span class="service-state" data-service="simulation"><i></i><b>检查中</b></span></div>
+      </div>
+      <button id="reload-all" class="toolbar-button" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8.1 8.1 0 0 0-14.9-4M4 5v5h5M4 13a8.1 8.1 0 0 0 14.9 4M20 19v-5h-5" /></svg>
+        重新载入
+      </button>
+    </header>
+
+    <section id="workspace" class="workspace" aria-label="推理与仿真工作区">
+      <article class="workspace-pane inference-pane">
+        <header class="pane-header">
+          <div>
+            <h2>模型推理</h2>
+            <span id="client-address" class="pane-address">正在连接推理端…</span>
+          </div>
+          <div class="pane-actions">
+            <button class="icon-button" type="button" data-open="client" aria-label="在新窗口打开模型推理">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M19 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h6" /></svg>
+            </button>
+            <button class="icon-button" type="button" data-reload="client" aria-label="重新载入模型推理">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6" /></svg>
+            </button>
+          </div>
+        </header>
+        <div class="frame-wrap">
+          <div class="frame-loading" data-loading="client"><span></span>正在载入模型推理页面…</div>
+          <iframe id="client-frame" title="模型推理页面" allow="camera; microphone; autoplay; clipboard-read; clipboard-write"></iframe>
+        </div>
+      </article>
+
+      <div id="divider" class="divider" role="separator" aria-label="调整左右区域宽度" aria-orientation="vertical" tabindex="0"><span></span></div>
+
+      <article class="workspace-pane simulation-pane">
+        <header class="pane-header">
+          <div>
+            <h2>实时仿真</h2>
+            <span id="simulation-address" class="pane-address">正在连接仿真端…</span>
+          </div>
+          <div class="pane-actions">
+            <button class="icon-button" type="button" data-open="simulation" aria-label="在新窗口打开实时仿真">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M19 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h6" /></svg>
+            </button>
+            <button class="icon-button" type="button" data-reload="simulation" aria-label="重新载入实时仿真">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6" /></svg>
+            </button>
+          </div>
+        </header>
+        <div class="frame-wrap">
+          <div class="frame-loading" data-loading="simulation"><span></span>正在载入实时仿真页面…</div>
+          <iframe id="simulation-frame" title="实时仿真页面"></iframe>
+        </div>
+      </article>
+    </section>
+
+    <footer class="statusbar"><i></i><span>推理结果将实时驱动右侧仿真</span></footer>
+  </main>
+  <script type="module" src="/dashboard.js"></script>
+</body>
+</html>

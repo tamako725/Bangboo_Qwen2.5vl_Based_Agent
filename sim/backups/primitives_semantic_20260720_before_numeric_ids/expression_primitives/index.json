@@ -1,0 +1,764 @@
+{
+  "schema_version": 1,
+  "generated_from": "sim/expression_primitives.json",
+  "representation": "continuous_lottie_clips",
+  "time_ranges": "start_inclusive_end_exclusive",
+  "fidelity": {
+    "representation": "lottie_vector_animation",
+    "sampling": "保留源 Lottie 的全部时间曲线、缓动、路径和逐帧微变化；不抽取关键帧，不栅格化。",
+    "subframe_interpolation": true
+  },
+  "source_count": 8,
+  "primitive_count": 25,
+  "sources": {
+    "normal_idle": {
+      "category": "normal",
+      "file": "assets/emotion/邦布面部表情Lottie动画/1. 常态/瞳孔放大缩小4秒.json",
+      "fps": 25.0,
+      "frames": [
+        0.0,
+        100.0
+      ],
+      "duration_seconds": 4.0,
+      "size": [
+        2200,
+        900
+      ],
+      "animated_property_count": 4,
+      "temporal_keyframe_count": 44,
+      "source_sha256": "40e7f9640a3ba48cc88c46a77fd8da9d3034d6a417e86a1ad2d95db747fe9721"
+    },
+    "normal_blink": {
+      "category": "normal",
+      "file": "assets/emotion/邦布面部表情Lottie动画/1. 常态/眨眼.lottie",
+      "archive_member": "animations/main.json",
+      "fps": 100.0,
+      "frames": [
+        0.0,
+        100.0
+      ],
+      "duration_seconds": 1.0,
+      "size": [
+        220,
+        90
+      ],
+      "animated_property_count": 4,
+      "temporal_keyframe_count": 11,
+      "source_sha256": "3d94c42ce356c94de42eb67cef7f6317a012fc49fc784a086ccfaac235a42e26"
+    },
+    "serious_transition": {
+      "category": "serious",
+      "file": "assets/emotion/邦布面部表情Lottie动画/2. 认真/认真表情过渡动画4秒.json",
+      "fps": 25.0,
+      "frames": [
+        0.0,
+        100.0
+      ],
+      "duration_seconds": 4.0,
+      "size": [
+        2200,
+        900
+      ],
+      "animated_property_count": 12,
+      "temporal_keyframe_count": 68,
+      "source_sha256": "93a5863641516d928e87e08d961b2c0334b0d6f80e7aaf2150e1056dab7d63e6"
+    },
+    "sad_transition": {
+      "category": "sad",
+      "file": "assets/emotion/邦布面部表情Lottie动画/3. 委屈/委屈眨眼2次.json",
+      "fps": 25.0,
+      "frames": [
+        0.0,
+        100.0
+      ],
+      "duration_seconds": 4.0,
+      "size": [
+        2200,
+        900
+      ],
+      "animated_property_count": 16,
+      "temporal_keyframe_count": 134,
+      "source_sha256": "e309869f33b87e5b77267a969d3e09b1783c097b0316c4b7ad5391f73866e953"
+    },
+    "sleepy_transition": {
+      "category": "sleepy",
+      "file": "assets/emotion/邦布面部表情Lottie动画/4. 眨眼切换、睡觉/犯困睡觉.json",
+      "fps": 25.0,
+      "frames": [
+        0.0,
+        200.0
+      ],
+      "duration_seconds": 8.0,
+      "size": [
+        2200,
+        900
+      ],
+      "animated_property_count": 12,
+      "temporal_keyframe_count": 116,
+      "source_sha256": "d93f21c88b398ae30c8042521ef0fc8a97da13b7f7c429bb9278a777a68b0712"
+    },
+    "happy_transition": {
+      "category": "happy",
+      "file": "assets/emotion/邦布面部表情Lottie动画/5. 开心/开心过渡动画.json",
+      "fps": 25.0,
+      "frames": [
+        0.0,
+        125.0
+      ],
+      "duration_seconds": 5.0,
+      "size": [
+        2200,
+        900
+      ],
+      "animated_property_count": 15,
+      "temporal_keyframe_count": 129,
+      "source_sha256": "bc6f1e6289e605a39f5528d3108a826c43cce890cf7cc5f640c700cf40b95ee7"
+    },
+    "excited_transition": {
+      "category": "excited",
+      "file": "assets/emotion/邦布面部表情Lottie动画/6. 激动/激动过渡动画.json",
+      "fps": 25.0,
+      "frames": [
+        0.0,
+        125.0
+      ],
+      "duration_seconds": 5.0,
+      "size": [
+        2200,
+        900
+      ],
+      "animated_property_count": 18,
+      "temporal_keyframe_count": 141,
+      "source_sha256": "73c16ae083ae3edff0b32defdefd21b55129178eb55c11c4e28757c6f9463700"
+    },
+    "dizzy_transition": {
+      "category": "dizzy",
+      "file": "assets/emotion/邦布面部表情Lottie动画/7. 晕/晕过渡动画.json",
+      "fps": 25.0,
+      "frames": [
+        0.0,
+        100.0
+      ],
+      "duration_seconds": 4.0,
+      "size": [
+        2200,
+        900
+      ],
+      "animated_property_count": 8,
+      "temporal_keyframe_count": 54,
+      "source_sha256": "d1a09aae9ebcc22716e725a453f36719c2834f1b98320543e9cff52005b7e004"
+    }
+  },
+  "category_programs": {
+    "normal": {
+      "entry": [],
+      "loop": [
+        "normal_pupil_micro_loop"
+      ],
+      "accents": [
+        "normal_blink_once"
+      ],
+      "exit": []
+    },
+    "serious": {
+      "entry": [
+        "normal_to_serious"
+      ],
+      "loop": [
+        "serious_focus_pulse_loop"
+      ],
+      "exit": [
+        "serious_to_normal"
+      ]
+    },
+    "sad": {
+      "entry": [
+        "normal_to_sad"
+      ],
+      "loop": [
+        "sad_double_blink_loop"
+      ],
+      "exit": [
+        "sad_close_eyes",
+        "sad_recover_normal"
+      ]
+    },
+    "sleepy": {
+      "entry": [
+        "drowsy_blink_descent"
+      ],
+      "loop": [
+        "sleep_breathing_loop"
+      ],
+      "exit": [
+        "sleep_closed_hold",
+        "sleep_wake_to_normal"
+      ]
+    },
+    "happy": {
+      "entry": [
+        "normal_to_happy"
+      ],
+      "loop": [
+        "happy_bounce_loop"
+      ],
+      "accents": [
+        "happy_wink"
+      ],
+      "exit": [
+        "happy_to_normal"
+      ]
+    },
+    "excited": {
+      "entry": [
+        "normal_to_excited"
+      ],
+      "loop": [
+        "excited_squash_stretch_loop"
+      ],
+      "exit": [
+        "excited_release",
+        "excited_happy_flicker",
+        "excited_settle_normal"
+      ]
+    },
+    "dizzy": {
+      "entry": [
+        "normal_to_dizzy"
+      ],
+      "loop": [
+        "dizzy_cross_hold_loop"
+      ],
+      "exit": [
+        "dizzy_to_normal"
+      ]
+    }
+  },
+  "primitives": {
+    "normal_pupil_micro_loop": {
+      "label": "常态瞳孔微动循环",
+      "source": "normal_idle",
+      "frames": [
+        0,
+        100
+      ],
+      "playback": "loop",
+      "description": "完整保留双眼大小、横向位置和轻微回弹的四秒连续变化。",
+      "category": "normal",
+      "file": "normal_pupil_micro_loop.json",
+      "source_frames": [
+        0.0,
+        100.0
+      ],
+      "fps": 25.0,
+      "duration_seconds": 4.0,
+      "animated_property_count": 4,
+      "temporal_keyframe_count": 44,
+      "sha256": "94deea8d83915c11d28790d6bcced42e10770cd927561256f8453cf328a014a0"
+    },
+    "normal_blink_once": {
+      "label": "常态完整眨眼",
+      "source": "normal_blink",
+      "frames": [
+        0,
+        100
+      ],
+      "playback": "once",
+      "description": "100 FPS 的完整闭眼—睁眼曲线，包含前后自然停留。",
+      "category": "normal",
+      "file": "normal_blink_once.json",
+      "source_frames": [
+        0.0,
+        100.0
+      ],
+      "fps": 100.0,
+      "duration_seconds": 1.0,
+      "animated_property_count": 4,
+      "temporal_keyframe_count": 11,
+      "sha256": "9203ba90e3296d12a3c3edb3bafb99c9a680b4721f1c4a72aef9f78b731e3b5d"
+    },
+    "normal_to_serious": {
+      "label": "常态转认真",
+      "source": "serious_transition",
+      "frames": [
+        0,
+        25
+      ],
+      "playback": "once",
+      "description": "常态眼形收束并切入认真眼形。",
+      "category": "serious",
+      "file": "normal_to_serious.json",
+      "source_frames": [
+        0.0,
+        25.0
+      ],
+      "fps": 25.0,
+      "duration_seconds": 1.0,
+      "animated_property_count": 12,
+      "temporal_keyframe_count": 68,
+      "sha256": "aa5cae98d8f0a9a070d9a92998d38947f8ea3297f39e45cc2b745d77fb52821e"
+    },
+    "serious_focus_pulse_loop": {
+      "label": "认真注视轻脉冲循环",
+      "source": "serious_transition",
+      "frames": [
+        25,
+        65
+      ],
+      "playback": "loop",
+      "description": "认真眼形的落位、长时保持与轻微回弹。",
+      "category": "serious",
+      "file": "serious_focus_pulse_loop.json",
+      "source_frames": [
+        25.0,
+        65.0
+      ],
+      "fps": 25.0,
+      "duration_seconds": 1.6,
+      "animated_property_count": 12,
+      "temporal_keyframe_count": 68,
+      "sha256": "2f5889943d68965b00f0458e0d288d9643440a1e8092dcd60dc2dcf66c6a895f"
+    },
+    "serious_to_normal": {
+      "label": "认真回到常态",
+      "source": "serious_transition",
+      "frames": [
+        65,
+        100
+      ],
+      "playback": "once",
+      "description": "认真眼形释放并连续恢复常态大小。",
+      "category": "serious",
+      "file": "serious_to_normal.json",
+      "source_frames": [
+        65.0,
+        100.0
+      ],
+      "fps": 25.0,
+      "duration_seconds": 1.4,
+      "animated_property_count": 12,
+      "temporal_keyframe_count": 68,
+      "sha256": "4de6b06c31bb7455dff3123722aa19b660622e8b413d99b6f450f295109fbe67"
+    },
+    "normal_to_sad": {
+      "label": "常态转委屈",
+      "source": "sad_transition",
+      "frames": [
+        0,
+        25
+      ],
+      "playback": "once",
+      "description": "眨眼式过渡到委屈眼形。",
+      "category": "sad",
+      "file": "normal_to_sad.json",
+      "source_frames": [
+        0.0,
+        25.0
+      ],
+      "fps": 25.0,
+      "duration_seconds": 1.0,
+      "animated_property_count": 16,
+      "temporal_keyframe_count": 134,
+      "sha256": "caa5798618e1fa34cfbb05c33335cdcd3bd0d2b4e2b8c520a25a5149853d027e"
+    },
+    "sad_double_blink_loop": {
+      "label": "委屈双眨眼循环",
+      "source": "sad_transition",
+      "frames": [
+        25,
+        55
+      ],
+      "playback": "loop",
+      "description": "保留两次委屈眨眼中的压缩、过冲和恢复微变化。",
+      "category": "sad",
+      "file": "sad_double_blink_loop.json",
+      "source_frames": [
+        25.0,
+        55.0
+      ],
+      "fps": 25.0,
+      "duration_seconds": 1.2,
+      "animated_property_count": 16,
+      "temporal_keyframe_count": 134,
+      "sha256": "1d577d538824b9469543d17adb69cb4621fca6e809a4c4e93bf742e852de89b3"
+    },
+    "sad_close_eyes": {
+      "label": "委屈闭眼",
+      "source": "sad_transition",
+      "frames": [
+        55,
+        63
+      ],
+      "playback": "once",
+      "description": "委屈眼形连续压低并完全闭合。",
+      "category": "sad",
+      "file": "sad_close_eyes.json",
+      "source_frames": [
+        55.0,
+        63.0
+      ],
+      "fps": 25.0,
+      "duration_seconds": 0.32,
+      "animated_property_count": 16,
+      "temporal_keyframe_count": 134,
+      "sha256": "5c8a18b8cef3393f4beb46c2d00fcb1f7c84f666e3ab4b01328f37cae5f3585d"
+    },
+    "sad_recover_normal": {
+      "label": "委屈闭眼后恢复",
+      "source": "sad_transition",
+      "frames": [
+        63,
+        100
+      ],
+      "playback": "once",
+      "description": "闭眼切回常态并完成睁眼回弹。",
+      "category": "sad",
+      "file": "sad_recover_normal.json",
+      "source_frames": [
+        63.0,
+        100.0
+      ],
+      "fps": 25.0,
+      "duration_seconds": 1.48,
+      "animated_property_count": 16,
+      "temporal_keyframe_count": 134,
+      "sha256": "a9af4a07f7f2a379d89cc96f49cd282c79eb9c2060e06806a979dab3e87d1d47"
+    },
+    "drowsy_blink_descent": {
+      "label": "犯困多段下沉",
+      "source": "sleepy_transition",
+      "frames": [
+        0,
+        78
+      ],
+      "playback": "once",
+      "description": "多次眼睑收缩逐渐加深，连续进入睡眠。",
+      "category": "sleepy",
+      "file": "drowsy_blink_descent.json",
+      "source_frames": [
+        0.0,
+        78.0
+      ],
+      "fps": 25.0,
+      "duration_seconds": 3.12,
+      "animated_property_count": 12,
+      "temporal_keyframe_count": 116,
+      "sha256": "75dba6f52d9d6bc4b67fb5916b79e27c464f14bc8fc8078ba80d89bbc694fb4d"
+    },
+    "sleep_breathing_loop": {
+      "label": "睡眠呼吸循环",
+      "source": "sleepy_transition",
+      "frames": [
+        78,
+        175
+      ],
+      "playback": "loop",
+      "description": "睡眠眼形随呼吸持续上下位移和纵向伸缩。",
+      "category": "sleepy",
+      "file": "sleep_breathing_loop.json",
+      "source_frames": [
+        78.0,
+        175.0
+      ],
+      "fps": 25.0,
+      "duration_seconds": 3.88,
+      "animated_property_count": 12,
+      "temporal_keyframe_count": 116,
+      "sha256": "388c39f5d9180614065fa75fe1734a18149f46ed5412a4f2366ab57c1a3158a8"
+    },
+    "sleep_closed_hold": {
+      "label": "睡眠闭眼保持",
+      "source": "sleepy_transition",
+      "frames": [
+        175,
+        183
+      ],
+      "playback": "once",
+      "description": "呼吸循环后的自然闭眼停留。",
+      "category": "sleepy",
+      "file": "sleep_closed_hold.json",
+      "source_frames": [
+        175.0,
+        183.0
+      ],
+      "fps": 25.0,
+      "duration_seconds": 0.32,
+      "animated_property_count": 12,
+      "temporal_keyframe_count": 116,
+      "sha256": "a4ff7199b11319aab003c70adf06a35d446d9bb6579d7729ce8f21036c699d9f"
+    },
+    "sleep_wake_to_normal": {
+      "label": "睡眠醒来",
+      "source": "sleepy_transition",
+      "frames": [
+        183,
+        200
+      ],
+      "playback": "once",
+      "description": "睡眠眼形切换并回弹到完全睁眼。",
+      "category": "sleepy",
+      "file": "sleep_wake_to_normal.json",
+      "source_frames": [
+        183.0,
+        200.0
+      ],
+      "fps": 25.0,
+      "duration_seconds": 0.68,
+      "animated_property_count": 12,
+      "temporal_keyframe_count": 116,
+      "sha256": "627355a0e3b7f2bed11306165333e2ced04358802a35e53a50f7f6d345f10ed4"
+    },
+    "normal_to_happy": {
+      "label": "常态转开心",
+      "source": "happy_transition",
+      "frames": [
+        0,
+        25
+      ],
+      "playback": "once",
+      "description": "常态眨眼后落入开心眼形。",
+      "category": "happy",
+      "file": "normal_to_happy.json",
+      "source_frames": [
+        0.0,
+        25.0
+      ],
+      "fps": 25.0,
+      "duration_seconds": 1.0,
+      "animated_property_count": 15,
+      "temporal_keyframe_count": 129,
+      "sha256": "96e1fcf864e377050a711f6622aedc2d969ea4d0f302ff8542f9163eff7080b8"
+    },
+    "happy_bounce_loop": {
+      "label": "开心弹跳循环",
+      "source": "happy_transition",
+      "frames": [
+        25,
+        93
+      ],
+      "playback": "loop",
+      "description": "双眼连续三轮上移、拉伸和柔和回落。",
+      "category": "happy",
+      "file": "happy_bounce_loop.json",
+      "source_frames": [
+        25.0,
+        93.0
+      ],
+      "fps": 25.0,
+      "duration_seconds": 2.72,
+      "animated_property_count": 15,
+      "temporal_keyframe_count": 129,
+      "sha256": "1da419b0f4583627a24fabb20431a270ce456405c33552349a0d9052cef3bf27"
+    },
+    "happy_wink": {
+      "label": "开心单眼眨动",
+      "source": "happy_transition",
+      "frames": [
+        93,
+        115
+      ],
+      "playback": "once",
+      "description": "左右眼不对称的连续上抬和眨动。",
+      "category": "happy",
+      "file": "happy_wink.json",
+      "source_frames": [
+        93.0,
+        115.0
+      ],
+      "fps": 25.0,
+      "duration_seconds": 0.88,
+      "animated_property_count": 15,
+      "temporal_keyframe_count": 129,
+      "sha256": "9e275aa0adaedf5adde05ec93815ddc15e4835644204c304b87265959ca1b5e3"
+    },
+    "happy_to_normal": {
+      "label": "开心回到常态",
+      "source": "happy_transition",
+      "frames": [
+        115,
+        125
+      ],
+      "playback": "once",
+      "description": "开心眼形切回常态并完成睁眼回弹。",
+      "category": "happy",
+      "file": "happy_to_normal.json",
+      "source_frames": [
+        115.0,
+        125.0
+      ],
+      "fps": 25.0,
+      "duration_seconds": 0.4,
+      "animated_property_count": 15,
+      "temporal_keyframe_count": 129,
+      "sha256": "4a25fe0c5592ef39dcf0eaa62090412a79aefcf205a280b4499db9800c3a2984"
+    },
+    "normal_to_excited": {
+      "label": "常态转激动",
+      "source": "excited_transition",
+      "frames": [
+        0,
+        35
+      ],
+      "playback": "once",
+      "description": "常态眨眼、切形和激动眼形落位。",
+      "category": "excited",
+      "file": "normal_to_excited.json",
+      "source_frames": [
+        0.0,
+        35.0
+      ],
+      "fps": 25.0,
+      "duration_seconds": 1.4,
+      "animated_property_count": 18,
+      "temporal_keyframe_count": 141,
+      "sha256": "bd9812ccf6f54c5ca0370f6de20682adb0319b5dd49f4bc69c15b9c988d8976a"
+    },
+    "excited_squash_stretch_loop": {
+      "label": "激动挤压拉伸循环",
+      "source": "excited_transition",
+      "frames": [
+        35,
+        83
+      ],
+      "playback": "loop",
+      "description": "保留左右眼镜像缩放中的全部挤压和过冲曲线。",
+      "category": "excited",
+      "file": "excited_squash_stretch_loop.json",
+      "source_frames": [
+        35.0,
+        83.0
+      ],
+      "fps": 25.0,
+      "duration_seconds": 1.92,
+      "animated_property_count": 18,
+      "temporal_keyframe_count": 141,
+      "sha256": "193feb595ecc31175e8b21db88aa51e0eb33512a91c2a9a30e4f2ef3b65c5806"
+    },
+    "excited_release": {
+      "label": "激动释放回弹",
+      "source": "excited_transition",
+      "frames": [
+        83,
+        94
+      ],
+      "playback": "once",
+      "description": "激动循环结束后的上抬和回弹。",
+      "category": "excited",
+      "file": "excited_release.json",
+      "source_frames": [
+        83.0,
+        94.0
+      ],
+      "fps": 25.0,
+      "duration_seconds": 0.44,
+      "animated_property_count": 18,
+      "temporal_keyframe_count": 141,
+      "sha256": "7221c7f13706204245732d55e37a7a4e57faa26578f4b436825a322ee0ffbd7b"
+    },
+    "excited_happy_flicker": {
+      "label": "激动开心闪动",
+      "source": "excited_transition",
+      "frames": [
+        94,
+        116
+      ],
+      "playback": "once",
+      "description": "常态与开心眼形之间快速但完整的连续切换。",
+      "category": "excited",
+      "file": "excited_happy_flicker.json",
+      "source_frames": [
+        94.0,
+        116.0
+      ],
+      "fps": 25.0,
+      "duration_seconds": 0.88,
+      "animated_property_count": 18,
+      "temporal_keyframe_count": 141,
+      "sha256": "af2275ae79a6b3dcb0bb95da8d7323b228f1336e5043410a4487a7728834ead0"
+    },
+    "excited_settle_normal": {
+      "label": "激动回到常态",
+      "source": "excited_transition",
+      "frames": [
+        116,
+        125
+      ],
+      "playback": "once",
+      "description": "闪动结束后稳定恢复常态。",
+      "category": "excited",
+      "file": "excited_settle_normal.json",
+      "source_frames": [
+        116.0,
+        125.0
+      ],
+      "fps": 25.0,
+      "duration_seconds": 0.36,
+      "animated_property_count": 18,
+      "temporal_keyframe_count": 141,
+      "sha256": "c55430f6fce43f5659d518d6a3dbdce87d961a6b5c5bf7249fd13220c847aebf"
+    },
+    "normal_to_dizzy": {
+      "label": "常态转眩晕",
+      "source": "dizzy_transition",
+      "frames": [
+        0,
+        25
+      ],
+      "playback": "once",
+      "description": "常态眼形闭合并切换为眩晕叉形。",
+      "category": "dizzy",
+      "file": "normal_to_dizzy.json",
+      "source_frames": [
+        0.0,
+        25.0
+      ],
+      "fps": 25.0,
+      "duration_seconds": 1.0,
+      "animated_property_count": 8,
+      "temporal_keyframe_count": 54,
+      "sha256": "fe547845b169b98d65961999c75f4f1e1c8208202d2259d15f2264112f8366bd"
+    },
+    "dizzy_cross_hold_loop": {
+      "label": "眩晕叉形保持循环",
+      "source": "dizzy_transition",
+      "frames": [
+        25,
+        64
+      ],
+      "playback": "loop",
+      "description": "完整保持左右眩晕叉形。",
+      "category": "dizzy",
+      "file": "dizzy_cross_hold_loop.json",
+      "source_frames": [
+        25.0,
+        64.0
+      ],
+      "fps": 25.0,
+      "duration_seconds": 1.56,
+      "animated_property_count": 8,
+      "temporal_keyframe_count": 54,
+      "sha256": "469c77d3a26c6630ef968be65aae247a3b92a83cb5878eae8ebbb2f1de69a49a"
+    },
+    "dizzy_to_normal": {
+      "label": "眩晕回到常态",
+      "source": "dizzy_transition",
+      "frames": [
+        64,
+        100
+      ],
+      "playback": "once",
+      "description": "叉形退出并经过睁眼回弹恢复常态。",
+      "category": "dizzy",
+      "file": "dizzy_to_normal.json",
+      "source_frames": [
+        64.0,
+        100.0
+      ],
+      "fps": 25.0,
+      "duration_seconds": 1.44,
+      "animated_property_count": 8,
+      "temporal_keyframe_count": 54,
+      "sha256": "893c1813492f6c4d5952b7e5638f834c4005c63e7bdee2983d0aeb095af1f503"
+    }
+  }
+}

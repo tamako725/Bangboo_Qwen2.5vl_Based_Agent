@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "action_code": "M1U0I1E0",
+  "action_name": "温和找人",
+  "fps": 24.0,
+  "playback": "bvh_frame_bound",
+  "source_frames": [
+    { "file": "open.png", "category": "dizzy", "frame": 0 },
+    { "file": "open_01.png", "category": "dizzy", "frame": 1 },
+    { "file": "open_02.png", "category": "dizzy", "frame": 2 },
+    { "file": "open_03.png", "category": "dizzy", "frame": 3 },
+    { "file": "closed.png", "category": "sleepy", "frame": 7 },
+    { "file": "closed_08.png", "category": "sleepy", "frame": 8 },
+    { "file": "closed_09.png", "category": "sleepy", "frame": 9 },
+    { "file": "closed_10.png", "category": "sleepy", "frame": 10 },
+    { "file": "closed_11.png", "category": "sleepy", "frame": 11 },
+    { "file": "closed_12.png", "category": "sleepy", "frame": 12 },
+    { "file": "closed_13.png", "category": "sleepy", "frame": 13 },
+    { "file": "closed_14.png", "category": "sleepy", "frame": 14 }
+  ],
+  "bvh": {
+    "path": "../../motion/M1-U0-I1-E0 温和找人/邦布M1-U0-I1-E0动画.bvh",
+    "frame_count": 142,
+    "timeline": [
+      { "start_frame": 0, "end_frame": 32, "faces": ["open.png", "open_01.png", "open_02.png", "open_03.png"], "playback": "loop" },
+      { "start_frame": 33, "end_frame": 51, "faces": ["closed.png", "closed_08.png", "closed_09.png", "closed_10.png", "closed_11.png", "closed_12.png", "closed_13.png", "closed_14.png"], "playback": "loop" },
+      { "start_frame": 52, "end_frame": 141, "faces": ["open.png", "open_01.png", "open_02.png", "open_03.png"], "playback": "loop" }
+    ]
+  }
+}

@@ -44,7 +44,7 @@ python .\bomb_client.py
 
 当前 `server/bomb_server.py` 仅读取 `speech_text`，会忽略未识别的额外 JSON 字段，因此不会因本次客户端发布而报错。
 
-若服务端大模型需要在用户尚未说完时感知“正在说话”，再做以下可选适配：
+若服务端大模型需在说话”，再做以下可选适配：
 
 1. 在 `bomb_server.py` 中使用 `speech_detected = bool(data.get("speech_detected", False))` 读取字段。
 2. 将该值作为可选参数传入 `run_bomb_pipeline()` 及 `build_user_message()`。

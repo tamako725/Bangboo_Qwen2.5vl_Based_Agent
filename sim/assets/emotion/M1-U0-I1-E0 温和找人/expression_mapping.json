@@ -1,0 +1,137 @@
+{
+  "schema_version": 2,
+  "authority": "../index.json",
+  "action_code": "M1U0I1E0",
+  "action_directory": "M1-U0-I1-E0 温和找人",
+  "status": "bvh_frame_bound",
+  "display": {
+    "source_frame_fps": 4,
+    "atomic_frame_fps": 2,
+    "bvh_expression_fps": 2,
+    "fallback_sequence": "open_ring"
+  },
+  "phases": {
+    "single": [
+      {
+        "local_bvh_frames": [
+          0,
+          32
+        ],
+        "source_sequence": "open_ring_search",
+        "source_frames": [
+          "dizzy_00",
+          "dizzy_01",
+          "dizzy_02",
+          "dizzy_03"
+        ],
+        "playback": "loop"
+      },
+      {
+        "local_bvh_frames": [
+          33,
+          51
+        ],
+        "source_sequence": "sleep_bar",
+        "source_frames": [
+          "sleepy_07",
+          "sleepy_08",
+          "sleepy_09",
+          "sleepy_10",
+          "sleepy_11",
+          "sleepy_12",
+          "sleepy_13",
+          "sleepy_14"
+        ],
+        "playback": "loop"
+      },
+      {
+        "local_bvh_frames": [
+          52,
+          141
+        ],
+        "source_sequence": "open_ring_search",
+        "source_frames": [
+          "dizzy_00",
+          "dizzy_01",
+          "dizzy_02",
+          "dizzy_03"
+        ],
+        "playback": "loop"
+      }
+    ]
+  },
+  "source_frames": [
+    {
+      "category": "dizzy",
+      "frame": 0,
+      "key": "dizzy_00",
+      "file": "source_frames/dizzy_00.png"
+    },
+    {
+      "category": "dizzy",
+      "frame": 1,
+      "key": "dizzy_01",
+      "file": "source_frames/dizzy_01.png"
+    },
+    {
+      "category": "dizzy",
+      "frame": 2,
+      "key": "dizzy_02",
+      "file": "source_frames/dizzy_02.png"
+    },
+    {
+      "category": "dizzy",
+      "frame": 3,
+      "key": "dizzy_03",
+      "file": "source_frames/dizzy_03.png"
+    },
+    {
+      "category": "sleepy",
+      "frame": 7,
+      "key": "sleepy_07",
+      "file": "source_frames/sleepy_07.png"
+    },
+    {
+      "category": "sleepy",
+      "frame": 8,
+      "key": "sleepy_08",
+      "file": "source_frames/sleepy_08.png"
+    },
+    {
+      "category": "sleepy",
+      "frame": 9,
+      "key": "sleepy_09",
+      "file": "source_frames/sleepy_09.png"
+    },
+    {
+      "category": "sleepy",
+      "frame": 10,
+      "key": "sleepy_10",
+      "file": "source_frames/sleepy_10.png"
+    },
+    {
+      "category": "sleepy",
+      "frame": 11,
+      "key": "sleepy_11",
+      "file": "source_frames/sleepy_11.png"
+    },
+    {
+      "category": "sleepy",
+      "frame": 12,
+      "key": "sleepy_12",
+      "file": "source_frames/sleepy_12.png"
+    },
+    {
+      "category": "sleepy",
+      "frame": 13,
+      "key": "sleepy_13",
+      "file": "source_frames/sleepy_13.png"
+    },
+    {
+      "category": "sleepy",
+      "frame": 14,
+      "key": "sleepy_14",
+      "file": "source_frames/sleepy_14.png"
+    }
+  ]
+}

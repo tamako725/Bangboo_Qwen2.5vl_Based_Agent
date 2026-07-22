@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "mapping_authority": "index.json",
+  "source_frame_library": {
+    "path": "../emotion_frames",
+    "fps": 4.0,
+    "canvas": { "width": 640, "height": 262 },
+    "categories": ["normal", "serious", "happy", "sad", "sleepy", "excited", "dizzy"]
+  },
+  "archive_convention": "每个动作目录复制源帧，并由 manifest.json 声明来源与严格时序。"
+}

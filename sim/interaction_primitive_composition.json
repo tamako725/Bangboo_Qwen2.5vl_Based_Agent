@@ -1,0 +1,24 @@
+{
+  "schema_version": 2,
+  "arousal": {
+    "range": [0.0, 1.0],
+    "rise_seconds": 0.25,
+    "fall_seconds": 0.9,
+    "tracks": {
+      "base": {
+        "speed_scale_cap": [0.45, 1.25],
+        "amplitude_scale_cap": [0.3, 1.0]
+      },
+      "head": {
+        "speed_scale_cap": [0.5, 1.9],
+        "amplitude_scale_cap": [0.25, 1.2],
+        "amplitude_degrees_cap": [8.0, 42.0]
+      },
+      "ears": {
+        "speed_scale_cap": [0.6, 2.6],
+        "amplitude_scale_cap": [0.2, 1.5],
+        "amplitude_degrees_cap": [10.0, 58.0]
+      }
+    }
+  }
+}

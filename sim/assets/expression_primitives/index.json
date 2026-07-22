@@ -1,0 +1,713 @@
+{
+  "schema_version": 2,
+  "generated_from": "sim/expression_primitives.json",
+  "representation": "continuous_lottie_clips",
+  "time_ranges": "start_inclusive_end_exclusive",
+  "fidelity": {
+    "representation": "lottie_vector_animation",
+    "subframe_interpolation": true
+  },
+  "source_count": 8,
+  "primitive_count": 25,
+  "sources": {
+    "normal_idle": {
+      "category": "normal",
+      "file": "assets/emotion/邦布面部表情Lottie动画/1. 常态/瞳孔放大缩小4秒.json",
+      "fps": 25.0,
+      "frames": [
+        0.0,
+        100.0
+      ],
+      "duration_seconds": 4.0,
+      "size": [
+        2200,
+        900
+      ],
+      "animated_property_count": 4,
+      "temporal_keyframe_count": 44,
+      "source_sha256": "40e7f9640a3ba48cc88c46a77fd8da9d3034d6a417e86a1ad2d95db747fe9721"
+    },
+    "normal_blink": {
+      "category": "normal",
+      "file": "assets/emotion/邦布面部表情Lottie动画/1. 常态/眨眼.lottie",
+      "archive_member": "animations/main.json",
+      "fps": 100.0,
+      "frames": [
+        0.0,
+        100.0
+      ],
+      "duration_seconds": 1.0,
+      "size": [
+        220,
+        90
+      ],
+      "animated_property_count": 4,
+      "temporal_keyframe_count": 11,
+      "source_sha256": "3d94c42ce356c94de42eb67cef7f6317a012fc49fc784a086ccfaac235a42e26"
+    },
+    "serious_transition": {
+      "category": "serious",
+      "file": "assets/emotion/邦布面部表情Lottie动画/2. 认真/认真表情过渡动画4秒.json",
+      "fps": 25.0,
+      "frames": [
+        0.0,
+        100.0
+      ],
+      "duration_seconds": 4.0,
+      "size": [
+        2200,
+        900
+      ],
+      "animated_property_count": 12,
+      "temporal_keyframe_count": 68,
+      "source_sha256": "93a5863641516d928e87e08d961b2c0334b0d6f80e7aaf2150e1056dab7d63e6"
+    },
+    "sad_transition": {
+      "category": "sad",
+      "file": "assets/emotion/邦布面部表情Lottie动画/3. 委屈/委屈眨眼2次.json",
+      "fps": 25.0,
+      "frames": [
+        0.0,
+        100.0
+      ],
+      "duration_seconds": 4.0,
+      "size": [
+        2200,
+        900
+      ],
+      "animated_property_count": 16,
+      "temporal_keyframe_count": 134,
+      "source_sha256": "e309869f33b87e5b77267a969d3e09b1783c097b0316c4b7ad5391f73866e953"
+    },
+    "sleepy_transition": {
+      "category": "sleepy",
+      "file": "assets/emotion/邦布面部表情Lottie动画/4. 眨眼切换、睡觉/犯困睡觉.json",
+      "fps": 25.0,
+      "frames": [
+        0.0,
+        200.0
+      ],
+      "duration_seconds": 8.0,
+      "size": [
+        2200,
+        900
+      ],
+      "animated_property_count": 12,
+      "temporal_keyframe_count": 116,
+      "source_sha256": "d93f21c88b398ae30c8042521ef0fc8a97da13b7f7c429bb9278a777a68b0712"
+    },
+    "happy_transition": {
+      "category": "happy",
+      "file": "assets/emotion/邦布面部表情Lottie动画/5. 开心/开心过渡动画.json",
+      "fps": 25.0,
+      "frames": [
+        0.0,
+        125.0
+      ],
+      "duration_seconds": 5.0,
+      "size": [
+        2200,
+        900
+      ],
+      "animated_property_count": 15,
+      "temporal_keyframe_count": 129,
+      "source_sha256": "bc6f1e6289e605a39f5528d3108a826c43cce890cf7cc5f640c700cf40b95ee7"
+    },
+    "excited_transition": {
+      "category": "excited",
+      "file": "assets/emotion/邦布面部表情Lottie动画/6. 激动/激动过渡动画.json",
+      "fps": 25.0,
+      "frames": [
+        0.0,
+        125.0
+      ],
+      "duration_seconds": 5.0,
+      "size": [
+        2200,
+        900
+      ],
+      "animated_property_count": 18,
+      "temporal_keyframe_count": 141,
+      "source_sha256": "73c16ae083ae3edff0b32defdefd21b55129178eb55c11c4e28757c6f9463700"
+    },
+    "dizzy_transition": {
+      "category": "dizzy",
+      "file": "assets/emotion/邦布面部表情Lottie动画/7. 晕/晕过渡动画.json",
+      "fps": 25.0,
+      "frames": [
+        0.0,
+        100.0
+      ],
+      "duration_seconds": 4.0,
+      "size": [
+        2200,
+        900
+      ],
+      "animated_property_count": 8,
+      "temporal_keyframe_count": 54,
+      "source_sha256": "d1a09aae9ebcc22716e725a453f36719c2834f1b98320543e9cff52005b7e004"
+    }
+  },
+  "category_programs": {
+    "normal": {
+      "entry": [],
+      "loop": [
+        "001"
+      ],
+      "accents": [
+        "002"
+      ],
+      "exit": []
+    },
+    "serious": {
+      "entry": [
+        "003"
+      ],
+      "loop": [
+        "004"
+      ],
+      "exit": [
+        "005"
+      ]
+    },
+    "sad": {
+      "entry": [
+        "006"
+      ],
+      "loop": [
+        "007"
+      ],
+      "exit": [
+        "008",
+        "009"
+      ]
+    },
+    "sleepy": {
+      "entry": [
+        "010"
+      ],
+      "loop": [
+        "011"
+      ],
+      "exit": [
+        "012",
+        "013"
+      ]
+    },
+    "happy": {
+      "entry": [
+        "014"
+      ],
+      "loop": [
+        "015"
+      ],
+      "accents": [
+        "016"
+      ],
+      "exit": [
+        "017"
+      ]
+    },
+    "excited": {
+      "entry": [
+        "018"
+      ],
+      "loop": [
+        "019"
+      ],
+      "exit": [
+        "020",
+        "021",
+        "022"
+      ]
+    },
+    "dizzy": {
+      "entry": [
+        "023"
+      ],
+      "loop": [
+        "024"
+      ],
+      "exit": [
+        "025"
+      ]
+    }
+  },
+  "primitives": {
+    "001": {
+      "source": "normal_idle",
+      "frames": [
+        0,
+        100
+      ],
+      "playback": "loop",
+      "category": "normal",
+      "file": "001.json",
+      "source_frames": [
+        0.0,
+        100.0
+      ],
+      "fps": 25.0,
+      "duration_seconds": 4.0,
+      "animated_property_count": 4,
+      "temporal_keyframe_count": 44,
+      "sha256": "e20d94f410828caedc7af7ee8ac4a510758fa2271038f9b6be9cb79931a61c1f"
+    },
+    "002": {
+      "source": "normal_blink",
+      "frames": [
+        0,
+        100
+      ],
+      "playback": "once",
+      "category": "normal",
+      "file": "002.json",
+      "source_frames": [
+        0.0,
+        100.0
+      ],
+      "fps": 100.0,
+      "duration_seconds": 1.0,
+      "animated_property_count": 4,
+      "temporal_keyframe_count": 11,
+      "sha256": "27394ba3c846b04d224114c05b72bc4b4455e937368e2c081fe75a554ef7e867"
+    },
+    "003": {
+      "source": "serious_transition",
+      "frames": [
+        0,
+        25
+      ],
+      "playback": "once",
+      "category": "serious",
+      "file": "003.json",
+      "source_frames": [
+        0.0,
+        25.0
+      ],
+      "fps": 25.0,
+      "duration_seconds": 1.0,
+      "animated_property_count": 12,
+      "temporal_keyframe_count": 68,
+      "sha256": "bc4bd5f2b11a8e43c44b96448e9ab039ba03bc39440c7cc435b14686ccf46600"
+    },
+    "004": {
+      "source": "serious_transition",
+      "frames": [
+        25,
+        65
+      ],
+      "playback": "loop",
+      "category": "serious",
+      "file": "004.json",
+      "source_frames": [
+        25.0,
+        65.0
+      ],
+      "fps": 25.0,
+      "duration_seconds": 1.6,
+      "animated_property_count": 12,
+      "temporal_keyframe_count": 68,
+      "sha256": "0f9d99797649a0cfc0f3231ab6f870da7b346408b7b77a69aec16da671d23ffd"
+    },
+    "005": {
+      "source": "serious_transition",
+      "frames": [
+        65,
+        100
+      ],
+      "playback": "once",
+      "category": "serious",
+      "file": "005.json",
+      "source_frames": [
+        65.0,
+        100.0
+      ],
+      "fps": 25.0,
+      "duration_seconds": 1.4,
+      "animated_property_count": 12,
+      "temporal_keyframe_count": 68,
+      "sha256": "8eb9cc0a38be25ba652543628a40b763f55c2d73fac46ef9172c7a762e3fd855"
+    },
+    "006": {
+      "source": "sad_transition",
+      "frames": [
+        0,
+        25
+      ],
+      "playback": "once",
+      "category": "sad",
+      "file": "006.json",
+      "source_frames": [
+        0.0,
+        25.0
+      ],
+      "fps": 25.0,
+      "duration_seconds": 1.0,
+      "animated_property_count": 16,
+      "temporal_keyframe_count": 134,
+      "sha256": "70562b60c6c6f72f8f712eb8883587bcb39be8874e28db09b5883fddb2225b17"
+    },
+    "007": {
+      "source": "sad_transition",
+      "frames": [
+        25,
+        55
+      ],
+      "playback": "loop",
+      "category": "sad",
+      "file": "007.json",
+      "source_frames": [
+        25.0,
+        55.0
+      ],
+      "fps": 25.0,
+      "duration_seconds": 1.2,
+      "animated_property_count": 16,
+      "temporal_keyframe_count": 134,
+      "sha256": "d5249e32f86348aaa67ecde7adcf9e50f6e7ada641818c81687e44df496d3b3b"
+    },
+    "008": {
+      "source": "sad_transition",
+      "frames": [
+        55,
+        63
+      ],
+      "playback": "once",
+      "category": "sad",
+      "file": "008.json",
+      "source_frames": [
+        55.0,
+        63.0
+      ],
+      "fps": 25.0,
+      "duration_seconds": 0.32,
+      "animated_property_count": 16,
+      "temporal_keyframe_count": 134,
+      "sha256": "6e9bdd178579e07eaf4f96b016764f70bfbec4493911ea58c17f6fd54ce6a461"
+    },
+    "009": {
+      "source": "sad_transition",
+      "frames": [
+        63,
+        100
+      ],
+      "playback": "once",
+      "category": "sad",
+      "file": "009.json",
+      "source_frames": [
+        63.0,
+        100.0
+      ],
+      "fps": 25.0,
+      "duration_seconds": 1.48,
+      "animated_property_count": 16,
+      "temporal_keyframe_count": 134,
+      "sha256": "fa07be28da021929b25b350ea6b3d65a9f78d97e879ca8c8e53345f1b621c72c"
+    },
+    "010": {
+      "source": "sleepy_transition",
+      "frames": [
+        0,
+        78
+      ],
+      "playback": "once",
+      "category": "sleepy",
+      "file": "010.json",
+      "source_frames": [
+        0.0,
+        78.0
+      ],
+      "fps": 25.0,
+      "duration_seconds": 3.12,
+      "animated_property_count": 12,
+      "temporal_keyframe_count": 116,
+      "sha256": "fd07f40afab98a4cc0e55f1de98f5e9d591671de173c1896e50be58f21e5b87e"
+    },
+    "011": {
+      "source": "sleepy_transition",
+      "frames": [
+        78,
+        175
+      ],
+      "playback": "loop",
+      "category": "sleepy",
+      "file": "011.json",
+      "source_frames": [
+        78.0,
+        175.0
+      ],
+      "fps": 25.0,
+      "duration_seconds": 3.88,
+      "animated_property_count": 12,
+      "temporal_keyframe_count": 116,
+      "sha256": "8b0b1bef817bdc816d38e007413022980ed8ed8a89becc1d5a9799be3879f7d9"
+    },
+    "012": {
+      "source": "sleepy_transition",
+      "frames": [
+        175,
+        183
+      ],
+      "playback": "once",
+      "category": "sleepy",
+      "file": "012.json",
+      "source_frames": [
+        175.0,
+        183.0
+      ],
+      "fps": 25.0,
+      "duration_seconds": 0.32,
+      "animated_property_count": 12,
+      "temporal_keyframe_count": 116,
+      "sha256": "7e0dd9eb7a631bf53d3ffa6d9509fb795b80d8515a8d3f2e6e348904bf0ce529"
+    },
+    "013": {
+      "source": "sleepy_transition",
+      "frames": [
+        183,
+        200
+      ],
+      "playback": "once",
+      "category": "sleepy",
+      "file": "013.json",
+      "source_frames": [
+        183.0,
+        200.0
+      ],
+      "fps": 25.0,
+      "duration_seconds": 0.68,
+      "animated_property_count": 12,
+      "temporal_keyframe_count": 116,
+      "sha256": "07fbfd1822efc366a23095dbceb4496ba1959372d496d044617288e9549febcf"
+    },
+    "014": {
+      "source": "happy_transition",
+      "frames": [
+        0,
+        25
+      ],
+      "playback": "once",
+      "category": "happy",
+      "file": "014.json",
+      "source_frames": [
+        0.0,
+        25.0
+      ],
+      "fps": 25.0,
+      "duration_seconds": 1.0,
+      "animated_property_count": 15,
+      "temporal_keyframe_count": 129,
+      "sha256": "3a89aa46fe17116c4b7e027396df1efc36d4da5349800af09d5875e426bcea71"
+    },
+    "015": {
+      "source": "happy_transition",
+      "frames": [
+        25,
+        93
+      ],
+      "playback": "loop",
+      "category": "happy",
+      "file": "015.json",
+      "source_frames": [
+        25.0,
+        93.0
+      ],
+      "fps": 25.0,
+      "duration_seconds": 2.72,
+      "animated_property_count": 15,
+      "temporal_keyframe_count": 129,
+      "sha256": "74d2987f75b3a744b3173b8a164d21e9e0018ddf81430197b6ddbc75dcf1ab92"
+    },
+    "016": {
+      "source": "happy_transition",
+      "frames": [
+        93,
+        115
+      ],
+      "playback": "once",
+      "category": "happy",
+      "file": "016.json",
+      "source_frames": [
+        93.0,
+        115.0
+      ],
+      "fps": 25.0,
+      "duration_seconds": 0.88,
+      "animated_property_count": 15,
+      "temporal_keyframe_count": 129,
+      "sha256": "d08f78e21db0705a3594f4d5f7135787c5da07353990e975ddf08f0fab3fd176"
+    },
+    "017": {
+      "source": "happy_transition",
+      "frames": [
+        115,
+        125
+      ],
+      "playback": "once",
+      "category": "happy",
+      "file": "017.json",
+      "source_frames": [
+        115.0,
+        125.0
+      ],
+      "fps": 25.0,
+      "duration_seconds": 0.4,
+      "animated_property_count": 15,
+      "temporal_keyframe_count": 129,
+      "sha256": "2faa04da69af2b90288d52130a229cf9c09126c123f91ecf03e28d2bc7a31a41"
+    },
+    "018": {
+      "source": "excited_transition",
+      "frames": [
+        0,
+        35
+      ],
+      "playback": "once",
+      "category": "excited",
+      "file": "018.json",
+      "source_frames": [
+        0.0,
+        35.0
+      ],
+      "fps": 25.0,
+      "duration_seconds": 1.4,
+      "animated_property_count": 18,
+      "temporal_keyframe_count": 141,
+      "sha256": "aa770ab49f942ec18ffa6e0f2b334c8a8a2b40704641cdfa7ba5ef3a582342c9"
+    },
+    "019": {
+      "source": "excited_transition",
+      "frames": [
+        35,
+        83
+      ],
+      "playback": "loop",
+      "category": "excited",
+      "file": "019.json",
+      "source_frames": [
+        35.0,
+        83.0
+      ],
+      "fps": 25.0,
+      "duration_seconds": 1.92,
+      "animated_property_count": 18,
+      "temporal_keyframe_count": 141,
+      "sha256": "e0a227c1f5e4199a8a0c7c8719d1cd8ec5791cd7350f33ec572c598a95c4dadf"
+    },
+    "020": {
+      "source": "excited_transition",
+      "frames": [
+        83,
+        94
+      ],
+      "playback": "once",
+      "category": "excited",
+      "file": "020.json",
+      "source_frames": [
+        83.0,
+        94.0
+      ],
+      "fps": 25.0,
+      "duration_seconds": 0.44,
+      "animated_property_count": 18,
+      "temporal_keyframe_count": 141,
+      "sha256": "1d8fecd59894cd37c3a8255e3e1b2b323b00f8dd5ea3b8d86a8d98522b22cdf2"
+    },
+    "021": {
+      "source": "excited_transition",
+      "frames": [
+        94,
+        116
+      ],
+      "playback": "once",
+      "category": "excited",
+      "file": "021.json",
+      "source_frames": [
+        94.0,
+        116.0
+      ],
+      "fps": 25.0,
+      "duration_seconds": 0.88,
+      "animated_property_count": 18,
+      "temporal_keyframe_count": 141,
+      "sha256": "3f7193d5732edefe6d0550cac273e0e047545f2485ebb7ba85e0b327184899ac"
+    },
+    "022": {
+      "source": "excited_transition",
+      "frames": [
+        116,
+        125
+      ],
+      "playback": "once",
+      "category": "excited",
+      "file": "022.json",
+      "source_frames": [
+        116.0,
+        125.0
+      ],
+      "fps": 25.0,
+      "duration_seconds": 0.36,
+      "animated_property_count": 18,
+      "temporal_keyframe_count": 141,
+      "sha256": "6bfad8847e011ccdf32babaaccfc5be5d23e228cb5ea670a28740ae562d9789e"
+    },
+    "023": {
+      "source": "dizzy_transition",
+      "frames": [
+        0,
+        25
+      ],
+      "playback": "once",
+      "category": "dizzy",
+      "file": "023.json",
+      "source_frames": [
+        0.0,
+        25.0
+      ],
+      "fps": 25.0,
+      "duration_seconds": 1.0,
+      "animated_property_count": 8,
+      "temporal_keyframe_count": 54,
+      "sha256": "8ad3e8481dd79e363434377e82ebfb46e4a38b0e98351b4c50d9698600d44627"
+    },
+    "024": {
+      "source": "dizzy_transition",
+      "frames": [
+        25,
+        64
+      ],
+      "playback": "loop",
+      "category": "dizzy",
+      "file": "024.json",
+      "source_frames": [
+        25.0,
+        64.0
+      ],
+      "fps": 25.0,
+      "duration_seconds": 1.56,
+      "animated_property_count": 8,
+      "temporal_keyframe_count": 54,
+      "sha256": "aef29620322d4bfdd4c98338974281e3464c48c71a1a1bee6a4330575775cb44"
+    },
+    "025": {
+      "source": "dizzy_transition",
+      "frames": [
+        64,
+        100
+      ],
+      "playback": "once",
+      "category": "dizzy",
+      "file": "025.json",
+      "source_frames": [
+        64.0,
+        100.0
+      ],
+      "fps": 25.0,
+      "duration_seconds": 1.44,
+      "animated_property_count": 8,
+      "temporal_keyframe_count": 54,
+      "sha256": "d7bed28856936612eb9c874d526b1fea11289cf060bd3701d6a2c684e2e5c028"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "bangboo-motion-viewer",
+  "version": "1.0.0",
+  "description": "Dedicated Bangboo motion viewer",
+  "private": true,
+  "packageManager": "pnpm@9.0.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "verify:face": "node scripts/verify_face_timeline.mjs",
+    "sync:expression-archives": "node scripts/sync_expression_archives.mjs"
+  },
+  "dependencies": {
+    "three": "^0.163.0",
+    "urdf-loader": "^0.12.5"
+  },
+  "devDependencies": {
+    "vite": "^4.5.0"
+  }
+}

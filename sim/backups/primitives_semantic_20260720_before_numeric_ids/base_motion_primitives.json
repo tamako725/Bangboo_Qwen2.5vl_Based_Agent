@@ -1,0 +1,298 @@
+{
+  "schema_version": 1,
+  "coordinate_frame": {
+    "name": "base_link",
+    "x_positive": "机器人前方",
+    "y_positive": "机器人左方",
+    "yaw_positive": "逆时针左转",
+    "linear_unit": "m/s",
+    "angular_unit": "rad/s",
+    "command": ["vx", "vy", "wz"]
+  },
+  "limits": {
+    "max_linear_speed_mps": 0.32,
+    "max_angular_speed_radps": 0.9,
+    "max_linear_acceleration_mps2": 0.8,
+    "max_angular_acceleration_radps2": 2.0
+  },
+  "profile": {
+    "type": "minimum_jerk",
+    "description": "所有非停止原语使用五次最小加加速度曲线，起止速度和加速度均为零。"
+  },
+  "primitive_catalog": {
+    "base_hold": {
+      "label": "底盘静止保持",
+      "kind": "hold",
+      "duration_seconds": 1.0
+    },
+    "base_stop": {
+      "label": "底盘停止",
+      "kind": "stop",
+      "duration_seconds": 0.25
+    },
+    "move_forward_short": {
+      "label": "短距离前移",
+      "kind": "relative_pose",
+      "duration_seconds": 1.6,
+      "delta": [0.25, 0.0, 0.0]
+    },
+    "move_backward_short": {
+      "label": "短距离后退",
+      "kind": "relative_pose",
+      "duration_seconds": 1.5,
+      "delta": [-0.22, 0.0, 0.0]
+    },
+    "strafe_left_short": {
+      "label": "向左横移",
+      "kind": "relative_pose",
+      "duration_seconds": 1.4,
+      "delta": [0.0, 0.18, 0.0]
+    },
+    "strafe_right_short": {
+      "label": "向右横移",
+      "kind": "relative_pose",
+      "duration_seconds": 1.4,
+      "delta": [0.0, -0.18, 0.0]
+    },
+    "diagonal_forward_left": {
+      "label": "左前方斜移",
+      "kind": "relative_pose",
+      "duration_seconds": 1.6,
+      "delta": [0.18, 0.15, 0.0]
+    },
+    "diagonal_forward_right": {
+      "label": "右前方斜移",
+      "kind": "relative_pose",
+      "duration_seconds": 1.6,
+      "delta": [0.18, -0.15, 0.0]
+    },
+    "diagonal_backward_left": {
+      "label": "左后方斜移",
+      "kind": "relative_pose",
+      "duration_seconds": 1.6,
+      "delta": [-0.16, 0.14, 0.0]
+    },
+    "diagonal_backward_right": {
+      "label": "右后方斜移",
+      "kind": "relative_pose",
+      "duration_seconds": 1.6,
+      "delta": [-0.16, -0.14, 0.0]
+    },
+    "turn_left_30": {
+      "label": "原地左转30度",
+      "kind": "relative_pose",
+      "duration_seconds": 1.4,
+      "delta": [0.0, 0.0, 30.0]
+    },
+    "turn_right_30": {
+      "label": "原地右转30度",
+      "kind": "relative_pose",
+      "duration_seconds": 1.4,
+      "delta": [0.0, 0.0, -30.0]
+    },
+    "arc_forward_left_30": {
+      "label": "左前弧线",
+      "kind": "arc",
+      "duration_seconds": 1.5,
+      "radius_m": 0.35,
+      "angle_degrees": 30.0
+    },
+    "arc_forward_right_30": {
+      "label": "右前弧线",
+      "kind": "arc",
+      "duration_seconds": 1.5,
+      "radius_m": 0.35,
+      "angle_degrees": -30.0
+    },
+    "orbit_target_left_25": {
+      "label": "绕目标向左移动",
+      "kind": "orbit",
+      "duration_seconds": 1.8,
+      "radius_m": 0.6,
+      "angle_degrees": 25.0
+    },
+    "orbit_target_right_25": {
+      "label": "绕目标向右移动",
+      "kind": "orbit",
+      "duration_seconds": 1.8,
+      "radius_m": 0.6,
+      "angle_degrees": -25.0
+    },
+    "approach_target": {
+      "label": "接近目标",
+      "kind": "relative_pose",
+      "duration_seconds": 1.7,
+      "delta": [0.25, 0.0, 0.0]
+    },
+    "retreat_from_target": {
+      "label": "远离目标",
+      "kind": "relative_pose",
+      "duration_seconds": 1.7,
+      "delta": [-0.25, 0.0, 0.0]
+    },
+    "lateral_sway": {
+      "label": "底盘左右摆动",
+      "kind": "waypoints",
+      "duration_seconds": 3.4,
+      "waypoints": [
+        [0.0, 0.08, 0.0],
+        [0.0, -0.08, 0.0],
+        [0.0, 0.0, 0.0]
+      ],
+      "weights": [1.0, 2.0, 1.0]
+    },
+    "heading_scan": {
+      "label": "底盘左右转向扫描",
+      "kind": "waypoints",
+      "duration_seconds": 4.8,
+      "waypoints": [
+        [0.0, 0.0, 25.0],
+        [0.0, 0.0, -25.0],
+        [0.0, 0.0, 0.0]
+      ],
+      "weights": [1.0, 2.0, 1.0]
+    }
+  },
+  "actions": {
+    "M1-U0-I1-E0 温和找人": {
+      "expected_frames": 251,
+      "segments": [
+        {"frames": [0, 59], "primitive": "turn_right_30", "scale": 0.35, "description": "底盘小幅向右搜索"},
+        {"frames": [60, 119], "primitive": "turn_left_30", "scale": 0.70, "description": "从右侧扫到左侧"},
+        {"frames": [120, 141], "primitive": "turn_right_30", "scale": 0.35, "description": "回到初始朝向"},
+        {"frames": [142, 250], "primitive": "base_hold", "description": "静止填充"}
+      ]
+    },
+    "M1-U0-I1-E1 主动邀请关注": {
+      "expected_frames": 251,
+      "segments": [
+        {"frames": [0, 59], "primitive": "approach_target", "scale": 0.35, "description": "温和靠近"},
+        {"frames": [60, 179], "primitive": "lateral_sway", "scale": 0.55, "description": "左右横移邀请关注"},
+        {"frames": [180, 239], "primitive": "retreat_from_target", "scale": 0.35, "description": "退回起始距离"},
+        {"frames": [240, 250], "primitive": "base_hold", "description": "静止收尾"}
+      ]
+    },
+    "M2-U0-I0-E0 低强度接收": {
+      "expected_frames": 251,
+      "segments": [
+        {"frames": [0, 250], "primitive": "base_hold", "description": "接收信息时保持底盘稳定"}
+      ]
+    },
+    "M2-U0-I0-E1 短促确认": {
+      "expected_frames": 301,
+      "segments": [
+        {"frames": [0, 95], "primitive": "base_hold", "description": "确认前保持"},
+        {"frames": [96, 160], "primitive": "approach_target", "scale": 0.30, "description": "短促前探确认"},
+        {"frames": [161, 220], "primitive": "retreat_from_target", "scale": 0.30, "description": "退回原距离"},
+        {"frames": [221, 300], "primitive": "base_hold", "description": "静止填充"}
+      ]
+    },
+    "M2-U0-I1-E0 温柔回应": {
+      "expected_frames": 251,
+      "segments": [
+        {"frames": [0, 55], "primitive": "base_hold", "description": "先保持距离"},
+        {"frames": [56, 146], "primitive": "approach_target", "scale": 0.30, "description": "轻柔靠近回应"},
+        {"frames": [147, 185], "primitive": "retreat_from_target", "scale": 0.30, "description": "缓慢退回"},
+        {"frames": [186, 250], "primitive": "base_hold", "description": "静止填充"}
+      ]
+    },
+    "M2-U0-I1-E1 开心撒娇、热烈欢迎": {
+      "expected_frames": 92,
+      "segments": [
+        {"frames": [0, 20], "primitive": "approach_target", "scale": 0.18, "description": "短距离迎上前"},
+        {"frames": [21, 71], "primitive": "lateral_sway", "scale": 0.40, "description": "原地左右欢快摆动"},
+        {"frames": [72, 91], "primitive": "retreat_from_target", "scale": 0.18, "description": "退回安全距离"}
+      ]
+    },
+    "M2-U1-I0-E0 谨慎环境确认": {
+      "expected_frames": 251,
+      "segments": [
+        {"frames": [0, 18], "primitive": "retreat_from_target", "scale": 0.10, "description": "先小幅后撤"},
+        {"frames": [19, 106], "primitive": "strafe_right_short", "scale": 0.25, "description": "向右横移观察左侧"},
+        {"frames": [107, 134], "primitive": "strafe_left_short", "scale": 0.25, "description": "横移回位"},
+        {"frames": [135, 250], "primitive": "base_hold", "description": "保持戒备位置"}
+      ]
+    },
+    "M2-U1-I0-E1 受到惊吓、生气抗议": {
+      "expected_frames": 116,
+      "segments": [
+        {"frames": [0, 49], "primitive": "retreat_from_target", "scale": 0.30, "description": "快速拉开距离"},
+        {"frames": [50, 88], "primitive": "heading_scan", "scale": 0.12, "description": "小幅左右抗议转动"},
+        {"frames": [89, 115], "primitive": "base_hold", "description": "保持安全距离"}
+      ]
+    },
+    "M2-U1-I1-E0 戒备偷看": {
+      "expected_frames": 175,
+      "segments": [
+        {"frames": [0, 42], "primitive": "strafe_left_short", "scale": 0.25, "description": "向左侧探出"},
+        {"frames": [43, 112], "primitive": "base_hold", "description": "保持偷看位置"},
+        {"frames": [113, 174], "primitive": "strafe_right_short", "scale": 0.25, "description": "横移回到原位"}
+      ]
+    },
+    "M2-U1-I1-E1 害羞慌张": {
+      "expected_frames": 251,
+      "segments": [
+        {"frames": [0, 136], "primitive": "lateral_sway", "scale": 0.40, "description": "第一轮不安横向摆动"},
+        {"frames": [137, 250], "primitive": "lateral_sway", "scale": 0.40, "description": "第二轮不安横向摆动"}
+      ]
+    },
+    "M3-U0-I1-E1 享受互动（被抚摸）": {
+      "expected_frames": 193,
+      "segments": [
+        {"frames": [0, 192], "primitive": "base_hold", "description": "触摸互动期间锁定底盘"}
+      ]
+    },
+    "M4-U0-I0-E0 睡觉": {
+      "expected_frames": 241,
+      "segments": [
+        {"frames": [0, 240], "primitive": "base_hold", "description": "睡眠期间锁定底盘"}
+      ]
+    },
+    "M4-U0-I0-E1 常态待机循环": {
+      "expected_frames": 122,
+      "segments": [
+        {"frames": [0, 121], "primitive": "base_hold", "description": "常态待机不移动底盘"}
+      ]
+    },
+    "M4-U0-I1-E0 半梦半醒": {
+      "expected_frames": 355,
+      "segments": [
+        {"frames": [0, 354], "primitive": "base_hold", "description": "唤醒过渡期间锁定底盘"}
+      ]
+    },
+    "M4-U0-I1-E1 小幅度待机循环": {
+      "expected_frames": 161,
+      "segments": [
+        {"frames": [0, 160], "primitive": "base_hold", "description": "小幅待机不移动底盘"}
+      ]
+    },
+    "M4-U1-I0-E0 厌倦休息": {
+      "expected_frames": 163,
+      "segments": [
+        {"frames": [0, 69], "primitive": "retreat_from_target", "scale": 0.15, "description": "缓慢后退准备休息"},
+        {"frames": [70, 148], "primitive": "base_hold", "description": "保持休息位置"},
+        {"frames": [149, 162], "primitive": "approach_target", "scale": 0.15, "description": "回到原距离"}
+      ]
+    },
+    "M4-U1-I0-E1 不安待机": {
+      "expected_frames": 251,
+      "segments": [
+        {"frames": [0, 250], "primitive": "lateral_sway", "scale": 0.45, "description": "闭合的左右不安摆动"}
+      ]
+    },
+    "M4-U1-I1-E0 装睡偷看": {
+      "expected_frames": 501,
+      "segments": [
+        {"frames": [0, 500], "primitive": "base_hold", "description": "装睡偷看仅使用头耳，底盘不移动"}
+      ]
+    },
+    "M4-U1-I1-E1 警觉环境关注": {
+      "expected_frames": 209,
+      "segments": [
+        {"frames": [0, 9], "primitive": "base_hold", "description": "进入警觉"},
+        {"frames": [10, 198], "primitive": "heading_scan", "scale": 0.60, "description": "底盘左右扫描环境"},
+        {"frames": [199, 208], "primitive": "base_hold", "description": "回正退出"}
+      ]
+    }
+  }
+}

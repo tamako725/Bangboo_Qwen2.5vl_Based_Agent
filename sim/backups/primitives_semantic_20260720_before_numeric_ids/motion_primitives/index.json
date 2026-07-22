@@ -1,0 +1,3874 @@
+{
+  "schema_version": 2,
+  "generated_from": "sim/action_primitives.json",
+  "frame_ranges": "inclusive",
+  "tracks": {
+    "head": {
+      "label": "头部",
+      "isolation": "保留 ROOT/头部通道，双耳全部锁定到全局参考帧",
+      "primitive_count": 14,
+      "clip_count": 111,
+      "primitive_catalog": {
+        "head_neutral_hold": {
+          "label": "头部中性静止",
+          "channel": "head"
+        },
+        "head_raise": {
+          "label": "抬头",
+          "channel": "head_pitch"
+        },
+        "head_lower": {
+          "label": "低头",
+          "channel": "head_pitch"
+        },
+        "head_nod": {
+          "label": "点头",
+          "channel": "head_pitch"
+        },
+        "head_bob": {
+          "label": "头部上下轻摆",
+          "channel": "head_pitch"
+        },
+        "head_turn_left": {
+          "label": "向左转头",
+          "channel": "head_yaw"
+        },
+        "head_turn_right": {
+          "label": "向右转头",
+          "channel": "head_yaw"
+        },
+        "head_return_center": {
+          "label": "头部回正",
+          "channel": "head"
+        },
+        "head_shake": {
+          "label": "摇头",
+          "channel": "head_yaw"
+        },
+        "head_tilt_left": {
+          "label": "向左歪头",
+          "channel": "head_roll"
+        },
+        "head_tilt_right": {
+          "label": "向右歪头",
+          "channel": "head_roll"
+        },
+        "head_sway": {
+          "label": "左右歪头摆动",
+          "channel": "head_roll"
+        },
+        "head_circle": {
+          "label": "头部复合环摆",
+          "channel": "head"
+        },
+        "head_hold": {
+          "label": "头部姿态保持",
+          "channel": "head"
+        }
+      }
+    },
+    "ears": {
+      "label": "耳朵",
+      "isolation": "保留左右耳及上段弹性骨骼通道，ROOT/头部锁定到全局参考帧",
+      "primitive_count": 5,
+      "clip_count": 86,
+      "primitive_catalog": {
+        "ears_neutral_hold": {
+          "label": "双耳中性静止",
+          "channel": "ears"
+        },
+        "ears_adjust": {
+          "label": "双耳姿态调整",
+          "channel": "ears"
+        },
+        "ears_flap": {
+          "label": "双耳摆动",
+          "channel": "ears"
+        },
+        "ears_twitch": {
+          "label": "双耳快速抖动",
+          "channel": "ears"
+        },
+        "ears_hold": {
+          "label": "双耳姿态保持",
+          "channel": "ears"
+        }
+      }
+    }
+  },
+  "action_count": 19,
+  "clip_count": 197,
+  "actions": {
+    "M1-U0-I1-E0 温和找人": {
+      "frame_count": 251,
+      "fps": 23.999808001535985,
+      "duration_seconds": 10.41675,
+      "source_files": [
+        {
+          "file": "sim/assets/motion/M1-U0-I1-E0 温和找人/邦布M1-U0-I1-E0动画.bvh",
+          "local_frames": [
+            0,
+            250
+          ],
+          "global_frames": [
+            0,
+            250
+          ],
+          "boundary_frame_deduplicated": false
+        }
+      ],
+      "tracks": {
+        "head": [
+          {
+            "frames": [
+              0,
+              24
+            ],
+            "primitives": [
+              "head_raise",
+              "head_turn_right"
+            ],
+            "description": "抬头 + 向右转头",
+            "padding": false,
+            "source_event_indices": [
+              0
+            ],
+            "file": "M1-U0-I1-E0 温和找人/head/001_head_raise+head_turn_right_f000-024.bvh"
+          },
+          {
+            "frames": [
+              25,
+              79
+            ],
+            "primitives": [
+              "head_turn_left",
+              "head_raise"
+            ],
+            "description": "向左转头 + 抬头",
+            "padding": false,
+            "source_event_indices": [
+              1
+            ],
+            "file": "M1-U0-I1-E0 温和找人/head/002_head_turn_left+head_raise_f025-079.bvh"
+          },
+          {
+            "frames": [
+              80,
+              119
+            ],
+            "primitives": [
+              "head_hold"
+            ],
+            "description": "头部姿态保持",
+            "padding": false,
+            "source_event_indices": [
+              2
+            ],
+            "file": "M1-U0-I1-E0 温和找人/head/003_head_hold_f080-119.bvh"
+          },
+          {
+            "frames": [
+              120,
+              141
+            ],
+            "primitives": [
+              "head_return_center",
+              "head_lower"
+            ],
+            "description": "头部回正 + 低头",
+            "padding": false,
+            "source_event_indices": [
+              3
+            ],
+            "file": "M1-U0-I1-E0 温和找人/head/004_head_return_center+head_lower_f120-141.bvh"
+          },
+          {
+            "frames": [
+              142,
+              250
+            ],
+            "primitives": [
+              "head_neutral_hold"
+            ],
+            "description": "头部中性静止",
+            "padding": true,
+            "source_event_indices": [
+              4
+            ],
+            "file": "M1-U0-I1-E0 温和找人/head/005_head_neutral_hold_f142-250.bvh"
+          }
+        ],
+        "ears": [
+          {
+            "frames": [
+              0,
+              79
+            ],
+            "primitives": [
+              "ears_adjust"
+            ],
+            "description": "双耳姿态调整",
+            "padding": false,
+            "source_event_indices": [
+              0,
+              1
+            ],
+            "file": "M1-U0-I1-E0 温和找人/ears/001_ears_adjust_f000-079.bvh"
+          },
+          {
+            "frames": [
+              80,
+              119
+            ],
+            "primitives": [
+              "ears_hold"
+            ],
+            "description": "双耳姿态保持",
+            "padding": false,
+            "source_event_indices": [
+              2
+            ],
+            "file": "M1-U0-I1-E0 温和找人/ears/002_ears_hold_f080-119.bvh"
+          },
+          {
+            "frames": [
+              120,
+              141
+            ],
+            "primitives": [
+              "ears_adjust"
+            ],
+            "description": "双耳姿态调整",
+            "padding": false,
+            "source_event_indices": [
+              3
+            ],
+            "file": "M1-U0-I1-E0 温和找人/ears/003_ears_adjust_f120-141.bvh"
+          },
+          {
+            "frames": [
+              142,
+              250
+            ],
+            "primitives": [
+              "ears_neutral_hold"
+            ],
+            "description": "双耳中性静止",
+            "padding": true,
+            "source_event_indices": [
+              4
+            ],
+            "file": "M1-U0-I1-E0 温和找人/ears/004_ears_neutral_hold_f142-250.bvh"
+          }
+        ]
+      }
+    },
+    "M1-U0-I1-E1 主动邀请关注": {
+      "frame_count": 251,
+      "fps": 23.999808001535985,
+      "duration_seconds": 10.41675,
+      "source_files": [
+        {
+          "file": "sim/assets/motion/M1-U0-I1-E1 主动邀请关注/邦布M1-U0-I1-E1动画.bvh",
+          "local_frames": [
+            0,
+            250
+          ],
+          "global_frames": [
+            0,
+            250
+          ],
+          "boundary_frame_deduplicated": false
+        }
+      ],
+      "tracks": {
+        "head": [
+          {
+            "frames": [
+              0,
+              22
+            ],
+            "primitives": [
+              "head_turn_left"
+            ],
+            "description": "向左转头",
+            "padding": false,
+            "source_event_indices": [
+              0
+            ],
+            "file": "M1-U0-I1-E1 主动邀请关注/head/001_head_turn_left_f000-022.bvh"
+          },
+          {
+            "frames": [
+              23,
+              51
+            ],
+            "primitives": [
+              "head_tilt_left",
+              "head_nod"
+            ],
+            "description": "向左歪头 + 点头",
+            "padding": false,
+            "source_event_indices": [
+              1
+            ],
+            "file": "M1-U0-I1-E1 主动邀请关注/head/002_head_tilt_left+head_nod_f023-051.bvh"
+          },
+          {
+            "frames": [
+              52,
+              82
+            ],
+            "primitives": [
+              "head_tilt_right",
+              "head_nod"
+            ],
+            "description": "向右歪头 + 点头",
+            "padding": false,
+            "source_event_indices": [
+              2
+            ],
+            "file": "M1-U0-I1-E1 主动邀请关注/head/003_head_tilt_right+head_nod_f052-082.bvh"
+          },
+          {
+            "frames": [
+              83,
+              119
+            ],
+            "primitives": [
+              "head_nod"
+            ],
+            "description": "点头",
+            "padding": false,
+            "source_event_indices": [
+              3
+            ],
+            "file": "M1-U0-I1-E1 主动邀请关注/head/004_head_nod_f083-119.bvh"
+          },
+          {
+            "frames": [
+              120,
+              142
+            ],
+            "primitives": [
+              "head_turn_left"
+            ],
+            "description": "向左转头",
+            "padding": false,
+            "source_event_indices": [
+              4
+            ],
+            "file": "M1-U0-I1-E1 主动邀请关注/head/005_head_turn_left_f120-142.bvh"
+          },
+          {
+            "frames": [
+              143,
+              171
+            ],
+            "primitives": [
+              "head_tilt_left",
+              "head_nod"
+            ],
+            "description": "向左歪头 + 点头",
+            "padding": false,
+            "source_event_indices": [
+              5
+            ],
+            "file": "M1-U0-I1-E1 主动邀请关注/head/006_head_tilt_left+head_nod_f143-171.bvh"
+          },
+          {
+            "frames": [
+              172,
+              202
+            ],
+            "primitives": [
+              "head_tilt_right",
+              "head_nod"
+            ],
+            "description": "向右歪头 + 点头",
+            "padding": false,
+            "source_event_indices": [
+              6
+            ],
+            "file": "M1-U0-I1-E1 主动邀请关注/head/007_head_tilt_right+head_nod_f172-202.bvh"
+          },
+          {
+            "frames": [
+              203,
+              239
+            ],
+            "primitives": [
+              "head_nod"
+            ],
+            "description": "点头",
+            "padding": false,
+            "source_event_indices": [
+              7
+            ],
+            "file": "M1-U0-I1-E1 主动邀请关注/head/008_head_nod_f203-239.bvh"
+          },
+          {
+            "frames": [
+              240,
+              250
+            ],
+            "primitives": [
+              "head_return_center"
+            ],
+            "description": "头部回正",
+            "padding": false,
+            "source_event_indices": [
+              8
+            ],
+            "file": "M1-U0-I1-E1 主动邀请关注/head/009_head_return_center_f240-250.bvh"
+          }
+        ],
+        "ears": [
+          {
+            "frames": [
+              0,
+              22
+            ],
+            "primitives": [
+              "ears_adjust"
+            ],
+            "description": "双耳姿态调整",
+            "padding": false,
+            "source_event_indices": [
+              0
+            ],
+            "file": "M1-U0-I1-E1 主动邀请关注/ears/001_ears_adjust_f000-022.bvh"
+          },
+          {
+            "frames": [
+              23,
+              119
+            ],
+            "primitives": [
+              "ears_flap"
+            ],
+            "description": "双耳摆动",
+            "padding": false,
+            "source_event_indices": [
+              1,
+              2,
+              3
+            ],
+            "file": "M1-U0-I1-E1 主动邀请关注/ears/002_ears_flap_f023-119.bvh"
+          },
+          {
+            "frames": [
+              120,
+              142
+            ],
+            "primitives": [
+              "ears_adjust"
+            ],
+            "description": "双耳姿态调整",
+            "padding": false,
+            "source_event_indices": [
+              4
+            ],
+            "file": "M1-U0-I1-E1 主动邀请关注/ears/003_ears_adjust_f120-142.bvh"
+          },
+          {
+            "frames": [
+              143,
+              239
+            ],
+            "primitives": [
+              "ears_flap"
+            ],
+            "description": "双耳摆动",
+            "padding": false,
+            "source_event_indices": [
+              5,
+              6,
+              7
+            ],
+            "file": "M1-U0-I1-E1 主动邀请关注/ears/004_ears_flap_f143-239.bvh"
+          },
+          {
+            "frames": [
+              240,
+              250
+            ],
+            "primitives": [
+              "ears_adjust"
+            ],
+            "description": "双耳姿态调整",
+            "padding": false,
+            "source_event_indices": [
+              8
+            ],
+            "file": "M1-U0-I1-E1 主动邀请关注/ears/005_ears_adjust_f240-250.bvh"
+          }
+        ]
+      }
+    },
+    "M2-U0-I0-E0 低强度接收": {
+      "frame_count": 251,
+      "fps": 23.999808001535985,
+      "duration_seconds": 10.41675,
+      "source_files": [
+        {
+          "file": "sim/assets/motion/M2-U0-I0-E0 低强度接收/邦布M2-U0-I0-E0动画.bvh",
+          "local_frames": [
+            0,
+            250
+          ],
+          "global_frames": [
+            0,
+            250
+          ],
+          "boundary_frame_deduplicated": false
+        }
+      ],
+      "tracks": {
+        "head": [
+          {
+            "frames": [
+              0,
+              70
+            ],
+            "primitives": [
+              "head_sway"
+            ],
+            "description": "左右歪头摆动",
+            "padding": false,
+            "source_event_indices": [
+              0
+            ],
+            "file": "M2-U0-I0-E0 低强度接收/head/001_head_sway_f000-070.bvh"
+          },
+          {
+            "frames": [
+              71,
+              96
+            ],
+            "primitives": [
+              "head_turn_left",
+              "head_sway"
+            ],
+            "description": "向左转头 + 左右歪头摆动",
+            "padding": false,
+            "source_event_indices": [
+              1
+            ],
+            "file": "M2-U0-I0-E0 低强度接收/head/002_head_turn_left+head_sway_f071-096.bvh"
+          },
+          {
+            "frames": [
+              97,
+              130
+            ],
+            "primitives": [
+              "head_hold",
+              "head_sway"
+            ],
+            "description": "头部姿态保持 + 左右歪头摆动",
+            "padding": false,
+            "source_event_indices": [
+              2
+            ],
+            "file": "M2-U0-I0-E0 低强度接收/head/003_head_hold+head_sway_f097-130.bvh"
+          },
+          {
+            "frames": [
+              131,
+              160
+            ],
+            "primitives": [
+              "head_return_center"
+            ],
+            "description": "头部回正",
+            "padding": false,
+            "source_event_indices": [
+              3
+            ],
+            "file": "M2-U0-I0-E0 低强度接收/head/004_head_return_center_f131-160.bvh"
+          },
+          {
+            "frames": [
+              161,
+              250
+            ],
+            "primitives": [
+              "head_neutral_hold"
+            ],
+            "description": "头部中性静止",
+            "padding": true,
+            "source_event_indices": [
+              4
+            ],
+            "file": "M2-U0-I0-E0 低强度接收/head/005_head_neutral_hold_f161-250.bvh"
+          }
+        ],
+        "ears": [
+          {
+            "frames": [
+              0,
+              70
+            ],
+            "primitives": [
+              "ears_flap"
+            ],
+            "description": "双耳摆动",
+            "padding": false,
+            "source_event_indices": [
+              0
+            ],
+            "file": "M2-U0-I0-E0 低强度接收/ears/001_ears_flap_f000-070.bvh"
+          },
+          {
+            "frames": [
+              71,
+              130
+            ],
+            "primitives": [
+              "ears_hold"
+            ],
+            "description": "双耳姿态保持",
+            "padding": false,
+            "source_event_indices": [
+              1,
+              2
+            ],
+            "file": "M2-U0-I0-E0 低强度接收/ears/002_ears_hold_f071-130.bvh"
+          },
+          {
+            "frames": [
+              131,
+              160
+            ],
+            "primitives": [
+              "ears_adjust"
+            ],
+            "description": "双耳姿态调整",
+            "padding": false,
+            "source_event_indices": [
+              3
+            ],
+            "file": "M2-U0-I0-E0 低强度接收/ears/003_ears_adjust_f131-160.bvh"
+          },
+          {
+            "frames": [
+              161,
+              250
+            ],
+            "primitives": [
+              "ears_neutral_hold"
+            ],
+            "description": "双耳中性静止",
+            "padding": true,
+            "source_event_indices": [
+              4
+            ],
+            "file": "M2-U0-I0-E0 低强度接收/ears/004_ears_neutral_hold_f161-250.bvh"
+          }
+        ]
+      }
+    },
+    "M2-U0-I0-E1 短促确认": {
+      "frame_count": 301,
+      "fps": 23.999808001535985,
+      "duration_seconds": 12.500100000000002,
+      "source_files": [
+        {
+          "file": "sim/assets/motion/M2-U0-I0-E1 短促确认/邦布M2-U0-I0-E1动画.bvh",
+          "local_frames": [
+            0,
+            300
+          ],
+          "global_frames": [
+            0,
+            300
+          ],
+          "boundary_frame_deduplicated": false
+        }
+      ],
+      "tracks": {
+        "head": [
+          {
+            "frames": [
+              0,
+              95
+            ],
+            "primitives": [
+              "head_sway"
+            ],
+            "description": "左右歪头摆动",
+            "padding": false,
+            "source_event_indices": [
+              0
+            ],
+            "file": "M2-U0-I0-E1 短促确认/head/001_head_sway_f000-095.bvh"
+          },
+          {
+            "frames": [
+              96,
+              119
+            ],
+            "primitives": [
+              "head_turn_left",
+              "head_lower"
+            ],
+            "description": "向左转头 + 低头",
+            "padding": false,
+            "source_event_indices": [
+              1
+            ],
+            "file": "M2-U0-I0-E1 短促确认/head/002_head_turn_left+head_lower_f096-119.bvh"
+          },
+          {
+            "frames": [
+              120,
+              160
+            ],
+            "primitives": [
+              "head_tilt_left",
+              "head_hold"
+            ],
+            "description": "向左歪头 + 头部姿态保持",
+            "padding": false,
+            "source_event_indices": [
+              2
+            ],
+            "file": "M2-U0-I0-E1 短促确认/head/003_head_tilt_left+head_hold_f120-160.bvh"
+          },
+          {
+            "frames": [
+              161,
+              220
+            ],
+            "primitives": [
+              "head_return_center",
+              "head_sway"
+            ],
+            "description": "头部回正 + 左右歪头摆动",
+            "padding": false,
+            "source_event_indices": [
+              3
+            ],
+            "file": "M2-U0-I0-E1 短促确认/head/004_head_return_center+head_sway_f161-220.bvh"
+          },
+          {
+            "frames": [
+              221,
+              300
+            ],
+            "primitives": [
+              "head_neutral_hold"
+            ],
+            "description": "头部中性静止",
+            "padding": true,
+            "source_event_indices": [
+              4
+            ],
+            "file": "M2-U0-I0-E1 短促确认/head/005_head_neutral_hold_f221-300.bvh"
+          }
+        ],
+        "ears": [
+          {
+            "frames": [
+              0,
+              95
+            ],
+            "primitives": [
+              "ears_flap"
+            ],
+            "description": "双耳摆动",
+            "padding": false,
+            "source_event_indices": [
+              0
+            ],
+            "file": "M2-U0-I0-E1 短促确认/ears/001_ears_flap_f000-095.bvh"
+          },
+          {
+            "frames": [
+              96,
+              119
+            ],
+            "primitives": [
+              "ears_adjust"
+            ],
+            "description": "双耳姿态调整",
+            "padding": false,
+            "source_event_indices": [
+              1
+            ],
+            "file": "M2-U0-I0-E1 短促确认/ears/002_ears_adjust_f096-119.bvh"
+          },
+          {
+            "frames": [
+              120,
+              160
+            ],
+            "primitives": [
+              "ears_hold"
+            ],
+            "description": "双耳姿态保持",
+            "padding": false,
+            "source_event_indices": [
+              2
+            ],
+            "file": "M2-U0-I0-E1 短促确认/ears/003_ears_hold_f120-160.bvh"
+          },
+          {
+            "frames": [
+              161,
+              220
+            ],
+            "primitives": [
+              "ears_adjust"
+            ],
+            "description": "双耳姿态调整",
+            "padding": false,
+            "source_event_indices": [
+              3
+            ],
+            "file": "M2-U0-I0-E1 短促确认/ears/004_ears_adjust_f161-220.bvh"
+          },
+          {
+            "frames": [
+              221,
+              300
+            ],
+            "primitives": [
+              "ears_neutral_hold"
+            ],
+            "description": "双耳中性静止",
+            "padding": true,
+            "source_event_indices": [
+              4
+            ],
+            "file": "M2-U0-I0-E1 短促确认/ears/005_ears_neutral_hold_f221-300.bvh"
+          }
+        ]
+      }
+    },
+    "M2-U0-I1-E0 温柔回应": {
+      "frame_count": 251,
+      "fps": 23.999808001535985,
+      "duration_seconds": 10.41675,
+      "source_files": [
+        {
+          "file": "sim/assets/motion/M2-U0-I1-E0 温柔回应/邦布M2-U0-I1-E0动画.bvh",
+          "local_frames": [
+            0,
+            250
+          ],
+          "global_frames": [
+            0,
+            250
+          ],
+          "boundary_frame_deduplicated": false
+        }
+      ],
+      "tracks": {
+        "head": [
+          {
+            "frames": [
+              0,
+              55
+            ],
+            "primitives": [
+              "head_turn_left",
+              "head_sway"
+            ],
+            "description": "向左转头 + 左右歪头摆动",
+            "padding": false,
+            "source_event_indices": [
+              0
+            ],
+            "file": "M2-U0-I1-E0 温柔回应/head/001_head_turn_left+head_sway_f000-055.bvh"
+          },
+          {
+            "frames": [
+              56,
+              67
+            ],
+            "primitives": [
+              "head_hold"
+            ],
+            "description": "头部姿态保持",
+            "padding": false,
+            "source_event_indices": [
+              1
+            ],
+            "file": "M2-U0-I1-E0 温柔回应/head/002_head_hold_f056-067.bvh"
+          },
+          {
+            "frames": [
+              68,
+              106
+            ],
+            "primitives": [
+              "head_nod"
+            ],
+            "description": "点头",
+            "padding": false,
+            "source_event_indices": [
+              2
+            ],
+            "file": "M2-U0-I1-E0 温柔回应/head/003_head_nod_f068-106.bvh"
+          },
+          {
+            "frames": [
+              107,
+              146
+            ],
+            "primitives": [
+              "head_hold"
+            ],
+            "description": "头部姿态保持",
+            "padding": false,
+            "source_event_indices": [
+              3
+            ],
+            "file": "M2-U0-I1-E0 温柔回应/head/004_head_hold_f107-146.bvh"
+          },
+          {
+            "frames": [
+              147,
+              185
+            ],
+            "primitives": [
+              "head_return_center",
+              "head_sway"
+            ],
+            "description": "头部回正 + 左右歪头摆动",
+            "padding": false,
+            "source_event_indices": [
+              4
+            ],
+            "file": "M2-U0-I1-E0 温柔回应/head/005_head_return_center+head_sway_f147-185.bvh"
+          },
+          {
+            "frames": [
+              186,
+              250
+            ],
+            "primitives": [
+              "head_neutral_hold"
+            ],
+            "description": "头部中性静止",
+            "padding": true,
+            "source_event_indices": [
+              5
+            ],
+            "file": "M2-U0-I1-E0 温柔回应/head/006_head_neutral_hold_f186-250.bvh"
+          }
+        ],
+        "ears": [
+          {
+            "frames": [
+              0,
+              55
+            ],
+            "primitives": [
+              "ears_flap"
+            ],
+            "description": "双耳摆动",
+            "padding": false,
+            "source_event_indices": [
+              0
+            ],
+            "file": "M2-U0-I1-E0 温柔回应/ears/001_ears_flap_f000-055.bvh"
+          },
+          {
+            "frames": [
+              56,
+              67
+            ],
+            "primitives": [
+              "ears_hold"
+            ],
+            "description": "双耳姿态保持",
+            "padding": false,
+            "source_event_indices": [
+              1
+            ],
+            "file": "M2-U0-I1-E0 温柔回应/ears/002_ears_hold_f056-067.bvh"
+          },
+          {
+            "frames": [
+              68,
+              146
+            ],
+            "primitives": [
+              "ears_flap"
+            ],
+            "description": "双耳摆动",
+            "padding": false,
+            "source_event_indices": [
+              2,
+              3
+            ],
+            "file": "M2-U0-I1-E0 温柔回应/ears/003_ears_flap_f068-146.bvh"
+          },
+          {
+            "frames": [
+              147,
+              185
+            ],
+            "primitives": [
+              "ears_adjust"
+            ],
+            "description": "双耳姿态调整",
+            "padding": false,
+            "source_event_indices": [
+              4
+            ],
+            "file": "M2-U0-I1-E0 温柔回应/ears/004_ears_adjust_f147-185.bvh"
+          },
+          {
+            "frames": [
+              186,
+              250
+            ],
+            "primitives": [
+              "ears_neutral_hold"
+            ],
+            "description": "双耳中性静止",
+            "padding": true,
+            "source_event_indices": [
+              5
+            ],
+            "file": "M2-U0-I1-E0 温柔回应/ears/005_ears_neutral_hold_f186-250.bvh"
+          }
+        ]
+      }
+    },
+    "M2-U0-I1-E1 开心撒娇、热烈欢迎": {
+      "frame_count": 92,
+      "fps": 23.999808001535985,
+      "duration_seconds": 3.791697,
+      "source_files": [
+        {
+          "file": "sim/assets/motion/M2-U0-I1-E1 开心撒娇、热烈欢迎/邦布M2-U0-I1-E1动画0~20帧.bvh",
+          "local_frames": [
+            0,
+            20
+          ],
+          "global_frames": [
+            0,
+            20
+          ],
+          "boundary_frame_deduplicated": false
+        },
+        {
+          "file": "sim/assets/motion/M2-U0-I1-E1 开心撒娇、热烈欢迎/邦布M2-U0-I1-E1动画20~72帧.bvh",
+          "local_frames": [
+            0,
+            52
+          ],
+          "global_frames": [
+            20,
+            72
+          ],
+          "boundary_frame_deduplicated": true
+        },
+        {
+          "file": "sim/assets/motion/M2-U0-I1-E1 开心撒娇、热烈欢迎/邦布M2-U0-I1-E1动画72~91帧.bvh",
+          "local_frames": [
+            0,
+            19
+          ],
+          "global_frames": [
+            72,
+            91
+          ],
+          "boundary_frame_deduplicated": true
+        }
+      ],
+      "tracks": {
+        "head": [
+          {
+            "frames": [
+              0,
+              20
+            ],
+            "primitives": [
+              "head_nod"
+            ],
+            "description": "点头",
+            "padding": false,
+            "source_event_indices": [
+              0
+            ],
+            "file": "M2-U0-I1-E1 开心撒娇、热烈欢迎/head/001_head_nod_f000-020.bvh"
+          },
+          {
+            "frames": [
+              21,
+              71
+            ],
+            "primitives": [
+              "head_shake",
+              "head_sway",
+              "head_nod"
+            ],
+            "description": "摇头 + 左右歪头摆动 + 点头",
+            "padding": false,
+            "source_event_indices": [
+              1,
+              2
+            ],
+            "file": "M2-U0-I1-E1 开心撒娇、热烈欢迎/head/002_head_shake+head_sway+head_nod_f021-071.bvh"
+          },
+          {
+            "frames": [
+              72,
+              91
+            ],
+            "primitives": [
+              "head_nod",
+              "head_return_center"
+            ],
+            "description": "点头 + 头部回正",
+            "padding": false,
+            "source_event_indices": [
+              3
+            ],
+            "file": "M2-U0-I1-E1 开心撒娇、热烈欢迎/head/003_head_nod+head_return_center_f072-091.bvh"
+          }
+        ],
+        "ears": [
+          {
+            "frames": [
+              0,
+              71
+            ],
+            "primitives": [
+              "ears_flap"
+            ],
+            "description": "双耳摆动",
+            "padding": false,
+            "source_event_indices": [
+              0,
+              1,
+              2
+            ],
+            "file": "M2-U0-I1-E1 开心撒娇、热烈欢迎/ears/001_ears_flap_f000-071.bvh"
+          },
+          {
+            "frames": [
+              72,
+              91
+            ],
+            "primitives": [
+              "ears_adjust"
+            ],
+            "description": "双耳姿态调整",
+            "padding": false,
+            "source_event_indices": [
+              3
+            ],
+            "file": "M2-U0-I1-E1 开心撒娇、热烈欢迎/ears/002_ears_adjust_f072-091.bvh"
+          }
+        ]
+      }
+    },
+    "M2-U1-I0-E0 谨慎环境确认": {
+      "frame_count": 251,
+      "fps": 23.999808001535985,
+      "duration_seconds": 10.41675,
+      "source_files": [
+        {
+          "file": "sim/assets/motion/M2-U1-I0-E0 谨慎环境确认/邦布M2-U1-I0-E0动画.bvh",
+          "local_frames": [
+            0,
+            250
+          ],
+          "global_frames": [
+            0,
+            250
+          ],
+          "boundary_frame_deduplicated": false
+        }
+      ],
+      "tracks": {
+        "head": [
+          {
+            "frames": [
+              0,
+              18
+            ],
+            "primitives": [
+              "head_turn_left",
+              "head_lower",
+              "head_tilt_left"
+            ],
+            "description": "向左转头 + 低头 + 向左歪头",
+            "padding": false,
+            "source_event_indices": [
+              0
+            ],
+            "file": "M2-U1-I0-E0 谨慎环境确认/head/001_head_turn_left+head_lower+head_tilt_left_f000-018.bvh"
+          },
+          {
+            "frames": [
+              19,
+              106
+            ],
+            "primitives": [
+              "head_hold"
+            ],
+            "description": "头部姿态保持",
+            "padding": false,
+            "source_event_indices": [
+              1
+            ],
+            "file": "M2-U1-I0-E0 谨慎环境确认/head/002_head_hold_f019-106.bvh"
+          },
+          {
+            "frames": [
+              107,
+              134
+            ],
+            "primitives": [
+              "head_return_center",
+              "head_raise"
+            ],
+            "description": "头部回正 + 抬头",
+            "padding": false,
+            "source_event_indices": [
+              2
+            ],
+            "file": "M2-U1-I0-E0 谨慎环境确认/head/003_head_return_center+head_raise_f107-134.bvh"
+          },
+          {
+            "frames": [
+              135,
+              153
+            ],
+            "primitives": [
+              "head_turn_left",
+              "head_lower",
+              "head_tilt_left"
+            ],
+            "description": "向左转头 + 低头 + 向左歪头",
+            "padding": false,
+            "source_event_indices": [
+              3
+            ],
+            "file": "M2-U1-I0-E0 谨慎环境确认/head/004_head_turn_left+head_lower+head_tilt_left_f135-153.bvh"
+          },
+          {
+            "frames": [
+              154,
+              250
+            ],
+            "primitives": [
+              "head_hold"
+            ],
+            "description": "头部姿态保持",
+            "padding": false,
+            "source_event_indices": [
+              4
+            ],
+            "file": "M2-U1-I0-E0 谨慎环境确认/head/005_head_hold_f154-250.bvh"
+          }
+        ],
+        "ears": [
+          {
+            "frames": [
+              0,
+              18
+            ],
+            "primitives": [
+              "ears_twitch"
+            ],
+            "description": "双耳快速抖动",
+            "padding": false,
+            "source_event_indices": [
+              0
+            ],
+            "file": "M2-U1-I0-E0 谨慎环境确认/ears/001_ears_twitch_f000-018.bvh"
+          },
+          {
+            "frames": [
+              19,
+              106
+            ],
+            "primitives": [
+              "ears_hold"
+            ],
+            "description": "双耳姿态保持",
+            "padding": false,
+            "source_event_indices": [
+              1
+            ],
+            "file": "M2-U1-I0-E0 谨慎环境确认/ears/002_ears_hold_f019-106.bvh"
+          },
+          {
+            "frames": [
+              107,
+              134
+            ],
+            "primitives": [
+              "ears_adjust"
+            ],
+            "description": "双耳姿态调整",
+            "padding": false,
+            "source_event_indices": [
+              2
+            ],
+            "file": "M2-U1-I0-E0 谨慎环境确认/ears/003_ears_adjust_f107-134.bvh"
+          },
+          {
+            "frames": [
+              135,
+              153
+            ],
+            "primitives": [
+              "ears_twitch"
+            ],
+            "description": "双耳快速抖动",
+            "padding": false,
+            "source_event_indices": [
+              3
+            ],
+            "file": "M2-U1-I0-E0 谨慎环境确认/ears/004_ears_twitch_f135-153.bvh"
+          },
+          {
+            "frames": [
+              154,
+              250
+            ],
+            "primitives": [
+              "ears_hold"
+            ],
+            "description": "双耳姿态保持",
+            "padding": false,
+            "source_event_indices": [
+              4
+            ],
+            "file": "M2-U1-I0-E0 谨慎环境确认/ears/005_ears_hold_f154-250.bvh"
+          }
+        ]
+      }
+    },
+    "M2-U1-I0-E1 受到惊吓、生气抗议": {
+      "frame_count": 116,
+      "fps": 23.999808001535985,
+      "duration_seconds": 4.791705,
+      "source_files": [
+        {
+          "file": "sim/assets/motion/M2-U1-I0-E1 受到惊吓、生气抗议/邦布M2-U1-I0-E1渐入动画0~50帧.bvh",
+          "local_frames": [
+            0,
+            50
+          ],
+          "global_frames": [
+            0,
+            50
+          ],
+          "boundary_frame_deduplicated": false
+        },
+        {
+          "file": "sim/assets/motion/M2-U1-I0-E1 受到惊吓、生气抗议/邦布M2-U1-I0-E1循环动画50~86帧.bvh",
+          "local_frames": [
+            0,
+            36
+          ],
+          "global_frames": [
+            50,
+            86
+          ],
+          "boundary_frame_deduplicated": true
+        },
+        {
+          "file": "sim/assets/motion/M2-U1-I0-E1 受到惊吓、生气抗议/邦布M2-U1-I0-E1渐出动画86~115帧.bvh",
+          "local_frames": [
+            0,
+            29
+          ],
+          "global_frames": [
+            86,
+            115
+          ],
+          "boundary_frame_deduplicated": true
+        }
+      ],
+      "tracks": {
+        "head": [
+          {
+            "frames": [
+              0,
+              13
+            ],
+            "primitives": [
+              "head_lower"
+            ],
+            "description": "低头",
+            "padding": false,
+            "source_event_indices": [
+              0
+            ],
+            "file": "M2-U1-I0-E1 受到惊吓、生气抗议/head/001_head_lower_f000-013.bvh"
+          },
+          {
+            "frames": [
+              14,
+              33
+            ],
+            "primitives": [
+              "head_shake",
+              "head_raise"
+            ],
+            "description": "摇头 + 抬头",
+            "padding": false,
+            "source_event_indices": [
+              1
+            ],
+            "file": "M2-U1-I0-E1 受到惊吓、生气抗议/head/002_head_shake+head_raise_f014-033.bvh"
+          },
+          {
+            "frames": [
+              34,
+              49
+            ],
+            "primitives": [
+              "head_return_center"
+            ],
+            "description": "头部回正",
+            "padding": false,
+            "source_event_indices": [
+              2
+            ],
+            "file": "M2-U1-I0-E1 受到惊吓、生气抗议/head/003_head_return_center_f034-049.bvh"
+          },
+          {
+            "frames": [
+              50,
+              86
+            ],
+            "primitives": [
+              "head_nod"
+            ],
+            "description": "点头",
+            "padding": false,
+            "source_event_indices": [
+              3
+            ],
+            "file": "M2-U1-I0-E1 受到惊吓、生气抗议/head/004_head_nod_f050-086.bvh"
+          },
+          {
+            "frames": [
+              87,
+              103
+            ],
+            "primitives": [
+              "head_lower"
+            ],
+            "description": "低头",
+            "padding": false,
+            "source_event_indices": [
+              4
+            ],
+            "file": "M2-U1-I0-E1 受到惊吓、生气抗议/head/005_head_lower_f087-103.bvh"
+          },
+          {
+            "frames": [
+              104,
+              115
+            ],
+            "primitives": [
+              "head_return_center",
+              "head_raise"
+            ],
+            "description": "头部回正 + 抬头",
+            "padding": false,
+            "source_event_indices": [
+              5
+            ],
+            "file": "M2-U1-I0-E1 受到惊吓、生气抗议/head/006_head_return_center+head_raise_f104-115.bvh"
+          }
+        ],
+        "ears": [
+          {
+            "frames": [
+              0,
+              13
+            ],
+            "primitives": [
+              "ears_twitch"
+            ],
+            "description": "双耳快速抖动",
+            "padding": false,
+            "source_event_indices": [
+              0
+            ],
+            "file": "M2-U1-I0-E1 受到惊吓、生气抗议/ears/001_ears_twitch_f000-013.bvh"
+          },
+          {
+            "frames": [
+              14,
+              49
+            ],
+            "primitives": [
+              "ears_adjust"
+            ],
+            "description": "双耳姿态调整",
+            "padding": false,
+            "source_event_indices": [
+              1,
+              2
+            ],
+            "file": "M2-U1-I0-E1 受到惊吓、生气抗议/ears/002_ears_adjust_f014-049.bvh"
+          },
+          {
+            "frames": [
+              50,
+              86
+            ],
+            "primitives": [
+              "ears_flap"
+            ],
+            "description": "双耳摆动",
+            "padding": false,
+            "source_event_indices": [
+              3
+            ],
+            "file": "M2-U1-I0-E1 受到惊吓、生气抗议/ears/003_ears_flap_f050-086.bvh"
+          },
+          {
+            "frames": [
+              87,
+              115
+            ],
+            "primitives": [
+              "ears_adjust"
+            ],
+            "description": "双耳姿态调整",
+            "padding": false,
+            "source_event_indices": [
+              4,
+              5
+            ],
+            "file": "M2-U1-I0-E1 受到惊吓、生气抗议/ears/004_ears_adjust_f087-115.bvh"
+          }
+        ]
+      }
+    },
+    "M2-U1-I1-E0 戒备偷看": {
+      "frame_count": 175,
+      "fps": 23.999808001535985,
+      "duration_seconds": 7.250058,
+      "source_files": [
+        {
+          "file": "sim/assets/motion/M2-U1-I1-E0 戒备偷看/邦布M2-U1-I1-E0渐入动画0~113帧.bvh",
+          "local_frames": [
+            0,
+            113
+          ],
+          "global_frames": [
+            0,
+            113
+          ],
+          "boundary_frame_deduplicated": false
+        },
+        {
+          "file": "sim/assets/motion/M2-U1-I1-E0 戒备偷看/邦布M2-U1-I1-E0循环动画113~173帧.bvh",
+          "local_frames": [
+            0,
+            31
+          ],
+          "global_frames": [
+            113,
+            144
+          ],
+          "boundary_frame_deduplicated": true
+        },
+        {
+          "file": "sim/assets/motion/M2-U1-I1-E0 戒备偷看/邦布M2-U1-I1-E0渐出动画173~203帧.bvh",
+          "local_frames": [
+            0,
+            30
+          ],
+          "global_frames": [
+            144,
+            174
+          ],
+          "boundary_frame_deduplicated": true
+        }
+      ],
+      "tracks": {
+        "head": [
+          {
+            "frames": [
+              0,
+              17
+            ],
+            "primitives": [
+              "head_turn_left",
+              "head_tilt_left",
+              "head_raise"
+            ],
+            "description": "向左转头 + 向左歪头 + 抬头",
+            "padding": false,
+            "source_event_indices": [
+              0
+            ],
+            "file": "M2-U1-I1-E0 戒备偷看/head/001_head_turn_left+head_tilt_left+head_raise_f000-017.bvh"
+          },
+          {
+            "frames": [
+              18,
+              42
+            ],
+            "primitives": [
+              "head_turn_right",
+              "head_tilt_left"
+            ],
+            "description": "向右转头 + 向左歪头",
+            "padding": false,
+            "source_event_indices": [
+              1
+            ],
+            "file": "M2-U1-I1-E0 戒备偷看/head/002_head_turn_right+head_tilt_left_f018-042.bvh"
+          },
+          {
+            "frames": [
+              43,
+              72
+            ],
+            "primitives": [
+              "head_shake"
+            ],
+            "description": "摇头",
+            "padding": false,
+            "source_event_indices": [
+              2
+            ],
+            "file": "M2-U1-I1-E0 戒备偷看/head/003_head_shake_f043-072.bvh"
+          },
+          {
+            "frames": [
+              73,
+              112
+            ],
+            "primitives": [
+              "head_hold"
+            ],
+            "description": "头部姿态保持",
+            "padding": false,
+            "source_event_indices": [
+              3
+            ],
+            "file": "M2-U1-I1-E0 戒备偷看/head/004_head_hold_f073-112.bvh"
+          },
+          {
+            "frames": [
+              113,
+              144
+            ],
+            "primitives": [
+              "head_lower",
+              "head_return_center"
+            ],
+            "description": "低头 + 头部回正",
+            "padding": false,
+            "source_event_indices": [
+              4
+            ],
+            "file": "M2-U1-I1-E0 戒备偷看/head/005_head_lower+head_return_center_f113-144.bvh"
+          },
+          {
+            "frames": [
+              145,
+              174
+            ],
+            "primitives": [
+              "head_return_center",
+              "head_raise"
+            ],
+            "description": "头部回正 + 抬头",
+            "padding": false,
+            "source_event_indices": [
+              5
+            ],
+            "file": "M2-U1-I1-E0 戒备偷看/head/006_head_return_center+head_raise_f145-174.bvh"
+          }
+        ],
+        "ears": [
+          {
+            "frames": [
+              0,
+              17
+            ],
+            "primitives": [
+              "ears_twitch"
+            ],
+            "description": "双耳快速抖动",
+            "padding": false,
+            "source_event_indices": [
+              0
+            ],
+            "file": "M2-U1-I1-E0 戒备偷看/ears/001_ears_twitch_f000-017.bvh"
+          },
+          {
+            "frames": [
+              18,
+              42
+            ],
+            "primitives": [
+              "ears_adjust"
+            ],
+            "description": "双耳姿态调整",
+            "padding": false,
+            "source_event_indices": [
+              1
+            ],
+            "file": "M2-U1-I1-E0 戒备偷看/ears/002_ears_adjust_f018-042.bvh"
+          },
+          {
+            "frames": [
+              43,
+              72
+            ],
+            "primitives": [
+              "ears_flap"
+            ],
+            "description": "双耳摆动",
+            "padding": false,
+            "source_event_indices": [
+              2
+            ],
+            "file": "M2-U1-I1-E0 戒备偷看/ears/003_ears_flap_f043-072.bvh"
+          },
+          {
+            "frames": [
+              73,
+              112
+            ],
+            "primitives": [
+              "ears_hold"
+            ],
+            "description": "双耳姿态保持",
+            "padding": false,
+            "source_event_indices": [
+              3
+            ],
+            "file": "M2-U1-I1-E0 戒备偷看/ears/004_ears_hold_f073-112.bvh"
+          },
+          {
+            "frames": [
+              113,
+              174
+            ],
+            "primitives": [
+              "ears_adjust"
+            ],
+            "description": "双耳姿态调整",
+            "padding": false,
+            "source_event_indices": [
+              4,
+              5
+            ],
+            "file": "M2-U1-I1-E0 戒备偷看/ears/005_ears_adjust_f113-174.bvh"
+          }
+        ]
+      }
+    },
+    "M2-U1-I1-E1 害羞慌张": {
+      "frame_count": 251,
+      "fps": 23.999808001535985,
+      "duration_seconds": 10.41675,
+      "source_files": [
+        {
+          "file": "sim/assets/motion/M2-U1-I1-E1 害羞慌张/邦布M2-U1-I1-E1动画.bvh",
+          "local_frames": [
+            0,
+            250
+          ],
+          "global_frames": [
+            0,
+            250
+          ],
+          "boundary_frame_deduplicated": false
+        }
+      ],
+      "tracks": {
+        "head": [
+          {
+            "frames": [
+              0,
+              19
+            ],
+            "primitives": [
+              "head_turn_left",
+              "head_nod"
+            ],
+            "description": "向左转头 + 点头",
+            "padding": false,
+            "source_event_indices": [
+              0
+            ],
+            "file": "M2-U1-I1-E1 害羞慌张/head/001_head_turn_left+head_nod_f000-019.bvh"
+          },
+          {
+            "frames": [
+              20,
+              56
+            ],
+            "primitives": [
+              "head_tilt_left",
+              "head_shake",
+              "head_nod"
+            ],
+            "description": "向左歪头 + 摇头 + 点头",
+            "padding": false,
+            "source_event_indices": [
+              1
+            ],
+            "file": "M2-U1-I1-E1 害羞慌张/head/002_head_tilt_left+head_shake+head_nod_f020-056.bvh"
+          },
+          {
+            "frames": [
+              57,
+              101
+            ],
+            "primitives": [
+              "head_shake",
+              "head_nod"
+            ],
+            "description": "摇头 + 点头",
+            "padding": false,
+            "source_event_indices": [
+              2
+            ],
+            "file": "M2-U1-I1-E1 害羞慌张/head/003_head_shake+head_nod_f057-101.bvh"
+          },
+          {
+            "frames": [
+              102,
+              136
+            ],
+            "primitives": [
+              "head_turn_left",
+              "head_tilt_left"
+            ],
+            "description": "向左转头 + 向左歪头",
+            "padding": false,
+            "source_event_indices": [
+              3
+            ],
+            "file": "M2-U1-I1-E1 害羞慌张/head/004_head_turn_left+head_tilt_left_f102-136.bvh"
+          },
+          {
+            "frames": [
+              137,
+              156
+            ],
+            "primitives": [
+              "head_turn_left",
+              "head_nod"
+            ],
+            "description": "向左转头 + 点头",
+            "padding": false,
+            "source_event_indices": [
+              4
+            ],
+            "file": "M2-U1-I1-E1 害羞慌张/head/005_head_turn_left+head_nod_f137-156.bvh"
+          },
+          {
+            "frames": [
+              157,
+              193
+            ],
+            "primitives": [
+              "head_tilt_left",
+              "head_shake",
+              "head_nod"
+            ],
+            "description": "向左歪头 + 摇头 + 点头",
+            "padding": false,
+            "source_event_indices": [
+              5
+            ],
+            "file": "M2-U1-I1-E1 害羞慌张/head/006_head_tilt_left+head_shake+head_nod_f157-193.bvh"
+          },
+          {
+            "frames": [
+              194,
+              238
+            ],
+            "primitives": [
+              "head_shake",
+              "head_nod"
+            ],
+            "description": "摇头 + 点头",
+            "padding": false,
+            "source_event_indices": [
+              6
+            ],
+            "file": "M2-U1-I1-E1 害羞慌张/head/007_head_shake+head_nod_f194-238.bvh"
+          },
+          {
+            "frames": [
+              239,
+              250
+            ],
+            "primitives": [
+              "head_turn_left",
+              "head_tilt_left"
+            ],
+            "description": "向左转头 + 向左歪头",
+            "padding": false,
+            "source_event_indices": [
+              7
+            ],
+            "file": "M2-U1-I1-E1 害羞慌张/head/008_head_turn_left+head_tilt_left_f239-250.bvh"
+          }
+        ],
+        "ears": [
+          {
+            "frames": [
+              0,
+              19
+            ],
+            "primitives": [
+              "ears_twitch"
+            ],
+            "description": "双耳快速抖动",
+            "padding": false,
+            "source_event_indices": [
+              0
+            ],
+            "file": "M2-U1-I1-E1 害羞慌张/ears/001_ears_twitch_f000-019.bvh"
+          },
+          {
+            "frames": [
+              20,
+              136
+            ],
+            "primitives": [
+              "ears_flap"
+            ],
+            "description": "双耳摆动",
+            "padding": false,
+            "source_event_indices": [
+              1,
+              2,
+              3
+            ],
+            "file": "M2-U1-I1-E1 害羞慌张/ears/002_ears_flap_f020-136.bvh"
+          },
+          {
+            "frames": [
+              137,
+              156
+            ],
+            "primitives": [
+              "ears_twitch"
+            ],
+            "description": "双耳快速抖动",
+            "padding": false,
+            "source_event_indices": [
+              4
+            ],
+            "file": "M2-U1-I1-E1 害羞慌张/ears/003_ears_twitch_f137-156.bvh"
+          },
+          {
+            "frames": [
+              157,
+              238
+            ],
+            "primitives": [
+              "ears_flap"
+            ],
+            "description": "双耳摆动",
+            "padding": false,
+            "source_event_indices": [
+              5,
+              6
+            ],
+            "file": "M2-U1-I1-E1 害羞慌张/ears/004_ears_flap_f157-238.bvh"
+          },
+          {
+            "frames": [
+              239,
+              250
+            ],
+            "primitives": [
+              "ears_adjust"
+            ],
+            "description": "双耳姿态调整",
+            "padding": false,
+            "source_event_indices": [
+              7
+            ],
+            "file": "M2-U1-I1-E1 害羞慌张/ears/005_ears_adjust_f239-250.bvh"
+          }
+        ]
+      }
+    },
+    "M3-U0-I1-E1 享受互动（被抚摸）": {
+      "frame_count": 193,
+      "fps": 23.999808001535985,
+      "duration_seconds": 8.000064,
+      "source_files": [
+        {
+          "file": "sim/assets/motion/M3-U0-I1-E1 享受互动（被抚摸）/邦布M3-U0-I1-E1渐入0~102帧动画.bvh",
+          "local_frames": [
+            0,
+            102
+          ],
+          "global_frames": [
+            0,
+            102
+          ],
+          "boundary_frame_deduplicated": false
+        },
+        {
+          "file": "sim/assets/motion/M3-U0-I1-E1 享受互动（被抚摸）/邦布M3-U0-I1-E1渐入103~150帧循环动画.bvh",
+          "local_frames": [
+            0,
+            47
+          ],
+          "global_frames": [
+            102,
+            149
+          ],
+          "boundary_frame_deduplicated": true
+        },
+        {
+          "file": "sim/assets/motion/M3-U0-I1-E1 享受互动（被抚摸）/邦布M3-U0-I1-E1渐入151~194帧渐出动画.bvh",
+          "local_frames": [
+            0,
+            43
+          ],
+          "global_frames": [
+            149,
+            192
+          ],
+          "boundary_frame_deduplicated": true
+        }
+      ],
+      "tracks": {
+        "head": [
+          {
+            "frames": [
+              0,
+              14
+            ],
+            "primitives": [
+              "head_nod",
+              "head_raise"
+            ],
+            "description": "点头 + 抬头",
+            "padding": false,
+            "source_event_indices": [
+              0
+            ],
+            "file": "M3-U0-I1-E1 享受互动（被抚摸）/head/001_head_nod+head_raise_f000-014.bvh"
+          },
+          {
+            "frames": [
+              15,
+              54
+            ],
+            "primitives": [
+              "head_sway",
+              "head_hold"
+            ],
+            "description": "左右歪头摆动 + 头部姿态保持",
+            "padding": false,
+            "source_event_indices": [
+              1
+            ],
+            "file": "M3-U0-I1-E1 享受互动（被抚摸）/head/002_head_sway+head_hold_f015-054.bvh"
+          },
+          {
+            "frames": [
+              55,
+              83
+            ],
+            "primitives": [
+              "head_shake"
+            ],
+            "description": "摇头",
+            "padding": false,
+            "source_event_indices": [
+              2
+            ],
+            "file": "M3-U0-I1-E1 享受互动（被抚摸）/head/003_head_shake_f055-083.bvh"
+          },
+          {
+            "frames": [
+              84,
+              102
+            ],
+            "primitives": [
+              "head_raise"
+            ],
+            "description": "抬头",
+            "padding": false,
+            "source_event_indices": [
+              3
+            ],
+            "file": "M3-U0-I1-E1 享受互动（被抚摸）/head/004_head_raise_f084-102.bvh"
+          },
+          {
+            "frames": [
+              103,
+              150
+            ],
+            "primitives": [
+              "head_bob"
+            ],
+            "description": "头部上下轻摆",
+            "padding": false,
+            "source_event_indices": [
+              4
+            ],
+            "file": "M3-U0-I1-E1 享受互动（被抚摸）/head/005_head_bob_f103-150.bvh"
+          },
+          {
+            "frames": [
+              151,
+              180
+            ],
+            "primitives": [
+              "head_nod",
+              "head_sway"
+            ],
+            "description": "点头 + 左右歪头摆动",
+            "padding": false,
+            "source_event_indices": [
+              5
+            ],
+            "file": "M3-U0-I1-E1 享受互动（被抚摸）/head/006_head_nod+head_sway_f151-180.bvh"
+          },
+          {
+            "frames": [
+              181,
+              192
+            ],
+            "primitives": [
+              "head_return_center"
+            ],
+            "description": "头部回正",
+            "padding": false,
+            "source_event_indices": [
+              6
+            ],
+            "file": "M3-U0-I1-E1 享受互动（被抚摸）/head/007_head_return_center_f181-192.bvh"
+          }
+        ],
+        "ears": [
+          {
+            "frames": [
+              0,
+              54
+            ],
+            "primitives": [
+              "ears_adjust"
+            ],
+            "description": "双耳姿态调整",
+            "padding": false,
+            "source_event_indices": [
+              0,
+              1
+            ],
+            "file": "M3-U0-I1-E1 享受互动（被抚摸）/ears/001_ears_adjust_f000-054.bvh"
+          },
+          {
+            "frames": [
+              55,
+              83
+            ],
+            "primitives": [
+              "ears_flap"
+            ],
+            "description": "双耳摆动",
+            "padding": false,
+            "source_event_indices": [
+              2
+            ],
+            "file": "M3-U0-I1-E1 享受互动（被抚摸）/ears/002_ears_flap_f055-083.bvh"
+          },
+          {
+            "frames": [
+              84,
+              102
+            ],
+            "primitives": [
+              "ears_adjust"
+            ],
+            "description": "双耳姿态调整",
+            "padding": false,
+            "source_event_indices": [
+              3
+            ],
+            "file": "M3-U0-I1-E1 享受互动（被抚摸）/ears/003_ears_adjust_f084-102.bvh"
+          },
+          {
+            "frames": [
+              103,
+              180
+            ],
+            "primitives": [
+              "ears_flap"
+            ],
+            "description": "双耳摆动",
+            "padding": false,
+            "source_event_indices": [
+              4,
+              5
+            ],
+            "file": "M3-U0-I1-E1 享受互动（被抚摸）/ears/004_ears_flap_f103-180.bvh"
+          },
+          {
+            "frames": [
+              181,
+              192
+            ],
+            "primitives": [
+              "ears_adjust"
+            ],
+            "description": "双耳姿态调整",
+            "padding": false,
+            "source_event_indices": [
+              6
+            ],
+            "file": "M3-U0-I1-E1 享受互动（被抚摸）/ears/005_ears_adjust_f181-192.bvh"
+          }
+        ]
+      }
+    },
+    "M4-U0-I0-E0 睡觉": {
+      "frame_count": 241,
+      "fps": 23.999808001535985,
+      "duration_seconds": 10.00008,
+      "source_files": [
+        {
+          "file": "sim/assets/motion/M4-U0-I0-E0 睡觉/邦布M4-I0-U0-E0动画第0~22帧（改过）.bvh",
+          "local_frames": [
+            0,
+            22
+          ],
+          "global_frames": [
+            0,
+            22
+          ],
+          "boundary_frame_deduplicated": false
+        },
+        {
+          "file": "sim/assets/motion/M4-U0-I0-E0 睡觉/邦布M4-I0-U0-E0动画第22~208帧（改过）.bvh",
+          "local_frames": [
+            0,
+            186
+          ],
+          "global_frames": [
+            22,
+            208
+          ],
+          "boundary_frame_deduplicated": true
+        },
+        {
+          "file": "sim/assets/motion/M4-U0-I0-E0 睡觉/邦布M4-I0-U0-E0动画第208~240帧（改过）.bvh",
+          "local_frames": [
+            0,
+            32
+          ],
+          "global_frames": [
+            208,
+            240
+          ],
+          "boundary_frame_deduplicated": true
+        }
+      ],
+      "tracks": {
+        "head": [
+          {
+            "frames": [
+              0,
+              22
+            ],
+            "primitives": [
+              "head_lower"
+            ],
+            "description": "低头",
+            "padding": false,
+            "source_event_indices": [
+              0
+            ],
+            "file": "M4-U0-I0-E0 睡觉/head/001_head_lower_f000-022.bvh"
+          },
+          {
+            "frames": [
+              23,
+              208
+            ],
+            "primitives": [
+              "head_hold",
+              "head_bob"
+            ],
+            "description": "头部姿态保持 + 头部上下轻摆",
+            "padding": false,
+            "source_event_indices": [
+              1
+            ],
+            "file": "M4-U0-I0-E0 睡觉/head/002_head_hold+head_bob_f023-208.bvh"
+          },
+          {
+            "frames": [
+              209,
+              240
+            ],
+            "primitives": [
+              "head_raise",
+              "head_return_center"
+            ],
+            "description": "抬头 + 头部回正",
+            "padding": false,
+            "source_event_indices": [
+              2
+            ],
+            "file": "M4-U0-I0-E0 睡觉/head/003_head_raise+head_return_center_f209-240.bvh"
+          }
+        ],
+        "ears": [
+          {
+            "frames": [
+              0,
+              22
+            ],
+            "primitives": [
+              "ears_adjust"
+            ],
+            "description": "双耳姿态调整",
+            "padding": false,
+            "source_event_indices": [
+              0
+            ],
+            "file": "M4-U0-I0-E0 睡觉/ears/001_ears_adjust_f000-022.bvh"
+          },
+          {
+            "frames": [
+              23,
+              208
+            ],
+            "primitives": [
+              "ears_flap"
+            ],
+            "description": "双耳摆动",
+            "padding": false,
+            "source_event_indices": [
+              1
+            ],
+            "file": "M4-U0-I0-E0 睡觉/ears/002_ears_flap_f023-208.bvh"
+          },
+          {
+            "frames": [
+              209,
+              240
+            ],
+            "primitives": [
+              "ears_adjust"
+            ],
+            "description": "双耳姿态调整",
+            "padding": false,
+            "source_event_indices": [
+              2
+            ],
+            "file": "M4-U0-I0-E0 睡觉/ears/003_ears_adjust_f209-240.bvh"
+          }
+        ]
+      }
+    },
+    "M4-U0-I0-E1 常态待机循环": {
+      "frame_count": 122,
+      "fps": 23.999808001535985,
+      "duration_seconds": 5.041707000000001,
+      "source_files": [
+        {
+          "file": "sim/assets/motion/M4-U0-I0-E1 常态待机循环/邦布M4-U0-I0-E1待机渐入状态0~5帧.bvh",
+          "local_frames": [
+            0,
+            4
+          ],
+          "global_frames": [
+            0,
+            4
+          ],
+          "boundary_frame_deduplicated": false
+        },
+        {
+          "file": "sim/assets/motion/M4-U0-I0-E1 常态待机循环/邦布M4-U0-I0-E1待机循环状态5~117帧.bvh",
+          "local_frames": [
+            0,
+            112
+          ],
+          "global_frames": [
+            4,
+            116
+          ],
+          "boundary_frame_deduplicated": true
+        },
+        {
+          "file": "sim/assets/motion/M4-U0-I0-E1 常态待机循环/邦布M4-U0-I0-E1待机渐出状态117~122帧.bvh",
+          "local_frames": [
+            0,
+            5
+          ],
+          "global_frames": [
+            116,
+            121
+          ],
+          "boundary_frame_deduplicated": true
+        }
+      ],
+      "tracks": {
+        "head": [
+          {
+            "frames": [
+              0,
+              4
+            ],
+            "primitives": [
+              "head_hold"
+            ],
+            "description": "头部姿态保持",
+            "padding": false,
+            "source_event_indices": [
+              0
+            ],
+            "file": "M4-U0-I0-E1 常态待机循环/head/001_head_hold_f000-004.bvh"
+          },
+          {
+            "frames": [
+              5,
+              116
+            ],
+            "primitives": [
+              "head_circle"
+            ],
+            "description": "头部复合环摆",
+            "padding": false,
+            "source_event_indices": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "file": "M4-U0-I0-E1 常态待机循环/head/002_head_circle_f005-116.bvh"
+          },
+          {
+            "frames": [
+              117,
+              121
+            ],
+            "primitives": [
+              "head_return_center"
+            ],
+            "description": "头部回正",
+            "padding": false,
+            "source_event_indices": [
+              5
+            ],
+            "file": "M4-U0-I0-E1 常态待机循环/head/003_head_return_center_f117-121.bvh"
+          }
+        ],
+        "ears": [
+          {
+            "frames": [
+              0,
+              4
+            ],
+            "primitives": [
+              "ears_adjust"
+            ],
+            "description": "双耳姿态调整",
+            "padding": false,
+            "source_event_indices": [
+              0
+            ],
+            "file": "M4-U0-I0-E1 常态待机循环/ears/001_ears_adjust_f000-004.bvh"
+          },
+          {
+            "frames": [
+              5,
+              116
+            ],
+            "primitives": [
+              "ears_flap"
+            ],
+            "description": "双耳摆动",
+            "padding": false,
+            "source_event_indices": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "file": "M4-U0-I0-E1 常态待机循环/ears/002_ears_flap_f005-116.bvh"
+          },
+          {
+            "frames": [
+              117,
+              121
+            ],
+            "primitives": [
+              "ears_adjust"
+            ],
+            "description": "双耳姿态调整",
+            "padding": false,
+            "source_event_indices": [
+              5
+            ],
+            "file": "M4-U0-I0-E1 常态待机循环/ears/003_ears_adjust_f117-121.bvh"
+          }
+        ]
+      }
+    },
+    "M4-U0-I1-E0 半梦半醒": {
+      "frame_count": 355,
+      "fps": 23.999808001535985,
+      "duration_seconds": 14.750118,
+      "source_files": [
+        {
+          "file": "sim/assets/motion/M4-U0-I1-E0 半梦半醒/邦布M4-U0-I1-E0动画0~110帧.bvh",
+          "local_frames": [
+            0,
+            110
+          ],
+          "global_frames": [
+            0,
+            110
+          ],
+          "boundary_frame_deduplicated": false
+        },
+        {
+          "file": "sim/assets/motion/M4-U0-I1-E0 半梦半醒/邦布M4-U0-I1-E0动画110~287帧.bvh",
+          "local_frames": [
+            0,
+            177
+          ],
+          "global_frames": [
+            110,
+            287
+          ],
+          "boundary_frame_deduplicated": true
+        },
+        {
+          "file": "sim/assets/motion/M4-U0-I1-E0 半梦半醒/邦布M4-U0-I1-E0动画287~354帧.bvh",
+          "local_frames": [
+            0,
+            67
+          ],
+          "global_frames": [
+            287,
+            354
+          ],
+          "boundary_frame_deduplicated": true
+        }
+      ],
+      "tracks": {
+        "head": [
+          {
+            "frames": [
+              0,
+              46
+            ],
+            "primitives": [
+              "head_nod"
+            ],
+            "description": "点头",
+            "padding": false,
+            "source_event_indices": [
+              0
+            ],
+            "file": "M4-U0-I1-E0 半梦半醒/head/001_head_nod_f000-046.bvh"
+          },
+          {
+            "frames": [
+              47,
+              81
+            ],
+            "primitives": [
+              "head_lower",
+              "head_bob"
+            ],
+            "description": "低头 + 头部上下轻摆",
+            "padding": false,
+            "source_event_indices": [
+              1
+            ],
+            "file": "M4-U0-I1-E0 半梦半醒/head/002_head_lower+head_bob_f047-081.bvh"
+          },
+          {
+            "frames": [
+              82,
+              109
+            ],
+            "primitives": [
+              "head_lower"
+            ],
+            "description": "低头",
+            "padding": false,
+            "source_event_indices": [
+              2
+            ],
+            "file": "M4-U0-I1-E0 半梦半醒/head/003_head_lower_f082-109.bvh"
+          },
+          {
+            "frames": [
+              110,
+              287
+            ],
+            "primitives": [
+              "head_hold",
+              "head_bob"
+            ],
+            "description": "头部姿态保持 + 头部上下轻摆",
+            "padding": false,
+            "source_event_indices": [
+              3
+            ],
+            "file": "M4-U0-I1-E0 半梦半醒/head/004_head_hold+head_bob_f110-287.bvh"
+          },
+          {
+            "frames": [
+              288,
+              311
+            ],
+            "primitives": [
+              "head_raise"
+            ],
+            "description": "抬头",
+            "padding": false,
+            "source_event_indices": [
+              4
+            ],
+            "file": "M4-U0-I1-E0 半梦半醒/head/005_head_raise_f288-311.bvh"
+          },
+          {
+            "frames": [
+              312,
+              340
+            ],
+            "primitives": [
+              "head_shake",
+              "head_raise"
+            ],
+            "description": "摇头 + 抬头",
+            "padding": false,
+            "source_event_indices": [
+              5
+            ],
+            "file": "M4-U0-I1-E0 半梦半醒/head/006_head_shake+head_raise_f312-340.bvh"
+          },
+          {
+            "frames": [
+              341,
+              354
+            ],
+            "primitives": [
+              "head_return_center"
+            ],
+            "description": "头部回正",
+            "padding": false,
+            "source_event_indices": [
+              6
+            ],
+            "file": "M4-U0-I1-E0 半梦半醒/head/007_head_return_center_f341-354.bvh"
+          }
+        ],
+        "ears": [
+          {
+            "frames": [
+              0,
+              81
+            ],
+            "primitives": [
+              "ears_adjust"
+            ],
+            "description": "双耳姿态调整",
+            "padding": false,
+            "source_event_indices": [
+              0,
+              1
+            ],
+            "file": "M4-U0-I1-E0 半梦半醒/ears/001_ears_adjust_f000-081.bvh"
+          },
+          {
+            "frames": [
+              82,
+              109
+            ],
+            "primitives": [
+              "ears_hold"
+            ],
+            "description": "双耳姿态保持",
+            "padding": false,
+            "source_event_indices": [
+              2
+            ],
+            "file": "M4-U0-I1-E0 半梦半醒/ears/002_ears_hold_f082-109.bvh"
+          },
+          {
+            "frames": [
+              110,
+              287
+            ],
+            "primitives": [
+              "ears_flap"
+            ],
+            "description": "双耳摆动",
+            "padding": false,
+            "source_event_indices": [
+              3
+            ],
+            "file": "M4-U0-I1-E0 半梦半醒/ears/003_ears_flap_f110-287.bvh"
+          },
+          {
+            "frames": [
+              288,
+              311
+            ],
+            "primitives": [
+              "ears_twitch"
+            ],
+            "description": "双耳快速抖动",
+            "padding": false,
+            "source_event_indices": [
+              4
+            ],
+            "file": "M4-U0-I1-E0 半梦半醒/ears/004_ears_twitch_f288-311.bvh"
+          },
+          {
+            "frames": [
+              312,
+              340
+            ],
+            "primitives": [
+              "ears_flap"
+            ],
+            "description": "双耳摆动",
+            "padding": false,
+            "source_event_indices": [
+              5
+            ],
+            "file": "M4-U0-I1-E0 半梦半醒/ears/005_ears_flap_f312-340.bvh"
+          },
+          {
+            "frames": [
+              341,
+              354
+            ],
+            "primitives": [
+              "ears_adjust"
+            ],
+            "description": "双耳姿态调整",
+            "padding": false,
+            "source_event_indices": [
+              6
+            ],
+            "file": "M4-U0-I1-E0 半梦半醒/ears/006_ears_adjust_f341-354.bvh"
+          }
+        ]
+      }
+    },
+    "M4-U0-I1-E1 小幅度待机循环": {
+      "frame_count": 161,
+      "fps": 23.999808001535985,
+      "duration_seconds": 6.666720000000001,
+      "source_files": [
+        {
+          "file": "sim/assets/motion/M4-U0-I1-E1 小幅度待机循环/邦布M4-U0-I1-E1动画0~10帧.bvh",
+          "local_frames": [
+            0,
+            10
+          ],
+          "global_frames": [
+            0,
+            10
+          ],
+          "boundary_frame_deduplicated": false
+        },
+        {
+          "file": "sim/assets/motion/M4-U0-I1-E1 小幅度待机循环/邦布M4-U0-I1-E1动画10~150帧.bvh",
+          "local_frames": [
+            0,
+            140
+          ],
+          "global_frames": [
+            10,
+            150
+          ],
+          "boundary_frame_deduplicated": true
+        },
+        {
+          "file": "sim/assets/motion/M4-U0-I1-E1 小幅度待机循环/邦布M4-U0-I1-E1动画150~160帧.bvh",
+          "local_frames": [
+            0,
+            10
+          ],
+          "global_frames": [
+            150,
+            160
+          ],
+          "boundary_frame_deduplicated": true
+        }
+      ],
+      "tracks": {
+        "head": [
+          {
+            "frames": [
+              0,
+              9
+            ],
+            "primitives": [
+              "head_hold"
+            ],
+            "description": "头部姿态保持",
+            "padding": false,
+            "source_event_indices": [
+              0
+            ],
+            "file": "M4-U0-I1-E1 小幅度待机循环/head/001_head_hold_f000-009.bvh"
+          },
+          {
+            "frames": [
+              10,
+              149
+            ],
+            "primitives": [
+              "head_sway"
+            ],
+            "description": "左右歪头摆动",
+            "padding": false,
+            "source_event_indices": [
+              1
+            ],
+            "file": "M4-U0-I1-E1 小幅度待机循环/head/002_head_sway_f010-149.bvh"
+          },
+          {
+            "frames": [
+              150,
+              160
+            ],
+            "primitives": [
+              "head_return_center"
+            ],
+            "description": "头部回正",
+            "padding": false,
+            "source_event_indices": [
+              2
+            ],
+            "file": "M4-U0-I1-E1 小幅度待机循环/head/003_head_return_center_f150-160.bvh"
+          }
+        ],
+        "ears": [
+          {
+            "frames": [
+              0,
+              9
+            ],
+            "primitives": [
+              "ears_adjust"
+            ],
+            "description": "双耳姿态调整",
+            "padding": false,
+            "source_event_indices": [
+              0
+            ],
+            "file": "M4-U0-I1-E1 小幅度待机循环/ears/001_ears_adjust_f000-009.bvh"
+          },
+          {
+            "frames": [
+              10,
+              149
+            ],
+            "primitives": [
+              "ears_flap"
+            ],
+            "description": "双耳摆动",
+            "padding": false,
+            "source_event_indices": [
+              1
+            ],
+            "file": "M4-U0-I1-E1 小幅度待机循环/ears/002_ears_flap_f010-149.bvh"
+          },
+          {
+            "frames": [
+              150,
+              160
+            ],
+            "primitives": [
+              "ears_adjust"
+            ],
+            "description": "双耳姿态调整",
+            "padding": false,
+            "source_event_indices": [
+              2
+            ],
+            "file": "M4-U0-I1-E1 小幅度待机循环/ears/003_ears_adjust_f150-160.bvh"
+          }
+        ]
+      }
+    },
+    "M4-U1-I0-E0 厌倦休息": {
+      "frame_count": 163,
+      "fps": 23.999808001535985,
+      "duration_seconds": 6.750054,
+      "source_files": [
+        {
+          "file": "sim/assets/motion/M4-U1-I0-E0 厌倦休息/邦布M4-U1-I0-E0动画0~70帧.bvh",
+          "local_frames": [
+            0,
+            70
+          ],
+          "global_frames": [
+            0,
+            70
+          ],
+          "boundary_frame_deduplicated": false
+        },
+        {
+          "file": "sim/assets/motion/M4-U1-I0-E0 厌倦休息/邦布M4-U1-I0-E0动画70~135帧.bvh",
+          "local_frames": [
+            0,
+            65
+          ],
+          "global_frames": [
+            70,
+            135
+          ],
+          "boundary_frame_deduplicated": true
+        },
+        {
+          "file": "sim/assets/motion/M4-U1-I0-E0 厌倦休息/邦布M4-U1-I0-E0动画135~162帧.bvh",
+          "local_frames": [
+            0,
+            27
+          ],
+          "global_frames": [
+            135,
+            162
+          ],
+          "boundary_frame_deduplicated": true
+        }
+      ],
+      "tracks": {
+        "head": [
+          {
+            "frames": [
+              0,
+              31
+            ],
+            "primitives": [
+              "head_lower"
+            ],
+            "description": "低头",
+            "padding": false,
+            "source_event_indices": [
+              0
+            ],
+            "file": "M4-U1-I0-E0 厌倦休息/head/001_head_lower_f000-031.bvh"
+          },
+          {
+            "frames": [
+              32,
+              69
+            ],
+            "primitives": [
+              "head_raise"
+            ],
+            "description": "抬头",
+            "padding": false,
+            "source_event_indices": [
+              1
+            ],
+            "file": "M4-U1-I0-E0 厌倦休息/head/002_head_raise_f032-069.bvh"
+          },
+          {
+            "frames": [
+              70,
+              85
+            ],
+            "primitives": [
+              "head_lower"
+            ],
+            "description": "低头",
+            "padding": false,
+            "source_event_indices": [
+              2
+            ],
+            "file": "M4-U1-I0-E0 厌倦休息/head/003_head_lower_f070-085.bvh"
+          },
+          {
+            "frames": [
+              86,
+              135
+            ],
+            "primitives": [
+              "head_hold",
+              "head_bob"
+            ],
+            "description": "头部姿态保持 + 头部上下轻摆",
+            "padding": false,
+            "source_event_indices": [
+              3
+            ],
+            "file": "M4-U1-I0-E0 厌倦休息/head/004_head_hold+head_bob_f086-135.bvh"
+          },
+          {
+            "frames": [
+              136,
+              149
+            ],
+            "primitives": [
+              "head_hold"
+            ],
+            "description": "头部姿态保持",
+            "padding": false,
+            "source_event_indices": [
+              4
+            ],
+            "file": "M4-U1-I0-E0 厌倦休息/head/005_head_hold_f136-149.bvh"
+          },
+          {
+            "frames": [
+              150,
+              162
+            ],
+            "primitives": [
+              "head_raise",
+              "head_return_center"
+            ],
+            "description": "抬头 + 头部回正",
+            "padding": false,
+            "source_event_indices": [
+              5
+            ],
+            "file": "M4-U1-I0-E0 厌倦休息/head/006_head_raise+head_return_center_f150-162.bvh"
+          }
+        ],
+        "ears": [
+          {
+            "frames": [
+              0,
+              69
+            ],
+            "primitives": [
+              "ears_adjust"
+            ],
+            "description": "双耳姿态调整",
+            "padding": false,
+            "source_event_indices": [
+              0,
+              1
+            ],
+            "file": "M4-U1-I0-E0 厌倦休息/ears/001_ears_adjust_f000-069.bvh"
+          },
+          {
+            "frames": [
+              70,
+              85
+            ],
+            "primitives": [
+              "ears_twitch"
+            ],
+            "description": "双耳快速抖动",
+            "padding": false,
+            "source_event_indices": [
+              2
+            ],
+            "file": "M4-U1-I0-E0 厌倦休息/ears/002_ears_twitch_f070-085.bvh"
+          },
+          {
+            "frames": [
+              86,
+              135
+            ],
+            "primitives": [
+              "ears_flap"
+            ],
+            "description": "双耳摆动",
+            "padding": false,
+            "source_event_indices": [
+              3
+            ],
+            "file": "M4-U1-I0-E0 厌倦休息/ears/003_ears_flap_f086-135.bvh"
+          },
+          {
+            "frames": [
+              136,
+              162
+            ],
+            "primitives": [
+              "ears_adjust"
+            ],
+            "description": "双耳姿态调整",
+            "padding": false,
+            "source_event_indices": [
+              4,
+              5
+            ],
+            "file": "M4-U1-I0-E0 厌倦休息/ears/004_ears_adjust_f136-162.bvh"
+          }
+        ]
+      }
+    },
+    "M4-U1-I0-E1 不安待机": {
+      "frame_count": 251,
+      "fps": 23.999808001535985,
+      "duration_seconds": 10.41675,
+      "source_files": [
+        {
+          "file": "sim/assets/motion/M4-U1-I0-E1 不安待机/邦布M4-U1-I0-E1动画.bvh",
+          "local_frames": [
+            0,
+            250
+          ],
+          "global_frames": [
+            0,
+            250
+          ],
+          "boundary_frame_deduplicated": false
+        }
+      ],
+      "tracks": {
+        "head": [
+          {
+            "frames": [
+              0,
+              50
+            ],
+            "primitives": [
+              "head_sway"
+            ],
+            "description": "左右歪头摆动",
+            "padding": false,
+            "source_event_indices": [
+              0
+            ],
+            "file": "M4-U1-I0-E1 不安待机/head/001_head_sway_f000-050.bvh"
+          },
+          {
+            "frames": [
+              51,
+              91
+            ],
+            "primitives": [
+              "head_turn_left",
+              "head_sway"
+            ],
+            "description": "向左转头 + 左右歪头摆动",
+            "padding": false,
+            "source_event_indices": [
+              1
+            ],
+            "file": "M4-U1-I0-E1 不安待机/head/002_head_turn_left+head_sway_f051-091.bvh"
+          },
+          {
+            "frames": [
+              92,
+              130
+            ],
+            "primitives": [
+              "head_hold",
+              "head_sway"
+            ],
+            "description": "头部姿态保持 + 左右歪头摆动",
+            "padding": false,
+            "source_event_indices": [
+              2
+            ],
+            "file": "M4-U1-I0-E1 不安待机/head/003_head_hold+head_sway_f092-130.bvh"
+          },
+          {
+            "frames": [
+              131,
+              150
+            ],
+            "primitives": [
+              "head_return_center",
+              "head_sway"
+            ],
+            "description": "头部回正 + 左右歪头摆动",
+            "padding": false,
+            "source_event_indices": [
+              3
+            ],
+            "file": "M4-U1-I0-E1 不安待机/head/004_head_return_center+head_sway_f131-150.bvh"
+          },
+          {
+            "frames": [
+              151,
+              189
+            ],
+            "primitives": [
+              "head_turn_right",
+              "head_sway"
+            ],
+            "description": "向右转头 + 左右歪头摆动",
+            "padding": false,
+            "source_event_indices": [
+              4
+            ],
+            "file": "M4-U1-I0-E1 不安待机/head/005_head_turn_right+head_sway_f151-189.bvh"
+          },
+          {
+            "frames": [
+              190,
+              210
+            ],
+            "primitives": [
+              "head_hold",
+              "head_sway"
+            ],
+            "description": "头部姿态保持 + 左右歪头摆动",
+            "padding": false,
+            "source_event_indices": [
+              5
+            ],
+            "file": "M4-U1-I0-E1 不安待机/head/006_head_hold+head_sway_f190-210.bvh"
+          },
+          {
+            "frames": [
+              211,
+              250
+            ],
+            "primitives": [
+              "head_return_center",
+              "head_sway"
+            ],
+            "description": "头部回正 + 左右歪头摆动",
+            "padding": false,
+            "source_event_indices": [
+              6
+            ],
+            "file": "M4-U1-I0-E1 不安待机/head/007_head_return_center+head_sway_f211-250.bvh"
+          }
+        ],
+        "ears": [
+          {
+            "frames": [
+              0,
+              91
+            ],
+            "primitives": [
+              "ears_flap"
+            ],
+            "description": "双耳摆动",
+            "padding": false,
+            "source_event_indices": [
+              0,
+              1
+            ],
+            "file": "M4-U1-I0-E1 不安待机/ears/001_ears_flap_f000-091.bvh"
+          },
+          {
+            "frames": [
+              92,
+              130
+            ],
+            "primitives": [
+              "ears_hold"
+            ],
+            "description": "双耳姿态保持",
+            "padding": false,
+            "source_event_indices": [
+              2
+            ],
+            "file": "M4-U1-I0-E1 不安待机/ears/002_ears_hold_f092-130.bvh"
+          },
+          {
+            "frames": [
+              131,
+              150
+            ],
+            "primitives": [
+              "ears_adjust"
+            ],
+            "description": "双耳姿态调整",
+            "padding": false,
+            "source_event_indices": [
+              3
+            ],
+            "file": "M4-U1-I0-E1 不安待机/ears/003_ears_adjust_f131-150.bvh"
+          },
+          {
+            "frames": [
+              151,
+              189
+            ],
+            "primitives": [
+              "ears_flap"
+            ],
+            "description": "双耳摆动",
+            "padding": false,
+            "source_event_indices": [
+              4
+            ],
+            "file": "M4-U1-I0-E1 不安待机/ears/004_ears_flap_f151-189.bvh"
+          },
+          {
+            "frames": [
+              190,
+              210
+            ],
+            "primitives": [
+              "ears_hold"
+            ],
+            "description": "双耳姿态保持",
+            "padding": false,
+            "source_event_indices": [
+              5
+            ],
+            "file": "M4-U1-I0-E1 不安待机/ears/005_ears_hold_f190-210.bvh"
+          },
+          {
+            "frames": [
+              211,
+              250
+            ],
+            "primitives": [
+              "ears_flap"
+            ],
+            "description": "双耳摆动",
+            "padding": false,
+            "source_event_indices": [
+              6
+            ],
+            "file": "M4-U1-I0-E1 不安待机/ears/006_ears_flap_f211-250.bvh"
+          }
+        ]
+      }
+    },
+    "M4-U1-I1-E0 装睡偷看": {
+      "frame_count": 501,
+      "fps": 23.999808001535985,
+      "duration_seconds": 20.8335,
+      "source_files": [
+        {
+          "file": "sim/assets/motion/M4-U1-I1-E0 装睡偷看/邦布M4-U1-I1-E0动画.bvh",
+          "local_frames": [
+            0,
+            500
+          ],
+          "global_frames": [
+            0,
+            500
+          ],
+          "boundary_frame_deduplicated": false
+        }
+      ],
+      "tracks": {
+        "head": [
+          {
+            "frames": [
+              0,
+              99
+            ],
+            "primitives": [
+              "head_lower",
+              "head_bob"
+            ],
+            "description": "低头 + 头部上下轻摆",
+            "padding": false,
+            "source_event_indices": [
+              0
+            ],
+            "file": "M4-U1-I1-E0 装睡偷看/head/001_head_lower+head_bob_f000-099.bvh"
+          },
+          {
+            "frames": [
+              100,
+              135
+            ],
+            "primitives": [
+              "head_raise",
+              "head_shake"
+            ],
+            "description": "抬头 + 摇头",
+            "padding": false,
+            "source_event_indices": [
+              1
+            ],
+            "file": "M4-U1-I1-E0 装睡偷看/head/002_head_raise+head_shake_f100-135.bvh"
+          },
+          {
+            "frames": [
+              136,
+              161
+            ],
+            "primitives": [
+              "head_lower"
+            ],
+            "description": "低头",
+            "padding": false,
+            "source_event_indices": [
+              2
+            ],
+            "file": "M4-U1-I1-E0 装睡偷看/head/003_head_lower_f136-161.bvh"
+          },
+          {
+            "frames": [
+              162,
+              264
+            ],
+            "primitives": [
+              "head_hold",
+              "head_bob"
+            ],
+            "description": "头部姿态保持 + 头部上下轻摆",
+            "padding": false,
+            "source_event_indices": [
+              3
+            ],
+            "file": "M4-U1-I1-E0 装睡偷看/head/004_head_hold+head_bob_f162-264.bvh"
+          },
+          {
+            "frames": [
+              265,
+              304
+            ],
+            "primitives": [
+              "head_raise"
+            ],
+            "description": "抬头",
+            "padding": false,
+            "source_event_indices": [
+              4
+            ],
+            "file": "M4-U1-I1-E0 装睡偷看/head/005_head_raise_f265-304.bvh"
+          },
+          {
+            "frames": [
+              305,
+              341
+            ],
+            "primitives": [
+              "head_shake",
+              "head_raise"
+            ],
+            "description": "摇头 + 抬头",
+            "padding": false,
+            "source_event_indices": [
+              5
+            ],
+            "file": "M4-U1-I1-E0 装睡偷看/head/006_head_shake+head_raise_f305-341.bvh"
+          },
+          {
+            "frames": [
+              342,
+              359
+            ],
+            "primitives": [
+              "head_lower",
+              "head_return_center"
+            ],
+            "description": "低头 + 头部回正",
+            "padding": false,
+            "source_event_indices": [
+              6
+            ],
+            "file": "M4-U1-I1-E0 装睡偷看/head/007_head_lower+head_return_center_f342-359.bvh"
+          },
+          {
+            "frames": [
+              360,
+              458
+            ],
+            "primitives": [
+              "head_hold",
+              "head_bob"
+            ],
+            "description": "头部姿态保持 + 头部上下轻摆",
+            "padding": false,
+            "source_event_indices": [
+              7
+            ],
+            "file": "M4-U1-I1-E0 装睡偷看/head/008_head_hold+head_bob_f360-458.bvh"
+          },
+          {
+            "frames": [
+              459,
+              500
+            ],
+            "primitives": [
+              "head_raise",
+              "head_shake"
+            ],
+            "description": "抬头 + 摇头",
+            "padding": false,
+            "source_event_indices": [
+              8
+            ],
+            "file": "M4-U1-I1-E0 装睡偷看/head/009_head_raise+head_shake_f459-500.bvh"
+          }
+        ],
+        "ears": [
+          {
+            "frames": [
+              0,
+              99
+            ],
+            "primitives": [
+              "ears_flap"
+            ],
+            "description": "双耳摆动",
+            "padding": false,
+            "source_event_indices": [
+              0
+            ],
+            "file": "M4-U1-I1-E0 装睡偷看/ears/001_ears_flap_f000-099.bvh"
+          },
+          {
+            "frames": [
+              100,
+              135
+            ],
+            "primitives": [
+              "ears_twitch"
+            ],
+            "description": "双耳快速抖动",
+            "padding": false,
+            "source_event_indices": [
+              1
+            ],
+            "file": "M4-U1-I1-E0 装睡偷看/ears/002_ears_twitch_f100-135.bvh"
+          },
+          {
+            "frames": [
+              136,
+              161
+            ],
+            "primitives": [
+              "ears_adjust"
+            ],
+            "description": "双耳姿态调整",
+            "padding": false,
+            "source_event_indices": [
+              2
+            ],
+            "file": "M4-U1-I1-E0 装睡偷看/ears/003_ears_adjust_f136-161.bvh"
+          },
+          {
+            "frames": [
+              162,
+              264
+            ],
+            "primitives": [
+              "ears_flap"
+            ],
+            "description": "双耳摆动",
+            "padding": false,
+            "source_event_indices": [
+              3
+            ],
+            "file": "M4-U1-I1-E0 装睡偷看/ears/004_ears_flap_f162-264.bvh"
+          },
+          {
+            "frames": [
+              265,
+              304
+            ],
+            "primitives": [
+              "ears_twitch"
+            ],
+            "description": "双耳快速抖动",
+            "padding": false,
+            "source_event_indices": [
+              4
+            ],
+            "file": "M4-U1-I1-E0 装睡偷看/ears/005_ears_twitch_f265-304.bvh"
+          },
+          {
+            "frames": [
+              305,
+              341
+            ],
+            "primitives": [
+              "ears_flap"
+            ],
+            "description": "双耳摆动",
+            "padding": false,
+            "source_event_indices": [
+              5
+            ],
+            "file": "M4-U1-I1-E0 装睡偷看/ears/006_ears_flap_f305-341.bvh"
+          },
+          {
+            "frames": [
+              342,
+              359
+            ],
+            "primitives": [
+              "ears_adjust"
+            ],
+            "description": "双耳姿态调整",
+            "padding": false,
+            "source_event_indices": [
+              6
+            ],
+            "file": "M4-U1-I1-E0 装睡偷看/ears/007_ears_adjust_f342-359.bvh"
+          },
+          {
+            "frames": [
+              360,
+              458
+            ],
+            "primitives": [
+              "ears_flap"
+            ],
+            "description": "双耳摆动",
+            "padding": false,
+            "source_event_indices": [
+              7
+            ],
+            "file": "M4-U1-I1-E0 装睡偷看/ears/008_ears_flap_f360-458.bvh"
+          },
+          {
+            "frames": [
+              459,
+              500
+            ],
+            "primitives": [
+              "ears_twitch"
+            ],
+            "description": "双耳快速抖动",
+            "padding": false,
+            "source_event_indices": [
+              8
+            ],
+            "file": "M4-U1-I1-E0 装睡偷看/ears/009_ears_twitch_f459-500.bvh"
+          }
+        ]
+      }
+    },
+    "M4-U1-I1-E1 警觉环境关注": {
+      "frame_count": 209,
+      "fps": 23.999808001535985,
+      "duration_seconds": 8.666736,
+      "source_files": [
+        {
+          "file": "sim/assets/motion/M4-U1-I1-E1 警觉环境关注/邦布M4-U1-I1-E1动画0~10帧.bvh",
+          "local_frames": [
+            0,
+            10
+          ],
+          "global_frames": [
+            0,
+            10
+          ],
+          "boundary_frame_deduplicated": false
+        },
+        {
+          "file": "sim/assets/motion/M4-U1-I1-E1 警觉环境关注/邦布M4-U1-I1-E1动画10~198帧.bvh",
+          "local_frames": [
+            0,
+            188
+          ],
+          "global_frames": [
+            10,
+            198
+          ],
+          "boundary_frame_deduplicated": true
+        },
+        {
+          "file": "sim/assets/motion/M4-U1-I1-E1 警觉环境关注/邦布M4-U1-I1-E1动画198~208帧.bvh",
+          "local_frames": [
+            0,
+            10
+          ],
+          "global_frames": [
+            198,
+            208
+          ],
+          "boundary_frame_deduplicated": true
+        }
+      ],
+      "tracks": {
+        "head": [
+          {
+            "frames": [
+              0,
+              9
+            ],
+            "primitives": [
+              "head_hold"
+            ],
+            "description": "头部姿态保持",
+            "padding": false,
+            "source_event_indices": [
+              0
+            ],
+            "file": "M4-U1-I1-E1 警觉环境关注/head/001_head_hold_f000-009.bvh"
+          },
+          {
+            "frames": [
+              10,
+              50
+            ],
+            "primitives": [
+              "head_turn_left",
+              "head_sway"
+            ],
+            "description": "向左转头 + 左右歪头摆动",
+            "padding": false,
+            "source_event_indices": [
+              1
+            ],
+            "file": "M4-U1-I1-E1 警觉环境关注/head/002_head_turn_left+head_sway_f010-050.bvh"
+          },
+          {
+            "frames": [
+              51,
+              73
+            ],
+            "primitives": [
+              "head_return_center",
+              "head_turn_left"
+            ],
+            "description": "头部回正 + 向左转头",
+            "padding": false,
+            "source_event_indices": [
+              2
+            ],
+            "file": "M4-U1-I1-E1 警觉环境关注/head/003_head_return_center+head_turn_left_f051-073.bvh"
+          },
+          {
+            "frames": [
+              74,
+              114
+            ],
+            "primitives": [
+              "head_return_center",
+              "head_sway"
+            ],
+            "description": "头部回正 + 左右歪头摆动",
+            "padding": false,
+            "source_event_indices": [
+              3
+            ],
+            "file": "M4-U1-I1-E1 警觉环境关注/head/004_head_return_center+head_sway_f074-114.bvh"
+          },
+          {
+            "frames": [
+              115,
+              134
+            ],
+            "primitives": [
+              "head_turn_right",
+              "head_sway"
+            ],
+            "description": "向右转头 + 左右歪头摆动",
+            "padding": false,
+            "source_event_indices": [
+              4
+            ],
+            "file": "M4-U1-I1-E1 警觉环境关注/head/005_head_turn_right+head_sway_f115-134.bvh"
+          },
+          {
+            "frames": [
+              135,
+              157
+            ],
+            "primitives": [
+              "head_return_center",
+              "head_turn_right"
+            ],
+            "description": "头部回正 + 向右转头",
+            "padding": false,
+            "source_event_indices": [
+              5
+            ],
+            "file": "M4-U1-I1-E1 警觉环境关注/head/006_head_return_center+head_turn_right_f135-157.bvh"
+          },
+          {
+            "frames": [
+              158,
+              198
+            ],
+            "primitives": [
+              "head_return_center",
+              "head_sway"
+            ],
+            "description": "头部回正 + 左右歪头摆动",
+            "padding": false,
+            "source_event_indices": [
+              6
+            ],
+            "file": "M4-U1-I1-E1 警觉环境关注/head/007_head_return_center+head_sway_f158-198.bvh"
+          },
+          {
+            "frames": [
+              199,
+              208
+            ],
+            "primitives": [
+              "head_return_center"
+            ],
+            "description": "头部回正",
+            "padding": false,
+            "source_event_indices": [
+              7
+            ],
+            "file": "M4-U1-I1-E1 警觉环境关注/head/008_head_return_center_f199-208.bvh"
+          }
+        ],
+        "ears": [
+          {
+            "frames": [
+              0,
+              9
+            ],
+            "primitives": [
+              "ears_adjust"
+            ],
+            "description": "双耳姿态调整",
+            "padding": false,
+            "source_event_indices": [
+              0
+            ],
+            "file": "M4-U1-I1-E1 警觉环境关注/ears/001_ears_adjust_f000-009.bvh"
+          },
+          {
+            "frames": [
+              10,
+              198
+            ],
+            "primitives": [
+              "ears_flap"
+            ],
+            "description": "双耳摆动",
+            "padding": false,
+            "source_event_indices": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "file": "M4-U1-I1-E1 警觉环境关注/ears/002_ears_flap_f010-198.bvh"
+          },
+          {
+            "frames": [
+              199,
+              208
+            ],
+            "primitives": [
+              "ears_adjust"
+            ],
+            "description": "双耳姿态调整",
+            "padding": false,
+            "source_event_indices": [
+              7
+            ],
+            "file": "M4-U1-I1-E1 警觉环境关注/ears/003_ears_adjust_f199-208.bvh"
+          }
+        ]
+      }
+    }
+  }
+}

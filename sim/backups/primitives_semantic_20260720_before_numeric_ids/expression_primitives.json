@@ -1,0 +1,260 @@
+{
+  "schema_version": 1,
+  "time_ranges": "start_inclusive_end_exclusive",
+  "fidelity": {
+    "representation": "lottie_vector_animation",
+    "sampling": "保留源 Lottie 的全部时间曲线、缓动、路径和逐帧微变化；不抽取关键帧，不栅格化。",
+    "subframe_interpolation": true
+  },
+  "sources": {
+    "normal_idle": {
+      "category": "normal",
+      "file": "assets/emotion/邦布面部表情Lottie动画/1. 常态/瞳孔放大缩小4秒.json"
+    },
+    "normal_blink": {
+      "category": "normal",
+      "file": "assets/emotion/邦布面部表情Lottie动画/1. 常态/眨眼.lottie",
+      "archive_member": "animations/main.json"
+    },
+    "serious_transition": {
+      "category": "serious",
+      "file": "assets/emotion/邦布面部表情Lottie动画/2. 认真/认真表情过渡动画4秒.json"
+    },
+    "sad_transition": {
+      "category": "sad",
+      "file": "assets/emotion/邦布面部表情Lottie动画/3. 委屈/委屈眨眼2次.json"
+    },
+    "sleepy_transition": {
+      "category": "sleepy",
+      "file": "assets/emotion/邦布面部表情Lottie动画/4. 眨眼切换、睡觉/犯困睡觉.json"
+    },
+    "happy_transition": {
+      "category": "happy",
+      "file": "assets/emotion/邦布面部表情Lottie动画/5. 开心/开心过渡动画.json"
+    },
+    "excited_transition": {
+      "category": "excited",
+      "file": "assets/emotion/邦布面部表情Lottie动画/6. 激动/激动过渡动画.json"
+    },
+    "dizzy_transition": {
+      "category": "dizzy",
+      "file": "assets/emotion/邦布面部表情Lottie动画/7. 晕/晕过渡动画.json"
+    }
+  },
+  "primitive_catalog": {
+    "normal_pupil_micro_loop": {
+      "label": "常态瞳孔微动循环",
+      "source": "normal_idle",
+      "frames": [0, 100],
+      "playback": "loop",
+      "description": "完整保留双眼大小、横向位置和轻微回弹的四秒连续变化。"
+    },
+    "normal_blink_once": {
+      "label": "常态完整眨眼",
+      "source": "normal_blink",
+      "frames": [0, 100],
+      "playback": "once",
+      "description": "100 FPS 的完整闭眼—睁眼曲线，包含前后自然停留。"
+    },
+    "normal_to_serious": {
+      "label": "常态转认真",
+      "source": "serious_transition",
+      "frames": [0, 25],
+      "playback": "once",
+      "description": "常态眼形收束并切入认真眼形。"
+    },
+    "serious_focus_pulse_loop": {
+      "label": "认真注视轻脉冲循环",
+      "source": "serious_transition",
+      "frames": [25, 65],
+      "playback": "loop",
+      "description": "认真眼形的落位、长时保持与轻微回弹。"
+    },
+    "serious_to_normal": {
+      "label": "认真回到常态",
+      "source": "serious_transition",
+      "frames": [65, 100],
+      "playback": "once",
+      "description": "认真眼形释放并连续恢复常态大小。"
+    },
+    "normal_to_sad": {
+      "label": "常态转委屈",
+      "source": "sad_transition",
+      "frames": [0, 25],
+      "playback": "once",
+      "description": "眨眼式过渡到委屈眼形。"
+    },
+    "sad_double_blink_loop": {
+      "label": "委屈双眨眼循环",
+      "source": "sad_transition",
+      "frames": [25, 55],
+      "playback": "loop",
+      "description": "保留两次委屈眨眼中的压缩、过冲和恢复微变化。"
+    },
+    "sad_close_eyes": {
+      "label": "委屈闭眼",
+      "source": "sad_transition",
+      "frames": [55, 63],
+      "playback": "once",
+      "description": "委屈眼形连续压低并完全闭合。"
+    },
+    "sad_recover_normal": {
+      "label": "委屈闭眼后恢复",
+      "source": "sad_transition",
+      "frames": [63, 100],
+      "playback": "once",
+      "description": "闭眼切回常态并完成睁眼回弹。"
+    },
+    "drowsy_blink_descent": {
+      "label": "犯困多段下沉",
+      "source": "sleepy_transition",
+      "frames": [0, 78],
+      "playback": "once",
+      "description": "多次眼睑收缩逐渐加深，连续进入睡眠。"
+    },
+    "sleep_breathing_loop": {
+      "label": "睡眠呼吸循环",
+      "source": "sleepy_transition",
+      "frames": [78, 175],
+      "playback": "loop",
+      "description": "睡眠眼形随呼吸持续上下位移和纵向伸缩。"
+    },
+    "sleep_closed_hold": {
+      "label": "睡眠闭眼保持",
+      "source": "sleepy_transition",
+      "frames": [175, 183],
+      "playback": "once",
+      "description": "呼吸循环后的自然闭眼停留。"
+    },
+    "sleep_wake_to_normal": {
+      "label": "睡眠醒来",
+      "source": "sleepy_transition",
+      "frames": [183, 200],
+      "playback": "once",
+      "description": "睡眠眼形切换并回弹到完全睁眼。"
+    },
+    "normal_to_happy": {
+      "label": "常态转开心",
+      "source": "happy_transition",
+      "frames": [0, 25],
+      "playback": "once",
+      "description": "常态眨眼后落入开心眼形。"
+    },
+    "happy_bounce_loop": {
+      "label": "开心弹跳循环",
+      "source": "happy_transition",
+      "frames": [25, 93],
+      "playback": "loop",
+      "description": "双眼连续三轮上移、拉伸和柔和回落。"
+    },
+    "happy_wink": {
+      "label": "开心单眼眨动",
+      "source": "happy_transition",
+      "frames": [93, 115],
+      "playback": "once",
+      "description": "左右眼不对称的连续上抬和眨动。"
+    },
+    "happy_to_normal": {
+      "label": "开心回到常态",
+      "source": "happy_transition",
+      "frames": [115, 125],
+      "playback": "once",
+      "description": "开心眼形切回常态并完成睁眼回弹。"
+    },
+    "normal_to_excited": {
+      "label": "常态转激动",
+      "source": "excited_transition",
+      "frames": [0, 35],
+      "playback": "once",
+      "description": "常态眨眼、切形和激动眼形落位。"
+    },
+    "excited_squash_stretch_loop": {
+      "label": "激动挤压拉伸循环",
+      "source": "excited_transition",
+      "frames": [35, 83],
+      "playback": "loop",
+      "description": "保留左右眼镜像缩放中的全部挤压和过冲曲线。"
+    },
+    "excited_release": {
+      "label": "激动释放回弹",
+      "source": "excited_transition",
+      "frames": [83, 94],
+      "playback": "once",
+      "description": "激动循环结束后的上抬和回弹。"
+    },
+    "excited_happy_flicker": {
+      "label": "激动开心闪动",
+      "source": "excited_transition",
+      "frames": [94, 116],
+      "playback": "once",
+      "description": "常态与开心眼形之间快速但完整的连续切换。"
+    },
+    "excited_settle_normal": {
+      "label": "激动回到常态",
+      "source": "excited_transition",
+      "frames": [116, 125],
+      "playback": "once",
+      "description": "闪动结束后稳定恢复常态。"
+    },
+    "normal_to_dizzy": {
+      "label": "常态转眩晕",
+      "source": "dizzy_transition",
+      "frames": [0, 25],
+      "playback": "once",
+      "description": "常态眼形闭合并切换为眩晕叉形。"
+    },
+    "dizzy_cross_hold_loop": {
+      "label": "眩晕叉形保持循环",
+      "source": "dizzy_transition",
+      "frames": [25, 64],
+      "playback": "loop",
+      "description": "完整保持左右眩晕叉形。"
+    },
+    "dizzy_to_normal": {
+      "label": "眩晕回到常态",
+      "source": "dizzy_transition",
+      "frames": [64, 100],
+      "playback": "once",
+      "description": "叉形退出并经过睁眼回弹恢复常态。"
+    }
+  },
+  "category_programs": {
+    "normal": {
+      "entry": [],
+      "loop": ["normal_pupil_micro_loop"],
+      "accents": ["normal_blink_once"],
+      "exit": []
+    },
+    "serious": {
+      "entry": ["normal_to_serious"],
+      "loop": ["serious_focus_pulse_loop"],
+      "exit": ["serious_to_normal"]
+    },
+    "sad": {
+      "entry": ["normal_to_sad"],
+      "loop": ["sad_double_blink_loop"],
+      "exit": ["sad_close_eyes", "sad_recover_normal"]
+    },
+    "sleepy": {
+      "entry": ["drowsy_blink_descent"],
+      "loop": ["sleep_breathing_loop"],
+      "exit": ["sleep_closed_hold", "sleep_wake_to_normal"]
+    },
+    "happy": {
+      "entry": ["normal_to_happy"],
+      "loop": ["happy_bounce_loop"],
+      "accents": ["happy_wink"],
+      "exit": ["happy_to_normal"]
+    },
+    "excited": {
+      "entry": ["normal_to_excited"],
+      "loop": ["excited_squash_stretch_loop"],
+      "exit": ["excited_release", "excited_happy_flicker", "excited_settle_normal"]
+    },
+    "dizzy": {
+      "entry": ["normal_to_dizzy"],
+      "loop": ["dizzy_cross_hold_loop"],
+      "exit": ["dizzy_to_normal"]
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "action_code": "M4U0I1E0",
+  "action_name": "半梦半醒",
+  "fps": 4.0,
+  "playback": "loop",
+  "source": {
+    "category": "sleepy",
+    "frames": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+  },
+  "frames": [
+    "frame_00.png", "frame_01.png", "frame_02.png", "frame_03.png",
+    "frame_04.png", "frame_05.png", "frame_06.png", "frame_07.png",
+    "frame_08.png", "frame_09.png", "frame_10.png", "frame_11.png",
+    "frame_12.png", "frame_13.png", "frame_14.png", "frame_15.png"
+  ]
+}

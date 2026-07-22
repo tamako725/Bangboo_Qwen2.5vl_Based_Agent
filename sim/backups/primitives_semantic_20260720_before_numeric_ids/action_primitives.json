@@ -1,0 +1,256 @@
+{
+  "schema_version": 2,
+  "frame_ranges": "inclusive",
+  "coordinate_convention": {
+    "pitch_positive": "抬头",
+    "pitch_negative": "低头",
+    "roll_positive": "向左歪头",
+    "roll_negative": "向右歪头",
+    "yaw_positive": "向右转头",
+    "yaw_negative": "向左转头",
+    "note": "方向基于 small_head_ear.urdf 的实际关节轴和 Blender→Isaac 转换结果。"
+  },
+  "tracks": {
+    "head": {
+      "label": "头部",
+      "primitive_catalog": {
+        "head_neutral_hold": {"label": "头部中性静止", "channel": "head"},
+        "head_raise": {"label": "抬头", "channel": "head_pitch"},
+        "head_lower": {"label": "低头", "channel": "head_pitch"},
+        "head_nod": {"label": "点头", "channel": "head_pitch"},
+        "head_bob": {"label": "头部上下轻摆", "channel": "head_pitch"},
+        "head_turn_left": {"label": "向左转头", "channel": "head_yaw"},
+        "head_turn_right": {"label": "向右转头", "channel": "head_yaw"},
+        "head_return_center": {"label": "头部回正", "channel": "head"},
+        "head_shake": {"label": "摇头", "channel": "head_yaw"},
+        "head_tilt_left": {"label": "向左歪头", "channel": "head_roll"},
+        "head_tilt_right": {"label": "向右歪头", "channel": "head_roll"},
+        "head_sway": {"label": "左右歪头摆动", "channel": "head_roll"},
+        "head_circle": {"label": "头部复合环摆", "channel": "head"},
+        "head_hold": {"label": "头部姿态保持", "channel": "head"}
+      }
+    },
+    "ears": {
+      "label": "耳朵",
+      "primitive_catalog": {
+        "ears_neutral_hold": {"label": "双耳中性静止", "channel": "ears"},
+        "ears_adjust": {"label": "双耳姿态调整", "channel": "ears"},
+        "ears_flap": {"label": "双耳摆动", "channel": "ears"},
+        "ears_twitch": {"label": "双耳快速抖动", "channel": "ears"},
+        "ears_hold": {"label": "双耳姿态保持", "channel": "ears"}
+      }
+    }
+  },
+  "actions": {
+    "M1-U0-I1-E0 温和找人": {
+      "expected_frames": 251,
+      "segments": [
+        {"frames": [0, 24], "primitives": ["head_raise", "head_turn_right", "ears_adjust"], "description": "抬头并向右看，双耳同步调整"},
+        {"frames": [25, 79], "primitives": ["head_turn_left", "head_raise", "ears_adjust"], "description": "从右侧缓慢巡视到左侧"},
+        {"frames": [80, 119], "primitives": ["head_hold", "ears_hold"], "description": "保持左侧抬头观察姿态"},
+        {"frames": [120, 141], "primitives": ["head_return_center", "head_lower", "ears_adjust"], "description": "头部回正并回到中性高度"},
+        {"frames": [142, 250], "primitives": ["head_neutral_hold", "ears_neutral_hold"], "description": "源动画尾部静止填充", "padding": true}
+      ]
+    },
+    "M1-U0-I1-E1 主动邀请关注": {
+      "expected_frames": 251,
+      "segments": [
+        {"frames": [0, 22], "primitives": ["head_turn_left", "ears_adjust"], "description": "向左转头，建立邀请方向"},
+        {"frames": [23, 51], "primitives": ["head_tilt_left", "head_nod", "ears_flap"], "description": "向左歪头并点头一次"},
+        {"frames": [52, 82], "primitives": ["head_tilt_right", "head_nod", "ears_flap"], "description": "摆向右侧并再次点头"},
+        {"frames": [83, 119], "primitives": ["head_nod", "ears_flap"], "description": "连续短点头和双耳摆动", "repeat": 3},
+        {"frames": [120, 142], "primitives": ["head_turn_left", "ears_adjust"], "description": "第二轮向左转头"},
+        {"frames": [143, 171], "primitives": ["head_tilt_left", "head_nod", "ears_flap"], "description": "第二轮左歪头并点头"},
+        {"frames": [172, 202], "primitives": ["head_tilt_right", "head_nod", "ears_flap"], "description": "第二轮摆向右侧并点头"},
+        {"frames": [203, 239], "primitives": ["head_nod", "ears_flap"], "description": "第二轮连续短点头和双耳摆动", "repeat": 3},
+        {"frames": [240, 250], "primitives": ["head_return_center", "ears_adjust"], "description": "回正收尾"}
+      ]
+    },
+    "M2-U0-I0-E0 低强度接收": {
+      "expected_frames": 251,
+      "segments": [
+        {"frames": [0, 70], "primitives": ["head_sway", "ears_flap"], "description": "小幅左右歪头，双耳交替摆动", "repeat": 2},
+        {"frames": [71, 96], "primitives": ["head_turn_left", "head_sway"], "description": "保持轻摆的同时向左转头"},
+        {"frames": [97, 130], "primitives": ["head_hold", "head_sway", "ears_hold"], "description": "保持左侧接收姿态"},
+        {"frames": [131, 160], "primitives": ["head_return_center", "ears_adjust"], "description": "平缓回正"},
+        {"frames": [161, 250], "primitives": ["head_neutral_hold", "ears_neutral_hold"], "description": "源动画尾部静止填充", "padding": true}
+      ]
+    },
+    "M2-U0-I0-E1 短促确认": {
+      "expected_frames": 301,
+      "segments": [
+        {"frames": [0, 95], "primitives": ["head_sway", "ears_flap"], "description": "确认前的小幅歪头与耳朵摆动", "repeat": 2},
+        {"frames": [96, 119], "primitives": ["head_turn_left", "head_lower", "ears_adjust"], "description": "向左转头并低头确认"},
+        {"frames": [120, 160], "primitives": ["head_tilt_left", "head_hold", "ears_hold"], "description": "保持左歪、低头的确认姿态"},
+        {"frames": [161, 220], "primitives": ["head_return_center", "head_sway", "ears_adjust"], "description": "回正并恢复轻摆"},
+        {"frames": [221, 300], "primitives": ["head_neutral_hold", "ears_neutral_hold"], "description": "源动画尾部静止填充", "padding": true}
+      ]
+    },
+    "M2-U0-I1-E0 温柔回应": {
+      "expected_frames": 251,
+      "segments": [
+        {"frames": [0, 55], "primitives": ["head_turn_left", "head_sway", "ears_flap"], "description": "轻摆中缓慢向左转头"},
+        {"frames": [56, 67], "primitives": ["head_hold", "ears_hold"], "description": "保持左侧注视"},
+        {"frames": [68, 106], "primitives": ["head_nod", "ears_flap"], "description": "快速连续点头并摆耳回应", "repeat": 4},
+        {"frames": [107, 146], "primitives": ["head_hold", "ears_flap"], "description": "保持左侧姿态，继续摆耳", "repeat": 3},
+        {"frames": [147, 185], "primitives": ["head_return_center", "head_sway", "ears_adjust"], "description": "回正并柔和收束"},
+        {"frames": [186, 250], "primitives": ["head_neutral_hold", "ears_neutral_hold"], "description": "源动画尾部静止填充", "padding": true}
+      ]
+    },
+    "M2-U0-I1-E1 开心撒娇、热烈欢迎": {
+      "expected_frames": 92,
+      "segments": [
+        {"frames": [0, 20], "primitives": ["head_nod", "ears_flap"], "description": "快速点头进入欢迎动作", "repeat": 2},
+        {"frames": [21, 45], "primitives": ["head_shake", "head_sway", "head_nod", "ears_flap"], "description": "第一轮大幅摇头、歪头和点头复合摆动"},
+        {"frames": [46, 71], "primitives": ["head_shake", "head_sway", "head_nod", "ears_flap"], "description": "第二轮大幅欢迎摆动"},
+        {"frames": [72, 91], "primitives": ["head_nod", "head_return_center", "ears_adjust"], "description": "快速点头并回正收尾", "repeat": 2}
+      ]
+    },
+    "M2-U1-I0-E0 谨慎环境确认": {
+      "expected_frames": 251,
+      "segments": [
+        {"frames": [0, 18], "primitives": ["head_turn_left", "head_lower", "head_tilt_left", "ears_twitch"], "description": "快速转向左侧并缩低、歪头"},
+        {"frames": [19, 106], "primitives": ["head_hold", "ears_hold"], "description": "保持左侧低头戒备观察"},
+        {"frames": [107, 134], "primitives": ["head_return_center", "head_raise", "ears_adjust"], "description": "回正并短暂解除戒备"},
+        {"frames": [135, 153], "primitives": ["head_turn_left", "head_lower", "head_tilt_left", "ears_twitch"], "description": "第二轮快速转向左侧"},
+        {"frames": [154, 250], "primitives": ["head_hold", "ears_hold"], "description": "保持第二轮左侧戒备姿态；源片段在保持段中结束"}
+      ]
+    },
+    "M2-U1-I0-E1 受到惊吓、生气抗议": {
+      "expected_frames": 116,
+      "segments": [
+        {"frames": [0, 13], "primitives": ["head_lower", "ears_twitch"], "description": "受惊后迅速缩头、抖耳"},
+        {"frames": [14, 33], "primitives": ["head_shake", "head_raise", "ears_adjust"], "description": "大幅左右甩头表示抗议"},
+        {"frames": [34, 49], "primitives": ["head_return_center", "ears_adjust"], "description": "快速回正并蓄力"},
+        {"frames": [50, 86], "primitives": ["head_nod", "ears_flap"], "description": "连续上下抗议并剧烈摆耳", "repeat": 3},
+        {"frames": [87, 103], "primitives": ["head_lower", "ears_adjust"], "description": "低头收势"},
+        {"frames": [104, 115], "primitives": ["head_return_center", "head_raise", "ears_adjust"], "description": "恢复中性姿态"}
+      ]
+    },
+    "M2-U1-I1-E0 戒备偷看": {
+      "expected_frames": 175,
+      "segments": [
+        {"frames": [0, 17], "primitives": ["head_turn_left", "head_tilt_left", "head_raise", "ears_twitch"], "description": "快速向左探看并歪头"},
+        {"frames": [18, 42], "primitives": ["head_turn_right", "head_tilt_left", "ears_adjust"], "description": "保持歪头，从左侧扫向右侧"},
+        {"frames": [43, 72], "primitives": ["head_shake", "ears_flap"], "description": "短促左右复查"},
+        {"frames": [73, 112], "primitives": ["head_hold", "ears_hold"], "description": "保持右侧偷看姿态"},
+        {"frames": [113, 144], "primitives": ["head_lower", "head_return_center", "ears_adjust"], "description": "循环段内缓慢低头并接近回正"},
+        {"frames": [145, 174], "primitives": ["head_return_center", "head_raise", "ears_adjust"], "description": "完全回正收尾"}
+      ]
+    },
+    "M2-U1-I1-E1 害羞慌张": {
+      "expected_frames": 251,
+      "segments": [
+        {"frames": [0, 19], "primitives": ["head_turn_left", "head_nod", "ears_twitch"], "description": "慌张转向左侧并快速点头"},
+        {"frames": [20, 56], "primitives": ["head_tilt_left", "head_shake", "head_nod", "ears_flap"], "description": "左歪头状态下慌乱摇头、点头"},
+        {"frames": [57, 101], "primitives": ["head_shake", "head_nod", "ears_flap"], "description": "连续细碎摇头与点头", "repeat": 4},
+        {"frames": [102, 136], "primitives": ["head_turn_left", "head_tilt_left", "ears_flap"], "description": "偏向左侧并完成第一轮收束"},
+        {"frames": [137, 156], "primitives": ["head_turn_left", "head_nod", "ears_twitch"], "description": "第二轮慌张转头并点头"},
+        {"frames": [157, 193], "primitives": ["head_tilt_left", "head_shake", "head_nod", "ears_flap"], "description": "第二轮左歪头复合慌乱动作"},
+        {"frames": [194, 238], "primitives": ["head_shake", "head_nod", "ears_flap"], "description": "第二轮连续细碎摇头与点头", "repeat": 4},
+        {"frames": [239, 250], "primitives": ["head_turn_left", "head_tilt_left", "ears_adjust"], "description": "第二轮收束在左侧姿态"}
+      ]
+    },
+    "M3-U0-I1-E1 享受互动（被抚摸）": {
+      "expected_frames": 193,
+      "segments": [
+        {"frames": [0, 14], "primitives": ["head_nod", "head_raise", "ears_adjust"], "description": "先低后抬，完成一次舒展式点头"},
+        {"frames": [15, 54], "primitives": ["head_sway", "head_hold", "ears_adjust"], "description": "抬头状态下缓慢左右歪头"},
+        {"frames": [55, 83], "primitives": ["head_shake", "ears_flap"], "description": "左右摇头两次并摆耳", "repeat": 2},
+        {"frames": [84, 102], "primitives": ["head_raise", "ears_adjust"], "description": "进一步抬头进入享受姿态"},
+        {"frames": [103, 150], "primitives": ["head_bob", "ears_flap"], "description": "循环段内轻柔上下摆头并摆耳", "repeat": 2},
+        {"frames": [151, 180], "primitives": ["head_nod", "head_sway", "ears_flap"], "description": "较大幅度点头和歪头摆动", "repeat": 2},
+        {"frames": [181, 192], "primitives": ["head_return_center", "ears_adjust"], "description": "回正结束互动"}
+      ]
+    },
+    "M4-U0-I0-E0 睡觉": {
+      "expected_frames": 241,
+      "segments": [
+        {"frames": [0, 22], "primitives": ["head_lower", "ears_adjust"], "description": "缓慢低头进入睡眠"},
+        {"frames": [23, 208], "primitives": ["head_hold", "head_bob", "ears_flap"], "description": "保持低头，随呼吸轻摆头部和双耳", "repeat": 4},
+        {"frames": [209, 240], "primitives": ["head_raise", "head_return_center", "ears_adjust"], "description": "抬头回到中性姿态"}
+      ]
+    },
+    "M4-U0-I0-E1 常态待机循环": {
+      "expected_frames": 122,
+      "segments": [
+        {"frames": [0, 4], "primitives": ["ears_adjust"], "description": "双耳进入待机姿态"},
+        {"frames": [5, 32], "primitives": ["head_circle", "ears_flap"], "description": "第一轮小幅头部环摆"},
+        {"frames": [33, 60], "primitives": ["head_circle", "ears_flap"], "description": "第二轮小幅头部环摆"},
+        {"frames": [61, 88], "primitives": ["head_circle", "ears_flap"], "description": "第三轮小幅头部环摆"},
+        {"frames": [89, 116], "primitives": ["head_circle", "ears_flap"], "description": "第四轮小幅头部环摆"},
+        {"frames": [117, 121], "primitives": ["head_return_center", "ears_adjust"], "description": "回正退出待机循环"}
+      ]
+    },
+    "M4-U0-I1-E0 半梦半醒": {
+      "expected_frames": 355,
+      "segments": [
+        {"frames": [0, 46], "primitives": ["head_nod", "ears_adjust"], "description": "一次缓慢的大幅低头—抬头"},
+        {"frames": [47, 81], "primitives": ["head_lower", "head_bob", "ears_adjust"], "description": "再次低头并半途回弹"},
+        {"frames": [82, 109], "primitives": ["head_lower", "ears_hold"], "description": "下沉到困倦保持姿态"},
+        {"frames": [110, 287], "primitives": ["head_hold", "head_bob", "ears_flap"], "description": "低头困倦循环，头部和双耳随呼吸摆动", "repeat": 4},
+        {"frames": [288, 311], "primitives": ["head_raise", "ears_twitch"], "description": "开始醒来，抬头并快速抖耳"},
+        {"frames": [312, 340], "primitives": ["head_shake", "head_raise", "ears_flap"], "description": "左右摇头清醒"},
+        {"frames": [341, 354], "primitives": ["head_return_center", "ears_adjust"], "description": "回正结束"}
+      ]
+    },
+    "M4-U0-I1-E1 小幅度待机循环": {
+      "expected_frames": 161,
+      "segments": [
+        {"frames": [0, 9], "primitives": ["ears_adjust"], "description": "进入小幅待机姿态"},
+        {"frames": [10, 149], "primitives": ["head_sway", "ears_flap"], "description": "小幅左右歪头与双耳交替摆动", "repeat": 3.5},
+        {"frames": [150, 160], "primitives": ["head_return_center", "ears_adjust"], "description": "回正退出待机"}
+      ]
+    },
+    "M4-U1-I0-E0 厌倦休息": {
+      "expected_frames": 163,
+      "segments": [
+        {"frames": [0, 31], "primitives": ["head_lower", "ears_adjust"], "description": "缓慢垂头并放松双耳"},
+        {"frames": [32, 69], "primitives": ["head_raise", "ears_adjust"], "description": "勉强抬头并调整耳朵"},
+        {"frames": [70, 85], "primitives": ["head_lower", "ears_twitch"], "description": "迅速垂头进入休息"},
+        {"frames": [86, 135], "primitives": ["head_hold", "head_bob", "ears_flap"], "description": "保持低头并做疲惫的小幅摆动"},
+        {"frames": [136, 149], "primitives": ["head_hold", "ears_adjust"], "description": "保持低头，双耳收束"},
+        {"frames": [150, 162], "primitives": ["head_raise", "head_return_center", "ears_adjust"], "description": "抬头回正"}
+      ]
+    },
+    "M4-U1-I0-E1 不安待机": {
+      "expected_frames": 251,
+      "segments": [
+        {"frames": [0, 50], "primitives": ["head_sway", "ears_flap"], "description": "不安的小幅歪头与摆耳"},
+        {"frames": [51, 91], "primitives": ["head_turn_left", "head_sway", "ears_flap"], "description": "轻摆中向左查看"},
+        {"frames": [92, 130], "primitives": ["head_hold", "head_sway", "ears_hold"], "description": "保持左侧不安观察"},
+        {"frames": [131, 150], "primitives": ["head_return_center", "head_sway", "ears_adjust"], "description": "回到中间"},
+        {"frames": [151, 189], "primitives": ["head_turn_right", "head_sway", "ears_flap"], "description": "轻摆中向右查看"},
+        {"frames": [190, 210], "primitives": ["head_hold", "head_sway", "ears_hold"], "description": "保持右侧不安观察"},
+        {"frames": [211, 250], "primitives": ["head_return_center", "head_sway", "ears_flap"], "description": "回正并继续小幅待机"}
+      ]
+    },
+    "M4-U1-I1-E0 装睡偷看": {
+      "expected_frames": 501,
+      "segments": [
+        {"frames": [0, 99], "primitives": ["head_lower", "head_bob", "ears_flap"], "description": "逐渐垂头装睡，伴随呼吸式摆动"},
+        {"frames": [100, 135], "primitives": ["head_raise", "head_shake", "ears_twitch"], "description": "第一次抬头并左右偷看"},
+        {"frames": [136, 161], "primitives": ["head_lower", "ears_adjust"], "description": "迅速低头恢复装睡"},
+        {"frames": [162, 264], "primitives": ["head_hold", "head_bob", "ears_flap"], "description": "第二段低头装睡循环"},
+        {"frames": [265, 304], "primitives": ["head_raise", "ears_twitch"], "description": "缓慢抬头，双耳先行试探"},
+        {"frames": [305, 341], "primitives": ["head_shake", "head_raise", "ears_flap"], "description": "第二次左右偷看"},
+        {"frames": [342, 359], "primitives": ["head_lower", "head_return_center", "ears_adjust"], "description": "低头回正继续装睡"},
+        {"frames": [360, 458], "primitives": ["head_hold", "head_bob", "ears_flap"], "description": "第三段低头装睡循环"},
+        {"frames": [459, 500], "primitives": ["head_raise", "head_shake", "ears_twitch"], "description": "第三次抬头偷看；源片段在右侧观察中结束"}
+      ]
+    },
+    "M4-U1-I1-E1 警觉环境关注": {
+      "expected_frames": 209,
+      "segments": [
+        {"frames": [0, 9], "primitives": ["ears_adjust"], "description": "双耳进入警觉姿态"},
+        {"frames": [10, 50], "primitives": ["head_turn_left", "head_sway", "ears_flap"], "description": "轻摆中向左扫描"},
+        {"frames": [51, 73], "primitives": ["head_return_center", "head_turn_left", "ears_flap"], "description": "左侧小幅回扫后再次确认"},
+        {"frames": [74, 114], "primitives": ["head_return_center", "head_sway", "ears_flap"], "description": "从左侧扫回中间"},
+        {"frames": [115, 134], "primitives": ["head_turn_right", "head_sway", "ears_flap"], "description": "向右扫描"},
+        {"frames": [135, 157], "primitives": ["head_return_center", "head_turn_right", "ears_flap"], "description": "右侧小幅回扫后再次确认"},
+        {"frames": [158, 198], "primitives": ["head_return_center", "head_sway", "ears_flap"], "description": "从右侧扫回中间"},
+        {"frames": [199, 208], "primitives": ["head_return_center", "ears_adjust"], "description": "回正退出警觉状态"}
+      ]
+    }
+  }
+}

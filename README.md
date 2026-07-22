@@ -1,5 +1,18 @@
 # Bangboo_Qwen3VL_Based_Agent
 
+## 本地一键启动
+
+从仓库根目录启动模型、推理网页、机器人仿真和统一工作台：
+
+```bash
+./scripts/run_local_stack.sh
+```
+
+浏览器会打开 `http://127.0.0.1:8766`。页面左侧显示摄像头、麦克风、模型结果和
+阶段耗时，右侧同步显示机器人动作。推理客户端的融合决策会原子写入仿真决策文件。
+按 `Ctrl+C` 只关闭本脚本启动的服务，并等待模型 CUDA 进程退出、释放显存。
+没有桌面浏览器时使用 `./scripts/run_local_stack.sh --no-browser`。
+
 ## Server 配置
 
 使用 RTX 5090 机器部署 `Qwen3-VL-4B-Instruct` BF16 模型，要求 `vllm>=0.11.0`。
@@ -56,6 +69,12 @@ python client/bomb_client.py
 ```
 
 浏览器访问 `http://127.0.0.1:7864/`。
+
+客户端启动前会检查 `client/model_cache/yolov8n.pt`。也可复用其他位置的权重：
+
+```bash
+export BOMB_YOLO_MODEL_PATH=/path/to/yolov8n.pt
+```
 
 ### 本地主链与可选云端增强
 

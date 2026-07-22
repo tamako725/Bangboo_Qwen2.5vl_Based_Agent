@@ -1,0 +1,377 @@
+{
+  "schema_version": 1,
+  "numeric_scope": "track_local",
+  "numeric_format": "three_digit_string",
+  "tracks": {
+    "head": {
+      "definition": "sim/action_primitives.json#/tracks/head/primitive_ids",
+      "semantic_source": "sim/backups/primitives_semantic_20260720_before_numeric_ids/motion_primitives/<action>/head/*.bvh",
+      "parameterized_asset": "sim/assets/joint_motion_primitives/head/<numeric_id>.json",
+      "entries": [
+        {
+          "numeric_id": "001",
+          "semantic_id": "head_neutral_hold",
+          "semantic_value": "头部中性静止"
+        },
+        {
+          "numeric_id": "002",
+          "semantic_id": "head_raise",
+          "semantic_value": "抬头"
+        },
+        {
+          "numeric_id": "003",
+          "semantic_id": "head_lower",
+          "semantic_value": "低头"
+        },
+        {
+          "numeric_id": "004",
+          "semantic_id": "head_nod",
+          "semantic_value": "点头"
+        },
+        {
+          "numeric_id": "005",
+          "semantic_id": "head_bob",
+          "semantic_value": "头部上下轻摆"
+        },
+        {
+          "numeric_id": "006",
+          "semantic_id": "head_turn_left",
+          "semantic_value": "向左转头"
+        },
+        {
+          "numeric_id": "007",
+          "semantic_id": "head_turn_right",
+          "semantic_value": "向右转头"
+        },
+        {
+          "numeric_id": "008",
+          "semantic_id": "head_return_center",
+          "semantic_value": "头部回正"
+        },
+        {
+          "numeric_id": "009",
+          "semantic_id": "head_shake",
+          "semantic_value": "摇头"
+        },
+        {
+          "numeric_id": "010",
+          "semantic_id": "head_tilt_left",
+          "semantic_value": "向左歪头"
+        },
+        {
+          "numeric_id": "011",
+          "semantic_id": "head_tilt_right",
+          "semantic_value": "向右歪头"
+        },
+        {
+          "numeric_id": "012",
+          "semantic_id": "head_sway",
+          "semantic_value": "左右歪头摆动"
+        },
+        {
+          "numeric_id": "013",
+          "semantic_id": "head_circle",
+          "semantic_value": "头部复合环摆"
+        },
+        {
+          "numeric_id": "014",
+          "semantic_id": "head_hold",
+          "semantic_value": "头部姿态保持"
+        }
+      ]
+    },
+    "ears": {
+      "definition": "sim/action_primitives.json#/tracks/ears/primitive_ids",
+      "semantic_source": "sim/backups/primitives_semantic_20260720_before_numeric_ids/motion_primitives/<action>/ears/*.bvh",
+      "parameterized_asset": "sim/assets/joint_motion_primitives/ears/<numeric_id>.json",
+      "entries": [
+        {
+          "numeric_id": "001",
+          "semantic_id": "ears_neutral_hold",
+          "semantic_value": "双耳中性静止"
+        },
+        {
+          "numeric_id": "002",
+          "semantic_id": "ears_adjust",
+          "semantic_value": "双耳姿态调整"
+        },
+        {
+          "numeric_id": "003",
+          "semantic_id": "ears_flap",
+          "semantic_value": "双耳摆动"
+        },
+        {
+          "numeric_id": "004",
+          "semantic_id": "ears_twitch",
+          "semantic_value": "双耳快速抖动"
+        },
+        {
+          "numeric_id": "005",
+          "semantic_id": "ears_hold",
+          "semantic_value": "双耳姿态保持"
+        }
+      ]
+    },
+    "base": {
+      "definition": "sim/base_motion_primitives.json#/primitive_catalog/<numeric_id>",
+      "entries": [
+        {
+          "numeric_id": "001",
+          "semantic_id": "base_hold",
+          "semantic_value": "底盘静止保持"
+        },
+        {
+          "numeric_id": "002",
+          "semantic_id": "base_stop",
+          "semantic_value": "底盘停止"
+        },
+        {
+          "numeric_id": "003",
+          "semantic_id": "move_forward_short",
+          "semantic_value": "短距离前移"
+        },
+        {
+          "numeric_id": "004",
+          "semantic_id": "move_backward_short",
+          "semantic_value": "短距离后退"
+        },
+        {
+          "numeric_id": "005",
+          "semantic_id": "strafe_left_short",
+          "semantic_value": "向左横移"
+        },
+        {
+          "numeric_id": "006",
+          "semantic_id": "strafe_right_short",
+          "semantic_value": "向右横移"
+        },
+        {
+          "numeric_id": "007",
+          "semantic_id": "diagonal_forward_left",
+          "semantic_value": "左前方斜移"
+        },
+        {
+          "numeric_id": "008",
+          "semantic_id": "diagonal_forward_right",
+          "semantic_value": "右前方斜移"
+        },
+        {
+          "numeric_id": "009",
+          "semantic_id": "diagonal_backward_left",
+          "semantic_value": "左后方斜移"
+        },
+        {
+          "numeric_id": "010",
+          "semantic_id": "diagonal_backward_right",
+          "semantic_value": "右后方斜移"
+        },
+        {
+          "numeric_id": "011",
+          "semantic_id": "turn_left_30",
+          "semantic_value": "原地左转30度"
+        },
+        {
+          "numeric_id": "012",
+          "semantic_id": "turn_right_30",
+          "semantic_value": "原地右转30度"
+        },
+        {
+          "numeric_id": "013",
+          "semantic_id": "arc_forward_left_30",
+          "semantic_value": "左前弧线"
+        },
+        {
+          "numeric_id": "014",
+          "semantic_id": "arc_forward_right_30",
+          "semantic_value": "右前弧线"
+        },
+        {
+          "numeric_id": "015",
+          "semantic_id": "orbit_target_left_25",
+          "semantic_value": "绕目标向左移动"
+        },
+        {
+          "numeric_id": "016",
+          "semantic_id": "orbit_target_right_25",
+          "semantic_value": "绕目标向右移动"
+        },
+        {
+          "numeric_id": "017",
+          "semantic_id": "approach_target",
+          "semantic_value": "接近目标"
+        },
+        {
+          "numeric_id": "018",
+          "semantic_id": "retreat_from_target",
+          "semantic_value": "远离目标"
+        },
+        {
+          "numeric_id": "019",
+          "semantic_id": "lateral_sway",
+          "semantic_value": "底盘左右摆动"
+        },
+        {
+          "numeric_id": "020",
+          "semantic_id": "heading_scan",
+          "semantic_value": "底盘左右转向扫描"
+        }
+      ]
+    },
+    "expression": {
+      "definition": "sim/expression_primitives.json#/primitive_catalog/<numeric_id>",
+      "assets": "sim/assets/expression_primitives/<numeric_id>.json",
+      "entries": [
+        {
+          "numeric_id": "001",
+          "semantic_id": "normal_pupil_micro_loop",
+          "semantic_value": "常态瞳孔微动循环",
+          "category": "normal"
+        },
+        {
+          "numeric_id": "002",
+          "semantic_id": "normal_blink_once",
+          "semantic_value": "常态完整眨眼",
+          "category": "normal"
+        },
+        {
+          "numeric_id": "003",
+          "semantic_id": "normal_to_serious",
+          "semantic_value": "常态转认真",
+          "category": "serious"
+        },
+        {
+          "numeric_id": "004",
+          "semantic_id": "serious_focus_pulse_loop",
+          "semantic_value": "认真注视轻脉冲循环",
+          "category": "serious"
+        },
+        {
+          "numeric_id": "005",
+          "semantic_id": "serious_to_normal",
+          "semantic_value": "认真回到常态",
+          "category": "serious"
+        },
+        {
+          "numeric_id": "006",
+          "semantic_id": "normal_to_sad",
+          "semantic_value": "常态转委屈",
+          "category": "sad"
+        },
+        {
+          "numeric_id": "007",
+          "semantic_id": "sad_double_blink_loop",
+          "semantic_value": "委屈双眨眼循环",
+          "category": "sad"
+        },
+        {
+          "numeric_id": "008",
+          "semantic_id": "sad_close_eyes",
+          "semantic_value": "委屈闭眼",
+          "category": "sad"
+        },
+        {
+          "numeric_id": "009",
+          "semantic_id": "sad_recover_normal",
+          "semantic_value": "委屈闭眼后恢复",
+          "category": "sad"
+        },
+        {
+          "numeric_id": "010",
+          "semantic_id": "drowsy_blink_descent",
+          "semantic_value": "犯困多段下沉",
+          "category": "sleepy"
+        },
+        {
+          "numeric_id": "011",
+          "semantic_id": "sleep_breathing_loop",
+          "semantic_value": "睡眠呼吸循环",
+          "category": "sleepy"
+        },
+        {
+          "numeric_id": "012",
+          "semantic_id": "sleep_closed_hold",
+          "semantic_value": "睡眠闭眼保持",
+          "category": "sleepy"
+        },
+        {
+          "numeric_id": "013",
+          "semantic_id": "sleep_wake_to_normal",
+          "semantic_value": "睡眠醒来",
+          "category": "sleepy"
+        },
+        {
+          "numeric_id": "014",
+          "semantic_id": "normal_to_happy",
+          "semantic_value": "常态转开心",
+          "category": "happy"
+        },
+        {
+          "numeric_id": "015",
+          "semantic_id": "happy_bounce_loop",
+          "semantic_value": "开心弹跳循环",
+          "category": "happy"
+        },
+        {
+          "numeric_id": "016",
+          "semantic_id": "happy_wink",
+          "semantic_value": "开心单眼眨动",
+          "category": "happy"
+        },
+        {
+          "numeric_id": "017",
+          "semantic_id": "happy_to_normal",
+          "semantic_value": "开心回到常态",
+          "category": "happy"
+        },
+        {
+          "numeric_id": "018",
+          "semantic_id": "normal_to_excited",
+          "semantic_value": "常态转激动",
+          "category": "excited"
+        },
+        {
+          "numeric_id": "019",
+          "semantic_id": "excited_squash_stretch_loop",
+          "semantic_value": "激动挤压拉伸循环",
+          "category": "excited"
+        },
+        {
+          "numeric_id": "020",
+          "semantic_id": "excited_release",
+          "semantic_value": "激动释放回弹",
+          "category": "excited"
+        },
+        {
+          "numeric_id": "021",
+          "semantic_id": "excited_happy_flicker",
+          "semantic_value": "激动开心闪动",
+          "category": "excited"
+        },
+        {
+          "numeric_id": "022",
+          "semantic_id": "excited_settle_normal",
+          "semantic_value": "激动回到常态",
+          "category": "excited"
+        },
+        {
+          "numeric_id": "023",
+          "semantic_id": "normal_to_dizzy",
+          "semantic_value": "常态转眩晕",
+          "category": "dizzy"
+        },
+        {
+          "numeric_id": "024",
+          "semantic_id": "dizzy_cross_hold_loop",
+          "semantic_value": "眩晕叉形保持循环",
+          "category": "dizzy"
+        },
+        {
+          "numeric_id": "025",
+          "semantic_id": "dizzy_to_normal",
+          "semantic_value": "眩晕回到常态",
+          "category": "dizzy"
+        }
+      ]
+    }
+  }
+}

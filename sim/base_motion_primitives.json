@@ -1,0 +1,217 @@
+{
+  "schema_version": 2,
+  "coordinate_frame": {
+    "name": "base_link",
+    "linear_unit": "m/s",
+    "angular_unit": "rad/s",
+    "command": [
+      "vx",
+      "vy",
+      "wz"
+    ]
+  },
+  "limits": {
+    "max_linear_speed_mps": 0.32,
+    "max_angular_speed_radps": 0.9,
+    "max_linear_acceleration_mps2": 0.8,
+    "max_angular_acceleration_radps2": 2.0
+  },
+  "profile": {
+    "type": "minimum_jerk"
+  },
+  "primitive_catalog": {
+    "001": {
+      "kind": "hold",
+      "duration_seconds": 1.0
+    },
+    "002": {
+      "kind": "stop",
+      "duration_seconds": 0.25
+    },
+    "003": {
+      "kind": "relative_pose",
+      "duration_seconds": 1.6,
+      "delta": [
+        0.25,
+        0.0,
+        0.0
+      ]
+    },
+    "004": {
+      "kind": "relative_pose",
+      "duration_seconds": 1.5,
+      "delta": [
+        -0.22,
+        0.0,
+        0.0
+      ]
+    },
+    "005": {
+      "kind": "relative_pose",
+      "duration_seconds": 1.4,
+      "delta": [
+        0.0,
+        0.18,
+        0.0
+      ]
+    },
+    "006": {
+      "kind": "relative_pose",
+      "duration_seconds": 1.4,
+      "delta": [
+        0.0,
+        -0.18,
+        0.0
+      ]
+    },
+    "007": {
+      "kind": "relative_pose",
+      "duration_seconds": 1.6,
+      "delta": [
+        0.18,
+        0.15,
+        0.0
+      ]
+    },
+    "008": {
+      "kind": "relative_pose",
+      "duration_seconds": 1.6,
+      "delta": [
+        0.18,
+        -0.15,
+        0.0
+      ]
+    },
+    "009": {
+      "kind": "relative_pose",
+      "duration_seconds": 1.6,
+      "delta": [
+        -0.16,
+        0.14,
+        0.0
+      ]
+    },
+    "010": {
+      "kind": "relative_pose",
+      "duration_seconds": 1.6,
+      "delta": [
+        -0.16,
+        -0.14,
+        0.0
+      ]
+    },
+    "011": {
+      "kind": "relative_pose",
+      "duration_seconds": 1.4,
+      "delta": [
+        0.0,
+        0.0,
+        30.0
+      ]
+    },
+    "012": {
+      "kind": "relative_pose",
+      "duration_seconds": 1.4,
+      "delta": [
+        0.0,
+        0.0,
+        -30.0
+      ]
+    },
+    "013": {
+      "kind": "arc",
+      "duration_seconds": 1.5,
+      "radius_m": 0.35,
+      "angle_degrees": 30.0
+    },
+    "014": {
+      "kind": "arc",
+      "duration_seconds": 1.5,
+      "radius_m": 0.35,
+      "angle_degrees": -30.0
+    },
+    "015": {
+      "kind": "orbit",
+      "duration_seconds": 1.8,
+      "radius_m": 0.6,
+      "angle_degrees": 25.0
+    },
+    "016": {
+      "kind": "orbit",
+      "duration_seconds": 1.8,
+      "radius_m": 0.6,
+      "angle_degrees": -25.0
+    },
+    "017": {
+      "kind": "relative_pose",
+      "duration_seconds": 1.7,
+      "delta": [
+        0.25,
+        0.0,
+        0.0
+      ]
+    },
+    "018": {
+      "kind": "relative_pose",
+      "duration_seconds": 1.7,
+      "delta": [
+        -0.25,
+        0.0,
+        0.0
+      ]
+    },
+    "019": {
+      "kind": "waypoints",
+      "duration_seconds": 3.4,
+      "waypoints": [
+        [
+          0.0,
+          0.08,
+          0.0
+        ],
+        [
+          0.0,
+          -0.08,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "weights": [
+        1.0,
+        2.0,
+        1.0
+      ]
+    },
+    "020": {
+      "kind": "waypoints",
+      "duration_seconds": 4.8,
+      "waypoints": [
+        [
+          0.0,
+          0.0,
+          25.0
+        ],
+        [
+          0.0,
+          0.0,
+          -25.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "weights": [
+        1.0,
+        2.0,
+        1.0
+      ]
+    }
+  },
+  "actions": {}
+}

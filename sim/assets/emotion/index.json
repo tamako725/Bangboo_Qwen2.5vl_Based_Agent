@@ -1,0 +1,197 @@
+{
+  "schema_version": 1,
+  "mapping_source": "坐姿布动画交付文档.pdf",
+  "mapping_authority": "本文件是查看器动作表情、BVH 局部帧、帧率和回退策略的唯一权威来源。",
+  "display": {
+    "source_frame_fps": 4,
+    "atomic_frame_fps": 2,
+    "bvh_expression_fps": 2,
+    "fallback_sequence": "open_ring"
+  },
+  "sequence_definitions": {
+    "open_ring": { "category": "normal", "start_frame": 0, "end_frame": 15 },
+    "open_ring_search": { "category": "dizzy", "start_frame": 0, "end_frame": 3 },
+    "open_ring_tall": { "category": "normal", "start_frame": 5, "end_frame": 7 },
+    "upper_arc": { "category": "happy", "start_frame": 3, "end_frame": 12 },
+    "lower_arc": { "category": "serious", "start_frame": 4, "end_frame": 10 },
+    "chevron": { "category": "excited", "start_frame": 3, "end_frame": 11 },
+    "fall_asleep": { "category": "sleepy", "start_frame": 0, "end_frame": 6 },
+    "half_closed": { "category": "sleepy", "start_frame": 1, "end_frame": 6 },
+    "sleep_bar": { "category": "sleepy", "start_frame": 7, "end_frame": 14 },
+    "sleepy_full": { "category": "sleepy", "start_frame": 0, "end_frame": 15 },
+    "dizzy_full": { "category": "dizzy", "start_frame": 0, "end_frame": 15 },
+    "serious_full": { "category": "serious", "start_frame": 0, "end_frame": 15 }
+  },
+  "fallback_sequences": {
+    "M4U0I0E0": "sleep_bar",
+    "M4U0I1E0": "sleepy_full",
+    "SAFETY_OVERRIDE": "dizzy_full",
+    "COMMAND_STOP": "serious_full"
+  },
+  "motion_templates": {
+    "m3_standard": {
+      "entry": [[0, 10, "open_ring"], [11, null, "lower_arc"]],
+      "loop": [[0, null, "lower_arc"]],
+      "exit": [[0, null, "open_ring"]]
+    }
+  },
+  "motion_mappings": {
+    "M1U0I1E0": { "source_frame_count": 142, "single": [[0, 32, "open_ring_search"], [33, 51, "sleep_bar"], [52, 141, "open_ring_search"]] },
+    "M1U0I1E1": { "single": [[0, 20, "open_ring"], [21, 77, "open_ring_search"], [78, 120, "open_ring"]] },
+    "M2U0I0E0": { "single": [[0, null, "open_ring"]] },
+    "M2U0I0E1": { "single": [[0, null, "open_ring"]] },
+    "M2U0I1E0": {
+      "entry": [[0, 64, "open_ring"], [65, 105, "upper_arc"], [106, 145, "half_closed"], [146, null, "open_ring"]],
+      "loop": [[0, null, "open_ring"]], "exit": [[0, null, "open_ring"]]
+    },
+    "M2U0I1E1": { "entry": [[0, null, "chevron"]], "loop": [[0, null, "upper_arc"]], "exit": [[0, null, "chevron"]] },
+    "M2U1I0E0": { "single": [[0, 10, "open_ring"], [11, 112, "lower_arc"], [113, 135, "open_ring"]] },
+    "M2U1I0E1": { "entry": [[0, 15, "chevron"], [16, null, "open_ring"]], "loop": [[0, null, "lower_arc"]], "exit": [[0, null, "open_ring"]] },
+    "M2U1I1E0": {
+      "entry": [[0, 9, "open_ring"], [10, 31, "lower_arc"], [32, 82, "open_ring"], [83, null, "lower_arc"]],
+      "loop": [[0, null, "lower_arc"]], "exit": [[0, null, "open_ring"]]
+    },
+    "M2U1I1E1": { "single": [[0, 12, "open_ring"], [13, 32, "open_ring_tall"], [33, 91, "open_ring"], [92, 102, "upper_arc"], [103, 116, "chevron"]] },
+    "M3U0I0E0": { "template": "m3_standard" }, "M3U0I0E1": { "template": "m3_standard" },
+    "M3U0I1E0": { "template": "m3_standard" }, "M3U1I0E0": { "template": "m3_standard" },
+    "M3U1I0E1": { "template": "m3_standard" }, "M3U1I1E0": { "template": "m3_standard" },
+    "M3U1I1E1": { "template": "m3_standard" },
+    "M3U0I1E1": { "entry": [[0, 9, "open_ring"], [10, null, "upper_arc"]], "loop": [[0, null, "upper_arc"]], "exit": [[0, null, "open_ring"]] },
+    "M4U0I0E0": { "entry": [[0, null, "fall_asleep"]], "loop": [[0, null, "sleep_bar"]], "exit": [[0, null, "fall_asleep"]] },
+    "M4U0I1E0": { "entry": [[0, 44, "open_ring"], [45, null, "half_closed"]], "loop": [[0, null, "sleep_bar"]], "exit": [[0, null, "open_ring"]] },
+    "M4U1I0E0": { "entry": [[0, null, "open_ring"]], "loop": [[0, null, "lower_arc"]], "exit": [[0, null, "open_ring"]] },
+    "M4U1I1E0": { "single": [[0, 20, "open_ring"], [20, 100, "sleep_bar"], [100, 152, "half_closed"], [152, 301, "sleep_bar"], [301, 359, "open_ring"]] }
+  },
+  "actions": [
+    {
+      "action_code": "M1U0I1E0",
+      "directory": "M1-U0-I1-E0 温和找人",
+      "status": "bvh_frame_bound"
+    },
+    {
+      "action_code": "M1U0I1E1",
+      "directory": "M1-U0-I1-E1 主动邀请关注",
+      "status": "bvh_frame_bound"
+    },
+    {
+      "action_code": "M2U0I0E0",
+      "directory": "M2-U0-I0-E0 低强度接收",
+      "status": "bvh_frame_bound"
+    },
+    {
+      "action_code": "M2U0I0E1",
+      "directory": "M2-U0-I0-E1 短促确认",
+      "status": "bvh_frame_bound"
+    },
+    {
+      "action_code": "M2U0I1E0",
+      "directory": "M2-U0-I1-E0 温柔回应",
+      "status": "bvh_frame_bound"
+    },
+    {
+      "action_code": "M2U0I1E1",
+      "directory": "M2-U0-I1-E1 开心撒娇、热烈欢迎",
+      "status": "bvh_frame_bound"
+    },
+    {
+      "action_code": "M2U1I0E0",
+      "directory": "M2-U1-I0-E0 谨慎环境确认",
+      "status": "bvh_frame_bound"
+    },
+    {
+      "action_code": "M2U1I0E1",
+      "directory": "M2-U1-I0-E1 受到惊吓、生气抗议",
+      "status": "bvh_frame_bound"
+    },
+    {
+      "action_code": "M2U1I1E0",
+      "directory": "M2-U1-I1-E0 戒备偷看",
+      "status": "bvh_frame_bound"
+    },
+    {
+      "action_code": "M2U1I1E1",
+      "directory": "M2-U1-I1-E1 害羞慌张",
+      "status": "bvh_frame_bound"
+    },
+    {
+      "action_code": "M3U0I0E0",
+      "directory": "M3-U0-I0-E0",
+      "status": "bvh_frame_bound"
+    },
+    {
+      "action_code": "M3U0I0E1",
+      "directory": "M3-U0-I0-E1",
+      "status": "bvh_frame_bound"
+    },
+    {
+      "action_code": "M3U0I1E0",
+      "directory": "M3-U0-I1-E0",
+      "status": "bvh_frame_bound"
+    },
+    {
+      "action_code": "M3U0I1E1",
+      "directory": "M3-U0-I1-E1 享受互动（被抚摸）",
+      "status": "bvh_frame_bound"
+    },
+    {
+      "action_code": "M3U1I0E0",
+      "directory": "M3-U1-I0-E0",
+      "status": "bvh_frame_bound"
+    },
+    {
+      "action_code": "M3U1I0E1",
+      "directory": "M3-U1-I0-E1",
+      "status": "bvh_frame_bound"
+    },
+    {
+      "action_code": "M3U1I1E0",
+      "directory": "M3-U1-I1-E0",
+      "status": "bvh_frame_bound"
+    },
+    {
+      "action_code": "M3U1I1E1",
+      "directory": "M3-U1-I1-E1",
+      "status": "bvh_frame_bound"
+    },
+    {
+      "action_code": "M4U0I0E0",
+      "directory": "M4-U0-I0-E0 睡觉",
+      "status": "bvh_frame_bound"
+    },
+    {
+      "action_code": "M4U0I0E1",
+      "directory": "M4-U0-I0-E1 常态待机循环",
+      "status": "document_has_no_screen_timeline"
+    },
+    {
+      "action_code": "M4U0I1E0",
+      "directory": "M4-U0-I1-E0 半梦半醒",
+      "status": "bvh_frame_bound"
+    },
+    {
+      "action_code": "M4U0I1E1",
+      "directory": "M4-U0-I1-E1 小幅度待机循环",
+      "status": "document_has_no_screen_timeline"
+    },
+    {
+      "action_code": "M4U1I0E0",
+      "directory": "M4-U1-I0-E0 厌倦休息",
+      "status": "bvh_frame_bound"
+    },
+    {
+      "action_code": "M4U1I0E1",
+      "directory": "M4-U1-I0-E1 不安待机",
+      "status": "document_has_no_screen_timeline"
+    },
+    {
+      "action_code": "M4U1I1E0",
+      "directory": "M4-U1-I1-E0 装睡偷看",
+      "status": "bvh_frame_bound"
+    },
+    {
+      "action_code": "M4U1I1E1",
+      "directory": "M4-U1-I1-E1 警觉环境关注",
+      "status": "document_has_no_screen_timeline"
+    }
+  ]
+}

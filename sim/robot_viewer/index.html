@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark" />
+  <title>邦布运动查看器</title>
+  <style>
+    :root { color-scheme: dark; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background:#111318; color:#f6f7fb; }
+    * { box-sizing:border-box; }
+    body { margin:0; overflow:hidden; }
+    canvas { display:block; width:100vw; height:100vh; }
+    .panel { position:fixed; background:rgba(20,23,30,.86); border:1px solid rgba(255,255,255,.13); box-shadow:0 10px 32px rgba(0,0,0,.25); border-radius:14px; backdrop-filter:blur(12px); }
+    #viewer-controls { top:18px; left:18px; padding:8px; display:flex; gap:7px; z-index:10; }
+    button, select, input, textarea { border:0; border-radius:8px; padding:8px 10px; background:#303642; color:inherit; font:inherit; font-size:13px; }
+    button, select { cursor:pointer; }
+    button:hover, select:hover { background:#424b5b; }
+    button:disabled { cursor:wait; opacity:.55; }
+    button.active { background:#1777e8; }
+    #motion-panel { top:18px; right:18px; width:340px; max-height:calc(100vh - 36px); overflow:auto; padding:15px; z-index:10; display:grid; gap:10px; }
+    #motion-panel h1 { margin:0; font-size:15px; }
+    .label { color:#aeb5c2; font-size:11px; margin-bottom:3px; }
+    .value { font-size:13px; font-weight:600; min-height:17px; }
+    .detail, #status { color:#c6ccd7; font-size:12px; min-height:16px; }
+    .actions { display:flex; gap:8px; }
+    .actions button { flex:1; }
+    .target-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:7px; }
+    .target-grid label { display:grid; gap:4px; color:#aeb5c2; font-size:11px; }
+    .target-grid input { min-width:0; width:100%; padding:7px; }
+    .target-note { color:#aeb5c2; font-size:11px; line-height:1.4; }
+    .primary { background:#1777e8; }
+    .error { color:#ff8b85 !important; }
+    .qwen-panel { border-top:1px solid rgba(255,255,255,.12); padding-top:11px; display:grid; gap:8px; }
+    .qwen-panel h2 { margin:0; font-size:13px; }
+    #qwen-speech { width:100%; min-height:62px; resize:vertical; }
+    #qwen-image { width:100%; padding:6px; }
+    .checkbox { display:flex; align-items:center; gap:7px; color:#c6ccd7; font-size:12px; }
+    .checkbox input { width:auto; margin:0; }
+    #qwen-result { color:#e4e8ef; font-size:12px; line-height:1.45; min-height:18px; }
+    body.motion-panel-hidden #motion-panel { display:none; }
+  </style>
+</head>
+<body>
+  <nav id="viewer-controls" class="panel" aria-label="查看控制">
+    <button id="toggle-model" class="active">模型</button>
+    <button id="toggle-axes">坐标轴</button>
+    <button id="toggle-grid" class="active">网格</button>
+    <button id="toggle-shadows" class="active">阴影</button>
+    <button id="toggle-lights" class="active">光照</button>
+    <button id="toggle-panel" class="active">面板</button>
+  </nav>
+  <aside id="motion-panel" class="panel">
+    <h1>邦布运动查看器</h1>
+    <div><div class="label">动作来源</div><div id="source" class="value">—</div></div>
+    <div><div class="label">实际播放</div><div id="playing" class="value">—</div><div id="detail" class="detail"></div></div>
+    <div><label class="label" for="action-select">手动动作（选择跟随决策恢复实时驱动）</label><select id="action-select"></select></div>
+    <div class="actions"><button id="pause" class="primary">暂停显示</button><button id="follow">跟随决策</button></div>
+    <section aria-labelledby="face-target-title">
+      <div id="face-target-title" class="label">人脸目标位置（相对机器人基座，米）</div>
+      <div class="target-grid">
+        <label>X（前）<input id="face-x" type="number" min="0.25" max="1.50" step="0.01" /></label>
+        <label>Y（左/右）<input id="face-y" type="number" min="-0.80" max="0.80" step="0.01" /></label>
+        <label>Z（高）<input id="face-z" type="number" min="0.15" max="1.20" step="0.01" /></label>
+      </div>
+      <div class="actions" style="margin-top:8px"><button id="apply-face-target" class="primary">注视此位置</button><button id="follow-face-target">跟随决策</button></div>
+      <div id="face-target-note" class="target-note">正在读取注视目标…</div>
+      <div class="target-note">快捷键：W/S 前后，A/D 左右，Q/E 上下（每次 5 厘米）。</div>
+    </section>
+    <section class="qwen-panel" aria-labelledby="qwen-title">
+      <h2 id="qwen-title">Qwen3-VL 大模型驱动</h2>
+      <label class="label" for="qwen-speech">对邦布说（Ctrl/⌘ + Enter 发送）</label>
+      <textarea id="qwen-speech" placeholder="例如：你好邦布，看看这是什么？"></textarea>
+      <label class="label" for="qwen-image">可选场景图</label>
+      <input id="qwen-image" type="file" accept="image/*" />
+      <label class="checkbox"><input id="qwen-person" type="checkbox" />场景图中包含真实用户</label>
+      <button id="qwen-submit" class="primary">推理并驱动动作</button>
+      <div id="qwen-result">等待输入。</div>
+      <div id="qwen-status" class="detail"></div>
+    </section>
+    <div id="status">正在加载…</div>
+  </aside>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
