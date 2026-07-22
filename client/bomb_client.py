@@ -12,9 +12,12 @@ import os
 import tempfile
 import warnings
 from collections import deque
+from cloud_resilience import CloudResilienceState
 from decision_fusion import LocalDecisionFusion
+from head_pose_stabilizer import HeadPoseStabilizer, JsonHeadPoseProvider
+from local_gesture_runtime import LocalGestureRuntime
 from primary_user_cropper import PrimaryUserCropper
-from speech_processor import SpeechProcessor
+from speech_processor import SpeechProcessor, warmup_offline_audio_models
 from tactile_runtime import TactileRuntime
 
 warnings.filterwarnings("ignore")
@@ -44,19 +47,41 @@ tactile_status = "disabled"
 frame_lock = threading.Lock()
 audio_lock = threading.Lock()
 ws_connected = False
+cloud_status = "local_only"
 frame_id = 0
 primary_user_cropper = PrimaryUserCropper(YOLO_MODEL_PATH)
+local_gesture_runtime = LocalGestureRuntime()
+head_pose_stabilizer = HeadPoseStabilizer.from_environment()
+HEAD_POSE_FILE = os.environ.get("BOMB_HEAD_POSE_FILE", "").strip()
+head_pose_provider = (
+    JsonHeadPoseProvider(
+        HEAD_POSE_FILE,
+        max_age_seconds=float(os.environ.get("BOMB_HEAD_POSE_MAX_AGE_SECONDS", "0.25")),
+        angles_in_degrees=os.environ.get("BOMB_HEAD_POSE_RADIANS", "0").lower()
+        not in {"1", "true", "yes", "on"},
+    )
+    if HEAD_POSE_FILE else None
+)
 speech_processor = SpeechProcessor(
     min_rms=int(os.environ.get("BOMB_VAD_MIN_RMS", "1200")),
     end_silence_ms=int(os.environ.get("BOMB_VAD_END_SILENCE_MS", "400")),
     min_voiced_ms=int(os.environ.get("BOMB_VAD_MIN_VOICED_MS", "500")),
 )
 FRAME_SEND_INTERVAL_SECONDS = float(os.environ.get("BOMB_SEND_INTERVAL_SECONDS", "1.0"))
+CLOUD_RETRY_INTERVAL_SECONDS = float(os.environ.get("BOMB_CLOUD_RETRY_SECONDS", "120"))
+CLOUD_CONNECT_TIMEOUT_SECONDS = float(os.environ.get("BOMB_CLOUD_CONNECT_TIMEOUT_SECONDS", "3"))
+CLOUD_SEND_TIMEOUT_SECONDS = float(os.environ.get("BOMB_CLOUD_SEND_TIMEOUT_SECONDS", "2"))
+CLOUD_RESPONSE_TIMEOUT_SECONDS = float(os.environ.get("BOMB_CLOUD_RESPONSE_TIMEOUT_SECONDS", "5"))
+CLOUD_SPEECH_MAX_AGE_SECONDS = float(os.environ.get("BOMB_CLOUD_SPEECH_MAX_AGE_SECONDS", "10"))
 CAMERA_STALE_AFTER_SECONDS = 3.0
 latest_frame_timestamp = 0.0
 latest_vision_mode = "no_camera"
 latest_person_detected = False
 latest_vision_state = {}
+latest_crop_box = None
+latest_head_pose = None
+previous_head_pose = None
+camera_motion_hold_until = 0.0
 latest_preprocess_ms = 0.0
 latest_audio_asr_ms = 0.0
 latest_speech_detected = False
@@ -79,9 +104,43 @@ frame_history = deque(maxlen=3)
 history_lock = threading.Lock()
 
 
+def prepare_stabilized_history_frame(sample, current_pose, current_crop_box,
+                                     current_visual_mode):
+    """Align one historical raw frame to the current head orientation."""
+    if (
+        current_pose is None
+        or sample["pose"] is None
+        or sample["visual_mode"] != current_visual_mode
+    ):
+        return sample["output"].copy(), False
+
+    aligned, valid_mask, _ = head_pose_stabilizer.warp(
+        sample["raw"], sample["pose"], current_pose
+    )
+    if current_visual_mode == "primary_user_crop" and current_crop_box is not None:
+        x1, y1, x2, y2 = current_crop_box
+        aligned = aligned[y1:y2, x1:x2]
+        valid_mask = valid_mask[y1:y2, x1:x2]
+    if aligned.size == 0 or valid_mask.size == 0:
+        return None, False
+    valid_ratio = float(np.count_nonzero(valid_mask)) / valid_mask.size
+    if valid_ratio < head_pose_stabilizer.min_valid_ratio:
+        return None, False
+    return resize_frame(aligned), True
+
+
 def publish_fused_result(snapshot):
     global latest_result_display
     latest_result_display = json.dumps(snapshot, ensure_ascii=False, indent=2)
+
+
+def local_decision_loop():
+    """Advance the Mac rule engine independently of cloud and Gradio timers."""
+    interval = max(0.02, float(os.environ.get("BOMB_LOCAL_TICK_SECONDS", "0.1")))
+    while True:
+        if decision_fusion is not None:
+            publish_fused_result(decision_fusion.tick())
+        time.sleep(interval)
 
 
 def handle_tactile_state(touch_state=None, physical_state=None):
@@ -119,21 +178,31 @@ def handle_tactile_status(status):
 
 
 async def send_frames():
-    global ws_connected, frame_id, latest_frame, latest_result_display, latest_timing_display
-    reconnect_delay = 1
-    max_reconnect_delay = 30
+    global ws_connected, cloud_status, frame_id, latest_frame
+    global latest_result_display, latest_timing_display
+    resilience = CloudResilienceState(CLOUD_RETRY_INTERVAL_SECONDS)
     
     while True:
+        now = time.monotonic()
+        if not resilience.should_probe(now):
+            await asyncio.sleep(min(1.0, resilience.seconds_until_probe(now)))
+            continue
+        resilience.probing()
+        cloud_status = "probing"
         try:
             async with websockets.connect(
                 SERVER_URL,
+                open_timeout=CLOUD_CONNECT_TIMEOUT_SECONDS,
                 ping_interval=10,
-                ping_timeout=30,
-                close_timeout=10
+                ping_timeout=10,
+                close_timeout=2,
             ) as ws:
                 ws_connected = True
-                reconnect_delay = 1
-                print("✅ WebSocket 连接成功！")
+                resilience.connected(time.monotonic())
+                cloud_status = "enhanced"
+                if decision_fusion is not None:
+                    publish_fused_result(decision_fusion.set_cloud_available(True))
+                print("✅ 云端增强已连接；Mac 本地规则主链持续运行")
                 
                 while True:
                     await asyncio.sleep(FRAME_SEND_INTERVAL_SECONDS)
@@ -141,7 +210,10 @@ async def send_frames():
                     frame_id += 1
                     current_frame = None
                     history_frames = []
+                    history_samples = []
                     history_frames_base64 = []
+                    current_pose = None
+                    current_crop_box = None
                     now = time.monotonic()
                     vision_context = {
                         "camera_active": False,
@@ -159,6 +231,8 @@ async def send_frames():
                         camera_active = frame_age is not None and frame_age <= CAMERA_STALE_AFTER_SECONDS
                         if camera_active and latest_frame is not None:
                             current_frame = latest_frame.copy()
+                            current_pose = latest_head_pose
+                            current_crop_box = latest_crop_box
                             vision_context = {
                                 **latest_vision_state,
                                 "camera_active": True,
@@ -172,15 +246,26 @@ async def send_frames():
                         # 当前帧已经单独放在 image 中，历史序列不能重复包含它。
                         # 人物动作保留2张过去帧；环境全景只需1张过去帧，避免视觉token超限。
                         history_limit = 2 if latest_vision_mode == "primary_user_crop" else 1
-                        history_frames = [
-                            frame
-                            for captured_at, frame in frame_history
-                            if now - captured_at <= CAMERA_STALE_AFTER_SECONDS
-                            and captured_at < latest_frame_timestamp
+                        history_samples = [
+                            sample
+                            for sample in frame_history
+                            if now - sample["captured_at"] <= CAMERA_STALE_AFTER_SECONDS
+                            and sample["captured_at"] < latest_frame_timestamp
                         ][-history_limit:]
 
                     # Frames are already transport-sized. Encode outside the locks so
                     # camera callbacks are not blocked by JPEG/Base64 work.
+                    stabilized_count = 0
+                    for sample in history_samples:
+                        history_frame, stabilized = prepare_stabilized_history_frame(
+                            sample, current_pose, current_crop_box,
+                            vision_context["visual_mode"],
+                        )
+                        if history_frame is not None:
+                            history_frames.append(history_frame)
+                            stabilized_count += int(stabilized)
+                    vision_context["history_stabilized"] = stabilized_count > 0
+                    vision_context["stabilized_history_count"] = stabilized_count
                     for history_frame in history_frames:
                         _, buf = cv2.imencode(
                             '.jpg', history_frame, [cv2.IMWRITE_JPEG_QUALITY, 75]
@@ -191,8 +276,14 @@ async def send_frames():
                     # 读取语音
                     with audio_lock:
                         speech_detected = latest_speech_detected
+                        while pending_speech_events:
+                            event_age = now - pending_speech_events[0].get("_captured_at", now)
+                            if event_age <= CLOUD_SPEECH_MAX_AGE_SECONDS:
+                                break
+                            pending_speech_events.popleft()
                         if pending_speech_events:
-                            speech_data = pending_speech_events.popleft()
+                            speech_data = dict(pending_speech_events.popleft())
+                            speech_data.pop("_captured_at", None)
                     
                     if current_frame is None and not speech_data["text"] and not speech_detected:
                         continue
@@ -237,14 +328,16 @@ async def send_frames():
                         request_start = time.perf_counter()
                         await asyncio.wait_for(
                             ws.send(json.dumps(message)),
-                            timeout=5.0
+                            timeout=CLOUD_SEND_TIMEOUT_SECONDS,
                         )
                         
                         response_raw = await asyncio.wait_for(
                             ws.recv(),
-                            timeout=30.0
+                            timeout=CLOUD_RESPONSE_TIMEOUT_SECONDS,
                         )
                         response = json.loads(response_raw)
+                        if response.get("error"):
+                            raise RuntimeError(response["error"])
                         round_trip_cost = (time.perf_counter() - request_start) * 1000
                         server_timing = response.get("timing", {})
                         server_total = float(server_timing.get("server_total_ms", 0.0))
@@ -259,7 +352,10 @@ async def send_frames():
                         response["timing"] = timing
                         if decision_fusion is not None:
                             publish_fused_result(
-                                decision_fusion.accept_qwen(response, audio_state=speech_data)
+                                decision_fusion.accept_qwen(
+                                    response,
+                                    audio_state=speech_data if speech_data.get("text") else None,
+                                )
                             )
                         else:
                             latest_result_display = json.dumps(response, ensure_ascii=False, indent=2)
@@ -283,22 +379,26 @@ async def send_frames():
                             print(f"[服务器返回] {response}")
                     
                     except asyncio.TimeoutError:
-                        print("⏱️ 请求超时，正在重连...")
-                        break
-                    except websockets.exceptions.ConnectionClosed:
-                        print("🔌 连接已断开")
-                        break
+                        raise ConnectionError("云端增强请求超时")
+                    except websockets.exceptions.ConnectionClosed as exc:
+                        raise ConnectionError(f"云端增强连接断开: {exc}") from exc
         
         except Exception as e:
-            print(f"❌ WebSocket 连接失败: {e}")
             ws_connected = False
-            
-            await asyncio.sleep(reconnect_delay)
-            reconnect_delay = min(reconnect_delay * 2, max_reconnect_delay)
+            resilience.failed(time.monotonic(), e)
+            cloud_status = "local_only"
+            if decision_fusion is not None:
+                publish_fused_result(decision_fusion.set_cloud_available(False))
+            print(
+                f"⚠️ 云端增强不可用，Mac 本地链无缝接管；"
+                f"{CLOUD_RETRY_INTERVAL_SECONDS:.0f}秒后后台重试: {e}"
+            )
 
 def video_callback(img):
     global latest_frame, latest_frame_timestamp, latest_vision_mode, latest_person_detected
     global latest_preprocess_ms, latest_vision_state
+    global latest_crop_box, latest_head_pose, previous_head_pose
+    global camera_motion_hold_until
     if img is None:
         return
     preprocess_start = time.perf_counter()
@@ -306,7 +406,26 @@ def video_callback(img):
     try:
         # gr.Image supplies RGB; OpenCV, YOLO numpy input and JPEG encoding use BGR.
         frame_bgr = cv2.cvtColor(img, cv2.COLOR_RGB2BGR)
-        crop_result = primary_user_cropper.crop(frame_bgr, now=captured_at)
+        head_pose = head_pose_provider.read(captured_at) if head_pose_provider else None
+        camera_motion_homography = None
+        camera_motion_detected = head_pose_stabilizer.is_moving(previous_head_pose, head_pose)
+        if camera_motion_detected:
+            camera_motion_hold_until = captured_at + float(
+                os.environ.get("BOMB_HEAD_MOTION_SETTLE_SECONDS", "0.3")
+            )
+        camera_moving = captured_at < camera_motion_hold_until
+        if previous_head_pose is not None and head_pose is not None:
+            height, width = frame_bgr.shape[:2]
+            camera_motion_homography = head_pose_stabilizer.homography(
+                previous_head_pose, head_pose, width, height
+            )
+        crop_result = primary_user_cropper.crop(
+            frame_bgr,
+            now=captured_at,
+            camera_motion_homography=camera_motion_homography,
+            camera_moving=camera_moving,
+        )
+        previous_head_pose = head_pose
     except Exception as exc:
         print(f"[YOLO error] {exc}")
         return
@@ -319,6 +438,19 @@ def video_callback(img):
         "distance_level": "unknown",
         "interesting_event": False,
     }
+    gesture_frame = crop_result.image if crop_result.image is not None else None
+    local_gesture_runtime.submit(gesture_frame, captured_at)
+    gesture_state = local_gesture_runtime.latest(captured_at)
+    vision_state = {
+        **vision_state,
+        "hand_gesture": gesture_state.get("hand_gesture", "none"),
+        "hand_gesture_score": gesture_state.get("hand_gesture_score", 0.0),
+        "command_stop_gesture": bool(gesture_state.get("command_stop_gesture", False)),
+        "face_detected": bool(gesture_state.get("face_detected", False)),
+        "face_emotion": gesture_state.get("face_emotion", "unknown"),
+        "eye_contact": bool(gesture_state.get("eye_contact", False)),
+        "face_head_pose": gesture_state.get("face_head_pose"),
+    }
     output_frame = crop_result.image if person_detected else frame_bgr
     output_frame = resize_frame(output_frame)
     visual_mode = "primary_user_crop" if person_detected else "environment_scene"
@@ -326,12 +458,21 @@ def video_callback(img):
         if latest_vision_mode != visual_mode:
             frame_history.clear()
         latest_frame = output_frame.copy()
+        latest_crop_box = crop_result.bbox
+        latest_head_pose = head_pose
         latest_frame_timestamp = captured_at
         latest_vision_mode = visual_mode
         latest_person_detected = person_detected
         latest_vision_state = vision_state
         # 推入时序滑动窗口，自动淘汰最早帧，最多存3帧
-        frame_history.append((captured_at, output_frame.copy()))
+        frame_history.append({
+            "captured_at": captured_at,
+            "output": output_frame.copy(),
+            "raw": frame_bgr.copy(),
+            "pose": head_pose,
+            "crop_box": crop_result.bbox,
+            "visual_mode": visual_mode,
+        })
     if decision_fusion is not None:
         publish_fused_result(
             decision_fusion.accept_vision_state(vision_state, now=captured_at)
@@ -347,6 +488,9 @@ def audio_callback(audio):
     sample_rate, data = audio
     
     detected = speech_processor.process_audio_chunk(sample_rate, data)
+    audio_observation = speech_processor.consume_audio_observation()
+    if decision_fusion is not None:
+        decision_fusion.accept_audio_observation(audio_observation)
     with audio_lock:
         was_detected = latest_speech_detected
         latest_speech_detected = detected
@@ -363,10 +507,19 @@ def audio_callback(audio):
     if result:
         asr_cost = (time.perf_counter() - asr_start) * 1000
         with audio_lock:
-            pending_speech_events.append(result)
+            pending_speech_events.append({**result, "_captured_at": time.monotonic()})
             latest_audio_asr_ms = asr_cost
             latest_transcript_display = result["text"]
             latest_keyword_display = result["keyword"]
+        if decision_fusion is not None:
+            snapshot = decision_fusion.accept_audio_state(result)
+            publish_fused_result(snapshot)
+            fused = snapshot["fused_decision"]
+            if result.get("intent") == "command_stop":
+                print(
+                    f"[本地停止指令] {result['text']} -> "
+                    f"{fused['action_code']} ({fused['action_name']})"
+                )
         print(f"[语音整句] {result['text']} | 关键词={result['keyword']} | 意图={result['intent']}")
 
 def start_ws_thread():
@@ -379,7 +532,7 @@ def main():
     print(f"启动邦布实时客户端（时序3帧动态手势版）...")
     print(f"服务器地址: {SERVER_URL}")
     print(f"模型缓存目录: {MODEL_CACHE_DIR}")
-    print(f"语音引擎: FunASR (paraformer-zh)")
+    print("语音引擎: 本地 SenseVoice（ASR + 语音情绪）/ BGE意图")
     print(
         f"VAD: min_rms={speech_processor.min_rms:.0f}, "
         f"end_silence={speech_processor.end_silence_frames * speech_processor.frame_duration_ms}ms, "
@@ -387,13 +540,28 @@ def main():
     )
     print(f"支持: 图像时序3帧+语音+本地触觉 / 仅图像 / 仅语音 / 仅触觉")
 
+    try:
+        decision_fusion = LocalDecisionFusion()
+        publish_fused_result(decision_fusion.snapshot())
+        print(f"✅ Mac 本地规则主链已启动: {decision_fusion.rules.__file__}")
+    except Exception as exc:
+        raise RuntimeError(f"Mac 本地规则主链启动失败，拒绝退化为云端单点依赖: {exc}") from exc
+
+    local_gesture_runtime.start()
+    print(f"本地视觉感知子进程（手势/Pose/Face/表情）: {local_gesture_runtime.status}")
+    if os.environ.get("BOMB_OFFLINE_AUDIO_WARMUP", "1").lower() not in {
+        "0", "false", "no", "off"
+    }:
+        print("加载本地 SenseVoice 与 BGE 模型...")
+        warmup_offline_audio_models()
+        print("✅ 本地语音与意图模型加载完成")
+    threading.Thread(target=local_decision_loop, daemon=True).start()
+
     tactile_enabled = os.environ.get("BOMB_TACTILE_ENABLED", "1").lower() not in {
         "0", "false", "no", "off"
     }
     if tactile_enabled:
         try:
-            decision_fusion = LocalDecisionFusion()
-            publish_fused_result(decision_fusion.snapshot())
             tactile_runtime = TactileRuntime(
                 on_state=handle_tactile_state,
                 on_status=handle_tactile_status,
@@ -470,13 +638,14 @@ def main():
         audio_input.stream(audio_callback, inputs=[audio_input])
         
         def read_ui_state():
-            if decision_fusion is not None:
-                publish_fused_result(decision_fusion.tick())
             if ws_connected:
-                status = "✅ 已连接，时序帧采集中..." if latest_frame is not None else "✅ 已连接，等待摄像头帧..."
+                status = "✅ Mac本地运行中，云端增强可用"
             else:
-                status = "🔄 重连服务器中..."
-            status = f"{status} | 触觉={tactile_status}"
+                status = "✅ Mac本地运行中"
+            status = (
+                f"{status} | 云端={cloud_status} | 触觉={tactile_status} "
+                f"| 手势={local_gesture_runtime.status}"
+            )
             with audio_lock:
                 transcript = latest_transcript_display
                 detected_keyword = latest_keyword_display
@@ -490,11 +659,16 @@ def main():
             queue=False,
         )
         
-        demo.launch(
-            server_name="127.0.0.1",
-            server_port=int(os.environ.get("BOMB_CLIENT_PORT", "7861")),
-            debug=False
-        )
+        try:
+            demo.launch(
+                server_name="127.0.0.1",
+                server_port=int(os.environ.get("BOMB_CLIENT_PORT", "7861")),
+                debug=False
+            )
+        finally:
+            local_gesture_runtime.close()
+            if tactile_runtime is not None:
+                tactile_runtime.stop()
 
 if __name__ == "__main__":
     main()

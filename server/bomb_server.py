@@ -151,6 +151,9 @@ async def websocket_endpoint(websocket: WebSocket):
                 vision_context = {}
             camera_active = bool(vision_context.get("camera_active", frame is not None))
             person_detected = bool(vision_context.get("person_detected", False))
+            primary_user_detected = bool(
+                vision_context.get("primary_user_detected", False)
+            )
             if camera_active and person_detected and not previous_person_detected:
                 visual_event = "user_appearing"
             elif camera_active and person_detected:
@@ -180,7 +183,8 @@ async def websocket_endpoint(websocket: WebSocket):
 
             VALID_INTENTS = {"greeting", "praise", "question", "command", "command_stop",
                             "goodbye", "comfort_seeking", "emotional_disclosure",
-                            "touch_affection", "teasing", "environmental_play", "unknown"}
+                            "touch_affection", "teasing", "verbal_abuse",
+                            "environmental_play", "unknown"}
             if intent not in VALID_INTENTS:
                 intent = "unknown"
 
@@ -243,13 +247,31 @@ async def websocket_endpoint(websocket: WebSocket):
                     "action_class": "M1",
                     "delta_I": 0,
                 })
-            if result and speech_text and (
+            # A local stop intent is authoritative, and a visual stop detected
+            # by Qwen must not be downgraded to ordinary user_speaking merely
+            # because speech is present in the same request.
+            if result and (
+                intent == "command_stop"
+                or result.get("scene_cue") == "command_stop"
+            ):
+                result.update({"scene_cue": "command_stop", "action_class": "M4"})
+            elif result and speech_text and (
                 keyword not in ("none", "", None)
                 or intent != "environmental_play"
             ):
                 result.update({"scene_cue": "user_speaking", "action_class": "M2"})
             elif result and visual_event == "user_appearing" and result.get("scene_cue") == "user_present_no_interaction":
                 result.update({"scene_cue": "user_appearing", "action_class": "M1", "delta_I": 0})
+            elif result and camera_active and primary_user_detected and result.get("scene_cue") in {
+                "no_user", "user_present_no_interaction", "unclear_scene",
+            }:
+                # The client tracker is authoritative about the primary user.
+                # Passive presence is an M1 attention target, not an M4 idle state.
+                result.update({
+                    "scene_cue": "user_present_no_interaction",
+                    "action_class": "M1",
+                    "delta_I": 0,
+                })
             # 组装返回响应
             if result:
                 print(f"\n[模型输出] {result}")

@@ -12,7 +12,7 @@ import time
 DEFAULT_LINE_D_PATH = os.path.expanduser(
     os.environ.get(
         "BOMB_LINE_D_PATH",
-        "/Users/lzx/projects/Bangboo_Rule_Based_Agent/line_d_dev.py",
+        os.path.join(os.path.dirname(os.path.abspath(__file__)), "bundled_line_d.py"),
     )
 )
 

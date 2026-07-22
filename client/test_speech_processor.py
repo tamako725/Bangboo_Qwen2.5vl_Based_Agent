@@ -2,7 +2,7 @@ import unittest
 
 import numpy as np
 
-from speech_processor import SpeechProcessor
+from speech_processor import SpeechProcessor, analyze_speech
 
 
 SAMPLE_RATE = 16000
@@ -57,6 +57,35 @@ class SpeechProcessorTests(unittest.TestCase):
         self.assertEqual(result["text"], "这是一句完整的话")
         self.assertEqual(len(calls), 1)
         self.assertEqual(calls[0][1], SAMPLE_RATE)
+
+    def test_stop_phrases_have_highest_intent_priority(self):
+        for text in ("停下来", "停止", "别动", "邦布停下来", "你能停下来吗", "不要继续"):
+            with self.subTest(text=text):
+                self.assertEqual(analyze_speech(text)["intent"], "command_stop")
+
+    def test_continue_phrase_is_not_misclassified_as_stop(self):
+        self.assertNotEqual(analyze_speech("不要停，继续")["intent"], "command_stop")
+
+    def test_direct_insults_are_verbal_abuse_not_teasing(self):
+        for text in ("你真傻", "笨蛋机器人", "你这个蠢货", "你真垃圾", "废物机器人", "邦布你真垃圾"):
+            with self.subTest(text=text):
+                self.assertEqual(analyze_speech(text)["intent"], "verbal_abuse")
+
+    def test_explicit_joking_stays_teasing(self):
+        self.assertEqual(analyze_speech("哈哈，逗你的啦")["intent"], "teasing")
+
+    def test_verbal_abuse_rule_is_not_overridden_by_embedding_classifier(self):
+        class WrongClassifier:
+            def classify(self, text):
+                return "teasing", 0.99
+
+        processor, _ = self.make_processor(transcript="你真垃圾")
+        processor.intent_classifier = WrongClassifier()
+        processor.process_audio_chunk(SAMPLE_RATE, frames(3000, 20))
+        processor.process_audio_chunk(SAMPLE_RATE, frames(0, 15))
+        result = processor.check_and_extract_completed_sentence()
+        self.assertEqual(result["semantic_intent"], "verbal_abuse")
+        self.assertEqual(result["semantic_intent_confidence"], 1.0)
 
     def test_400ms_pause_finishes_sentence(self):
         processor, calls = self.make_processor()

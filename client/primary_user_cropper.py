@@ -12,6 +12,8 @@ from typing import Optional
 import cv2
 import numpy as np
 
+from head_pose_stabilizer import transform_bbox
+
 # Keep Ultralytics settings/cache beside the project instead of under the user
 # profile on C:. This must be set before importing ultralytics (loaded lazily).
 os.environ.setdefault(
@@ -114,13 +116,22 @@ class _PrimaryUserTracker:
             return "mid"
         return "far"
 
-    def update(self, persons, area_threshold, now):
+    def update(self, persons, area_threshold, now, predicted_primary_bbox=None,
+               frame_size=None, allow_height_update=True):
+        if self.primary is not None and predicted_primary_bbox is not None:
+            width, height = frame_size
+            self.primary = {
+                **self.primary,
+                "bbox": predicted_primary_bbox,
+                "area_ratio": _area_ratio(predicted_primary_bbox, width, height),
+            }
         candidates = [p for p in persons if p["area_ratio"] > area_threshold]
         if self.primary is None:
             if candidates:
                 self.primary = max(candidates, key=lambda p: p["area_ratio"])
                 self._reset_height_history()
-                self._push_height_sample(self.primary["bbox"], now)
+                if allow_height_update:
+                    self._push_height_sample(self.primary["bbox"], now)
             return self.primary
 
         best_match = max(persons, key=lambda p: _iou(self.primary["bbox"], p["bbox"]), default=None)
@@ -128,7 +139,8 @@ class _PrimaryUserTracker:
         if best_match is not None and best_iou > self.iou_threshold:
             self.primary = best_match
             self.lost_since = None
-            self._push_height_sample(self.primary["bbox"], now)
+            if allow_height_update:
+                self._push_height_sample(self.primary["bbox"], now)
         elif self.lost_since is None:
             self.lost_since = now
 
@@ -140,7 +152,7 @@ class _PrimaryUserTracker:
             self.switch_candidate = None
             self.switch_candidate_since = None
             self._reset_height_history()
-            if self.primary is not None:
+            if self.primary is not None and allow_height_update:
                 self._push_height_sample(self.primary["bbox"], now)
             return self.primary
 
@@ -165,7 +177,8 @@ class _PrimaryUserTracker:
                 self.switch_candidate = None
                 self.switch_candidate_since = None
                 self._reset_height_history()
-                self._push_height_sample(self.primary["bbox"], now)
+                if allow_height_update:
+                    self._push_height_sample(self.primary["bbox"], now)
         return self.primary
 
 
@@ -177,7 +190,7 @@ class _CameraOcclusionDetector:
         self.detection_fail_streak = 0
         self._baseline_frozen_since = None
 
-    def update(self, frame, person_present, now):
+    def update(self, frame, person_present, now, camera_moving=False):
         self.detection_fail_streak = 0 if person_present else self.detection_fail_streak + 1
         gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
         brightness = float(gray.mean())
@@ -191,6 +204,16 @@ class _CameraOcclusionDetector:
         skin_ratio = float(np.count_nonzero(skin_mask)) / skin_mask.size
         if self.brightness_baseline is None:
             self.brightness_baseline = brightness
+
+        if camera_moving:
+            return False, {
+                "brightness": brightness,
+                "blur_variance": blur_variance,
+                "skin_ratio": skin_ratio,
+                "signals_hit": 0,
+                "detection_fail_streak": self.detection_fail_streak,
+                "suppressed_by_camera_motion": True,
+            }
 
         signals_hit = sum((
             self.brightness_baseline > 0
@@ -244,7 +267,8 @@ class PrimaryUserCropper:
             from ultralytics import YOLO
             self._model = YOLO(self.model_path)
 
-    def crop(self, frame, now=None):
+    def crop(self, frame, now=None, camera_motion_homography=None,
+             camera_moving=False):
         if frame is None or frame.size == 0:
             return CropResult(None, None, vision_state={})
         with self._lock:
@@ -260,10 +284,22 @@ class PrimaryUserCropper:
                     "area_ratio": _area_ratio(bbox, width, height),
                     "conf": float(box.conf[0].item()),
                 })
+            predicted_primary_bbox = None
+            if camera_motion_homography is not None and self._tracker.primary is not None:
+                predicted_primary_bbox = transform_bbox(
+                    self._tracker.primary["bbox"], camera_motion_homography, width, height
+                )
             person_present = bool(persons)
-            primary = self._tracker.update(persons, self.area_threshold, now)
+            primary = self._tracker.update(
+                persons,
+                self.area_threshold,
+                now,
+                predicted_primary_bbox=predicted_primary_bbox,
+                frame_size=(width, height),
+                allow_height_update=not camera_moving,
+            )
             is_occluded, occlusion_debug = self._occlusion_detector.update(
-                frame, person_present, now
+                frame, person_present, now, camera_moving=camera_moving
             )
             vision_state = {
                 "person_present": person_present,
@@ -279,6 +315,8 @@ class PrimaryUserCropper:
                 "is_occluded": is_occluded,
                 "occlusion_debug": occlusion_debug,
                 "interesting_event": is_occluded,
+                "camera_moving": camera_moving,
+                "motion_compensated": camera_motion_homography is not None,
                 "confidence": primary.get("conf", 0.0) if primary is not None else 0.0,
             }
             if primary is None:

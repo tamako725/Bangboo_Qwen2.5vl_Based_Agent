@@ -43,6 +43,8 @@ curl http://127.0.0.1:6008/health
 python3.11 -m venv .client-venv311
 source .client-venv311/bin/activate
 pip install -r client/requirements.txt
+python scripts/download_local_models.py
+python scripts/verify_offline_bundle.py
 ```
 
 把 WebSocket 地址设置为 AutoDL 的 6008 公网映射地址：
@@ -55,31 +57,121 @@ python client/bomb_client.py
 
 浏览器访问 `http://127.0.0.1:7864/`。
 
-### Mac 本地触觉与 IMU
+### 本地主链与可选云端增强
 
-客户端默认从以下两个现有规则文件加载 D 线感知和最终动作规则：
+Mac 本地的 YOLO、MediaPipe 手势/Pose/人脸子进程、DeepFace、SenseVoice、BGE意图、
+巨响/节拍检测、触觉/IMU 和完整规则决策引擎始终运行，
+云端 Qwen3-VL 只提供复杂视觉/语义增强。所有感知回调只更新最新状态；只有固定 10Hz 的
+本地 tick 推进规则引擎，因此相机帧率、云端响应次数和网络延迟不会改变 EUI 的变化速度。
+WebSocket 无法连接或响应超过默认 5 秒时，客户端立即撤销云端 M 候选，但不会清空本地
+EUI、重启动画状态或暂停本地感知；断线期间每 120 秒在后台探测一次云端，恢复后只接受
+新的响应，不回放过期语音。
+
+本地优先级为：
 
 ```text
-/Users/lzx/projects/Bangboo_Rule_Based_Agent/line_d_dev.py
-/Users/lzx/projects/Bangboo_Rule_Based_Agent/decision_engine.py
+本地SAFETY_OVERRIDE > 本地COMMAND_STOP > 云端COMMAND_STOP > 本地M3
+> 云端增强M3 > 本地M2 > 云端增强M2 > 本地M1 > 本地M4
 ```
+
+本地语音完成 ASR 后会立即缓存给规则引擎，不等待云端；M2 严格沿用纯规则系统的准则：
+必须先检测到主用户，`open_palm`、关键词或 command 意图等信号持续满足 0.5 秒才确认。
+持续清晰的双前臂 X 作为额外本地安全手势触发 `COMMAND_STOP`。MediaPipe 在独立进程运行，
+避免与主进程中的 FunASR/torch 原生库冲突。模型下载脚本只需运行一次，之后可完全断网启动。
+
+Qwen 的 E/U/I 不再写入本地规则引擎的 excess 状态，而是在最终输出上叠加独立的平滑层。
+默认每一维最大偏移为 ±8，约 0.45 秒半衰期追上云端目标；断线或结果过期后，以 4 秒半衰期
+回归本地值。已经由本地手势、语音、人员/距离、触觉或 IMU 确认的同一事件不会重复计数。
+
+云端容错参数可调整：
+
+```bash
+export BOMB_CLOUD_CONNECT_TIMEOUT_SECONDS=3
+export BOMB_CLOUD_SEND_TIMEOUT_SECONDS=2
+export BOMB_CLOUD_RESPONSE_TIMEOUT_SECONDS=5
+export BOMB_CLOUD_RETRY_SECONDS=120
+export BOMB_LOCAL_TICK_SECONDS=0.1
+export BOMB_QWEN_EUI_MAX_OFFSET=8
+export BOMB_QWEN_EUI_DELTA_SCALE=4
+export BOMB_QWEN_EUI_ATTACK_HALF_LIFE=0.45
+export BOMB_QWEN_EUI_RELEASE_HALF_LIFE=4
+```
+
+若要关闭整个本地视觉子进程，可设置 `BOMB_LOCAL_GESTURE_ENABLED=0`；只关闭较重的
+DeepFace 表情可设置 `BOMB_FACE_EMOTION_ENABLED=0`。也可通过 `BOMB_GESTURE_MODEL_PATH`、
+`BOMB_POSE_MODEL_PATH`、`BOMB_FACE_MODEL_PATH`、`BOMB_SENSEVOICE_MODEL_PATH` 和
+`BOMB_INTENT_MODEL_PATH` 指定当前项目内的其他模型路径。
+
+### 独立部署到新 Mac
+
+运行时源码和模型均以当前项目为根目录，不再读取 `Bangboo_Rule_Based_Agent`。其中
+SenseVoice 约 897MB、BGE 约 183MB，连同 MediaPipe、DeepFace 和 YOLO 一起位于
+`client/model_cache/`。该目录默认被 Git 忽略，因此有两种部署方式：
+
+1. 新电脑能够联网：克隆仓库、安装依赖，然后运行
+   `python scripts/download_local_models.py`。
+2. 新电脑部署时不方便下载模型：在当前电脑运行
+   `python scripts/build_offline_bundle.py`，把生成的 `*-offline.tar` 复制到新电脑并解压。
+   这个包包含被 Git 忽略的全部模型，但不包含机器相关的虚拟环境。
+
+目标 Mac 使用 Python 3.11 创建虚拟环境、安装 `client/requirements.txt` 后，先运行：
+
+```bash
+python scripts/verify_offline_bundle.py
+```
+
+全部显示 `OK` 后，即使没有原规则项目目录、没有云端连接，也能启动完整本地感知和决策链。
+
+### 头部姿态单应补偿
+
+客户端可使用机器人头部的三自由度姿态，将发送给 Qwen3-VL 的历史帧旋转对齐到
+当前帧，并补偿主用户 IoU 跟踪。控制程序持续原子更新一个 JSON 文件：
+
+```json
+{"yaw": 12.3, "pitch": -4.5, "roll": 0.0, "timestamp": 1784280000.0}
+```
+
+角度默认使用度，`timestamp` 为 Unix 秒。坐标约定采用 OpenCV 相机坐标：x 向右、
+y 向下、z 向前；yaw/pitch/roll 分别绕 +y/+x/+z 旋转。启动前设置：
+
+```bash
+export BOMB_HEAD_POSE_FILE=/path/to/head_pose.json
+export BOMB_CAMERA_FX=520.0
+export BOMB_CAMERA_FY=520.0
+export BOMB_CAMERA_CX=319.5
+export BOMB_CAMERA_CY=239.5
+python client/bomb_client.py
+```
+
+建议使用相机标定得到的 `fx/fy/cx/cy`。未设置时会按
+`BOMB_CAMERA_HFOV_DEGREES=70` 估算焦距。姿态默认超过 0.25 秒即失效；可通过
+`BOMB_HEAD_POSE_MAX_AGE_SECONDS` 调整。控制器若输出弧度，可设置
+`BOMB_HEAD_POSE_RADIANS=1`。头部角速度超过
+`BOMB_HEAD_MOVING_THRESHOLD_DPS=15` 时，客户端会冻结距离趋势并抑制转头造成的遮挡误报；
+停止后继续保持 `BOMB_HEAD_MOTION_SETTLE_SECONDS=0.3` 秒。有效重投影区域不足 65% 的
+历史帧会被丢弃。
+
+### Mac 本地触觉与 IMU
+
+规则决策和 D 线已分别迁入 `client/bundled_decision_engine.py` 与
+`client/bundled_line_d.py`。前者包含 `EUIEngine`、`MResolver`、`M4IdleCycler` 和
+`ActionSelector`，后者包含压力触觉、晃动、移动和跌倒检测；两者默认直接从当前项目加载。
 
 ESP32-S3 接入 Mac 后，客户端会自动扫描串口。也可以显式配置：
 
 ```bash
 export BOMB_TACTILE_PORT=/dev/cu.usbmodem1101
-export BOMB_LINE_D_PATH=/path/to/line_d_dev.py
-export BOMB_DECISION_ENGINE_PATH=/path/to/decision_engine.py
 python client/bomb_client.py
 ```
 
 触觉和 IMU 在 Mac 本地直接进入规则融合器，不发送给 Qwen3。最终优先级沿用
 `decision_engine.py`：`SAFETY_OVERRIDE > COMMAND_STOP > M3 > M2 > M1 > M4`。
-如果暂时不连接硬件，可设置 `BOMB_TACTILE_ENABLED=0` 关闭本地触觉线程。
+如果暂时不连接硬件，可设置 `BOMB_TACTILE_ENABLED=0` 关闭本地触觉线程；本地视觉、
+语音、EUI 和动作规则仍会继续运行。
 
 M1同样由Mac本地规则决定，不接受Qwen3返回的M1。客户端复用B线的主用户选择、
-IoU追踪、0.7秒距离趋势、距离层级和摄像头遮挡检测；检测到主要用户、用户接近或
-本地视觉兴趣事件时触发M1。视觉状态超过3秒未更新后自动失效并回落到M4候选。
+IoU追踪、0.7秒距离趋势、距离层级和摄像头遮挡检测；主要用户、用户接近、本地巨响、
+节拍起始或 environmental_play 事件按原规则触发 M1。视觉状态超过3秒未更新后自动失效。
 
 当前 `line_d_dev.py` 的 `being_moved` 自测尚未通过，因此 IMU 融合默认关闭，避免错误
 物理状态抢占动作。修复该回归用例后，可设置 `BOMB_IMU_ENABLED=1` 开启；压力触觉通路
@@ -106,10 +198,27 @@ export BOMB_TOUCH_EVENT_LATCH_SECONDS=0.2
 
 ## 测试
 
+自动测试：
+
+```bash
+cd client
+../.client-venv311/bin/python -m unittest \
+  test_decision_fusion test_primary_user_cropper test_speech_processor test_offline_audio_features \
+  test_head_pose_stabilizer test_cloud_resilience test_local_gesture_runtime
+```
+
+macOS 原生 MediaPipe 子进程烟雾测试需要图形上下文：
+
+```bash
+cd client
+BOMB_RUN_MEDIAPIPE_SMOKE=1 ../.client-venv311/bin/python -m unittest \
+  test_local_gesture_runtime.LocalGestureTests.test_worker_starts_and_processes_a_frame
+```
+
 点击摄像头和麦克风的“录制”。网页会显示：
 
 - 语音转写与关键词
-- Qwen3-VL 动作决策结果
-- YOLO、FunASR、图片编码、云端解码、模型推理、决策、网络和端到端耗时
+- 本地规则与 Qwen3-VL 增强融合后的动作决策结果
+- YOLO、SenseVoice、图片编码、云端解码、模型推理、决策、网络和端到端耗时
 
 按 `Ctrl+C` 停止客户端或服务端。
