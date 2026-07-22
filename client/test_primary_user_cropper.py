@@ -31,6 +31,25 @@ class PrimaryUserTrackerVisionStateTests(unittest.TestCase):
         tracker.update([person(75)], 0.1, 0.0)
         self.assertEqual(tracker.get_distance_level(100), "near")
 
+    def test_camera_motion_prediction_preserves_iou_track(self):
+        tracker = _PrimaryUserTracker()
+        tracker.update([person(100)], 0.1, 0.0)
+        shifted = {
+            "bbox": (200.0, 0.0, 300.0, 100.0),
+            "area_ratio": 0.2,
+            "conf": 0.9,
+        }
+        primary = tracker.update(
+            [shifted],
+            0.1,
+            0.1,
+            predicted_primary_bbox=shifted["bbox"],
+            frame_size=(500, 200),
+            allow_height_update=False,
+        )
+        self.assertEqual(primary["bbox"], shifted["bbox"])
+        self.assertIsNone(tracker.lost_since)
+
 
 class CameraOcclusionDetectorTests(unittest.TestCase):
     @staticmethod
@@ -92,6 +111,22 @@ class CameraOcclusionDetectorTests(unittest.TestCase):
 
         self.assertFalse(is_occluded)
         self.assertEqual(debug["signals_hit"], 1)
+
+    def test_camera_motion_suppresses_false_occlusion_and_baseline_update(self):
+        detector = _CameraOcclusionDetector()
+        normal_frame = self.textured_hsv(90, 180)
+        detector.update(normal_frame, person_present=True, now=0.0)
+        baseline = detector.brightness_baseline
+        dark_blurry_frame = np.zeros_like(normal_frame)
+        is_occluded, debug = detector.update(
+            dark_blurry_frame,
+            person_present=False,
+            now=0.1,
+            camera_moving=True,
+        )
+        self.assertFalse(is_occluded)
+        self.assertTrue(debug["suppressed_by_camera_motion"])
+        self.assertEqual(detector.brightness_baseline, baseline)
 
 
 if __name__ == "__main__":

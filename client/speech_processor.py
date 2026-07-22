@@ -1,16 +1,37 @@
 import numpy as np
 import tempfile
 import os
+import re
+import time
 import wave
 from collections import deque
 
 import webrtcvad
+
+from offline_audio_features import (
+    BGEIntentClassifier,
+    BeatDetector,
+    LoudNoiseDetector,
+    SenseVoiceTranscriber,
+)
 
 
 MODEL_CACHE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "model_cache")
 os.makedirs(MODEL_CACHE_DIR, exist_ok=True)
 
 _funasr_model = None
+_sensevoice_transcriber = SenseVoiceTranscriber()
+_intent_classifier = BGEIntentClassifier()
+
+
+def transcribe_with_sensevoice(audio_data, sample_rate):
+    return _sensevoice_transcriber(audio_data, sample_rate)
+
+
+def warmup_offline_audio_models():
+    """Load project-local SenseVoice and BGE before microphone callbacks begin."""
+    _sensevoice_transcriber._load()
+    _intent_classifier._load()
 
 
 def init_funasr():
@@ -62,21 +83,58 @@ def analyze_speech(text):
     intent = "unknown"
     emotion = ""
 
-    keywords_list = ["邦布", "伊艾斯"]
-    for kw in keywords_list:
-        if kw in text:
-            keyword = kw
+    keyword_variants = {
+        "邦布": [
+            "邦布", "帮布", "帮不", "帮部", "帮步", "邦不", "邦部", "邦步",
+            "棒布", "梆布", "汪助", "斑", "裆布", "帮助", "浜部", "半布",
+            "安す", "光布", "帮户", "帆布",
+        ],
+        "伊艾斯": [
+            "伊艾斯", "伊爱斯", "依爱斯", "衣爱斯", "医爱斯", "伊艾丝",
+            "伊爱丝", "依艾斯", "衣艾斯", "y", "Yes", "ES", "BS",
+            "一爱斯", "一艾斯", "一艾丝", "一爱丝", "一爱死", "一艾死",
+            "一爱思", "一艾思", "一爱司", "一艾司", "イ斯",
+        ],
+    }
+    for standard, variants in keyword_variants.items():
+        if any(item in text for item in variants):
+            keyword = standard
             break
 
     greeting_keywords = ["你好", "嗨", "哈喽", "早上好", "下午好", "晚上好", "晚安", "嗨嗨"]
     praise_keywords = ["真棒", "厉害", "漂亮", "可爱", "好棒", "牛", "赞", "优秀"]
     question_keywords = ["吗", "怎么", "什么", "怎么", "哪里", "哪个", "谁", "几"]
-    command_keywords = ["过来", "过去", "看", "听", "做", "拿", "放", "跳", "舞", "唱歌", "停", "别动"]
+    command_keywords = ["过来", "过去", "看", "听", "做", "拿", "放", "跳", "舞", "唱歌"]
     goodbye_keywords = ["再见", "拜拜", "下次见", "走了", "回见"]
     comfort_keywords = ["难过", "伤心", "哭", "不开心", "安慰", "抱抱"]
+    abuse_keywords = [
+        "你真傻", "你太傻", "笨蛋机器人", "蠢货", "废物", "垃圾机器人",
+        "你真垃圾", "你怎么这么笨", "讨厌死你", "滚开",
+    ]
     teasing_keywords = ["哈哈", "笑死", "好玩", "逗你", "开玩笑"]
 
-    if keyword:
+    normalized_text = re.sub(r"[\s，。！？、,.!?]", "", text or "")
+    continue_phrases = ("不要停", "别停", "不能停", "不许停")
+    stop_phrases = (
+        "停下来", "停止", "停下", "停住", "停手", "暂停",
+        "别动", "不要动", "别继续", "不要继续", "到此为止", "够了",
+    )
+    is_command_stop = (
+        normalized_text in {"停", "停吧", "停一下", "停一停"}
+        or (
+            not any(phrase in normalized_text for phrase in continue_phrases)
+            and any(phrase in normalized_text for phrase in stop_phrases)
+        )
+    )
+
+    # Stop commands must win over wake words and question markers. For example,
+    # both "邦布停下来" and "你能停下来吗" are immediate stop requests.
+    if is_command_stop:
+        intent = "command_stop"
+    elif any(kw in text for kw in abuse_keywords):
+        # 辱骂语义高于唤醒词；“邦布你真垃圾”不能因为包含名字而降级成greeting。
+        intent = "verbal_abuse"
+    elif keyword:
         intent = "greeting"
     elif any(kw in text for kw in greeting_keywords):
         intent = "greeting"
@@ -120,8 +178,11 @@ class SpeechProcessor:
         min_rms=1200,
         max_utterance_seconds=20,
         target_sample_rate=16000,
-        transcriber=transcribe_with_funasr,
+        transcriber=transcribe_with_sensevoice,
         vad=None,
+        intent_classifier=None,
+        loud_noise_detector=None,
+        beat_detector=None,
     ):
         if frame_duration_ms not in (10, 20, 30):
             raise ValueError("frame_duration_ms must be 10, 20, or 30")
@@ -132,6 +193,14 @@ class SpeechProcessor:
         self.frame_duration_ms = frame_duration_ms
         self.sample_rate = target_sample_rate
         self.transcriber = transcriber
+        self.intent_classifier = (
+            _intent_classifier if intent_classifier is None and transcriber is transcribe_with_sensevoice
+            else intent_classifier
+        )
+        self.loud_noise_detector = loud_noise_detector or LoudNoiseDetector()
+        self.beat_detector = beat_detector or BeatDetector(sample_rate=target_sample_rate)
+        self.loud_noise_pending = False
+        self.beat_detected = False
         self.min_rms = float(min_rms)
         self.continue_rms = self.min_rms * 0.7
         self.start_window_frames = max(1, int(round(start_window_ms / frame_duration_ms)))
@@ -187,6 +256,11 @@ class SpeechProcessor:
 
     def _process_frame(self, frame):
         rms = self._frame_rms(frame)
+        float_audio = np.frombuffer(frame, dtype=np.int16).astype(np.float32) / 32768.0
+        now = time.monotonic()
+        loud, _ = self.loud_noise_detector.update(float_audio, now)
+        self.loud_noise_pending = self.loud_noise_pending or loud
+        self.beat_detected = bool(self.beat_detector.update(float_audio, now))
         vad_speech = self.vad.is_speech(frame, self.sample_rate)
 
         if not self.speech_detected:
@@ -233,19 +307,52 @@ class SpeechProcessor:
         if not self.completed_utterances:
             return None
         audio, sample_rate = self.completed_utterances.popleft()
-        text = self.transcriber(audio, sample_rate).strip()
+        transcribed = self.transcriber(audio, sample_rate)
+        if isinstance(transcribed, tuple):
+            text, speech_emotion = transcribed
+        else:
+            text, speech_emotion = transcribed, "unknown"
+        text = str(text or "").strip()
 
         normalised_text = text.strip(" 。，！？,.!?")
         if text and normalised_text not in self.FILLER_ONLY_TEXT:
             result = analyze_speech(text)
+            fallback_intent = result["intent"]
+            locally_authoritative = fallback_intent in {"command_stop", "verbal_abuse"}
+            confidence = 1.0 if locally_authoritative else 0.0
+            if self.intent_classifier is not None and not locally_authoritative:
+                try:
+                    intent, confidence = self.intent_classifier.classify(text)
+                    result["intent"] = intent
+                except Exception as exc:
+                    print(f"[本地意图模型] 使用文本规则降级: {exc}")
+            result.update({
+                "semantic_intent": result["intent"],
+                "semantic_intent_confidence": round(float(confidence), 4),
+                "emotion": speech_emotion,
+                "speech_emotion": speech_emotion,
+                "speech_detected": False,
+                "beat_detected": self.beat_detected,
+            })
             self.completed_text = result
             self.pending_text = result
             return result
         return None
 
+    def consume_audio_observation(self):
+        observation = {
+            "speech_detected": self.speech_detected,
+            "beat_detected": self.beat_detected,
+            "loud_noise": self.loud_noise_pending,
+        }
+        self.loud_noise_pending = False
+        return observation
+
     def get_pending_text(self):
         result = self.pending_text
         self.pending_text = ""
+        self.loud_noise_pending = False
+        self.beat_detected = False
         return result
 
     def reset(self):
