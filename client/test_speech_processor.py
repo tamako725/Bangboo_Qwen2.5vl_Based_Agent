@@ -104,6 +104,45 @@ class SpeechProcessorTests(unittest.TestCase):
         self.assertIsNone(processor.check_and_extract_completed_sentence())
         self.assertEqual(len(calls), 1)
 
+    def test_cloud_mode_skips_keyword_rule_intent_and_bge(self):
+        class CountingClassifier:
+            def __init__(self):
+                self.calls = 0
+
+            def classify(self, text):
+                self.calls += 1
+                return "praise", 0.99
+
+        processor, _ = self.make_processor(transcript="你好帮布，你真棒")
+        classifier = CountingClassifier()
+        processor.intent_classifier = classifier
+        processor.process_audio_chunk(SAMPLE_RATE, frames(3000, 20))
+        processor.process_audio_chunk(SAMPLE_RATE, frames(0, 15))
+
+        result = processor.check_and_extract_completed_sentence(
+            local_semantics_enabled=False
+        )
+        self.assertEqual(result["keyword"], "")
+        self.assertEqual(result["semantic_intent"], "unknown")
+        self.assertFalse(result["_local_semantics_applied"])
+        self.assertEqual(classifier.calls, 0)
+
+        fallback = processor.enrich_with_local_semantics(result)
+        self.assertEqual(fallback["keyword"], "邦布")
+        self.assertEqual(fallback["semantic_intent"], "praise")
+        self.assertTrue(fallback["_local_semantics_applied"])
+        self.assertEqual(classifier.calls, 1)
+
+    def test_cloud_mode_keeps_local_command_stop_safety_rule(self):
+        processor, _ = self.make_processor(transcript="邦布停下来")
+        processor.process_audio_chunk(SAMPLE_RATE, frames(3000, 20))
+        processor.process_audio_chunk(SAMPLE_RATE, frames(0, 15))
+        result = processor.check_and_extract_completed_sentence(
+            local_semantics_enabled=False
+        )
+        self.assertEqual(result["semantic_intent"], "command_stop")
+        self.assertFalse(result["_local_semantics_applied"])
+
 
 if __name__ == "__main__":
     unittest.main()

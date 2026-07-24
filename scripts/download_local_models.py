@@ -70,6 +70,18 @@ def main():
         DeepFace.build_model("Emotion")
         print(f"完成: {emotion_weight}")
 
+    sface_weight = os.path.join(
+        deepface_home, ".deepface", "weights", "face_recognition_sface_2021dec.onnx"
+    )
+    if os.path.isfile(sface_weight):
+        print(f"已存在: {sface_weight}")
+    else:
+        os.environ["DEEPFACE_HOME"] = deepface_home
+        print("下载: DeepFace SFace")
+        from deepface import DeepFace
+        DeepFace.build_model("SFace")
+        print(f"完成: {sface_weight}")
+
 
 if __name__ == "__main__":
     main()

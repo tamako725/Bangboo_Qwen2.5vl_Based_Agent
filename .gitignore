@@ -46,5 +46,15 @@ client/Ultralytics/
 /qwen3_cloud_timing_update.tar.gz
 /qwen3_cloud_tactile_fusion_update.tar.gz
 
+# Local runtime state and generated artifacts
+/runtime/
+/tmp/
+/output/
+/user_library/
+/aruco_4x4_50_id0.png
+/face_landmarker.task
+/gesture_recognizer.task
+/yolov8n.pt
+
 # macOS metadata
 .DS_Store

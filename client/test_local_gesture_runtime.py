@@ -5,7 +5,18 @@ from types import SimpleNamespace
 
 import numpy as np
 
-from local_gesture_runtime import LocalGestureRuntime, TemporalGestureFilter, arms_form_x
+from local_gesture_runtime import (
+    EMOTION_CONFIDENCE_THRESHOLD_DEFAULT,
+    EMOTION_CONFIDENCE_THRESHOLD_HAPPY,
+    EMOTION_CONFIDENCE_THRESHOLD_NEGATIVE,
+    EMOTION_CONFIDENCE_THRESHOLD_SURPRISE,
+    EMOTION_INFER_INTERVAL_SECONDS,
+    EMOTION_MODEL_NAME,
+    EMOTION_SMOOTHING_WINDOW_SECONDS,
+    LocalGestureRuntime,
+    TemporalGestureFilter,
+    arms_form_x,
+)
 
 
 def pose_landmarks(crossed=True):
@@ -24,6 +35,15 @@ def pose_landmarks(crossed=True):
 
 
 class LocalGestureTests(unittest.TestCase):
+    def test_online_emotion_configuration_matches_rule_based_b6(self):
+        self.assertEqual(EMOTION_MODEL_NAME, "enet_b2_7")
+        self.assertEqual(EMOTION_INFER_INTERVAL_SECONDS, 0.6)
+        self.assertEqual(EMOTION_SMOOTHING_WINDOW_SECONDS, 1.5)
+        self.assertEqual(EMOTION_CONFIDENCE_THRESHOLD_HAPPY, 0.6)
+        self.assertEqual(EMOTION_CONFIDENCE_THRESHOLD_SURPRISE, 0.8)
+        self.assertEqual(EMOTION_CONFIDENCE_THRESHOLD_NEGATIVE, 0.8)
+        self.assertEqual(EMOTION_CONFIDENCE_THRESHOLD_DEFAULT, 0.6)
+
     def test_crossed_forearms_form_x(self):
         self.assertTrue(arms_form_x(pose_landmarks(True)))
         self.assertFalse(arms_form_x(pose_landmarks(False)))

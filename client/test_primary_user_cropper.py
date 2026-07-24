@@ -10,15 +10,31 @@ from primary_user_cropper import (
 )
 
 
-def person(height, confidence=0.9):
+def person(height, confidence=0.9, face_area_ratio=0.2):
     return {
         "bbox": (0.0, 0.0, 100.0, float(height)),
         "area_ratio": 0.2,
+        "face_area_ratio": face_area_ratio,
         "conf": confidence,
     }
 
 
 class PrimaryUserTrackerVisionStateTests(unittest.TestCase):
+    def test_primary_selection_uses_face_area_not_body_area(self):
+        tracker = _PrimaryUserTracker()
+        large_body_without_face = {
+            "bbox": (0.0, 0.0, 300.0, 300.0), "area_ratio": 0.8,
+            "face_area_ratio": 0.0, "conf": 0.9,
+        }
+        smaller_body_with_face = {
+            "bbox": (310.0, 0.0, 450.0, 240.0), "area_ratio": 0.2,
+            "face_area_ratio": 0.03, "conf": 0.9,
+        }
+        primary = tracker.update(
+            [large_body_without_face, smaller_body_with_face], 0.01, 0.0
+        )
+        self.assertEqual(primary["bbox"], smaller_body_with_face["bbox"])
+
     def test_b4_approaching_trend(self):
         tracker = _PrimaryUserTracker()
         tracker.update([person(100)], 0.1, 0.0)
@@ -29,7 +45,7 @@ class PrimaryUserTrackerVisionStateTests(unittest.TestCase):
     def test_b4_distance_levels(self):
         tracker = _PrimaryUserTracker()
         tracker.update([person(75)], 0.1, 0.0)
-        self.assertEqual(tracker.get_distance_level(100), "near")
+        self.assertEqual(tracker.get_distance_level(), "near")
 
     def test_camera_motion_prediction_preserves_iou_track(self):
         tracker = _PrimaryUserTracker()
@@ -37,6 +53,7 @@ class PrimaryUserTrackerVisionStateTests(unittest.TestCase):
         shifted = {
             "bbox": (200.0, 0.0, 300.0, 100.0),
             "area_ratio": 0.2,
+            "face_area_ratio": 0.2,
             "conf": 0.9,
         }
         primary = tracker.update(
@@ -90,6 +107,18 @@ class CameraOcclusionDetectorTests(unittest.TestCase):
 
         self.assertTrue(is_occluded)
         self.assertEqual(debug["signals_hit"], 2)
+
+    def test_clearly_visible_primary_face_suppresses_occlusion(self):
+        detector = _CameraOcclusionDetector()
+        normal_frame = self.textured_hsv(90, 180)
+        detector.update(normal_frame, person_present=True, now=0.0)
+        dark_blurry_frame = np.zeros_like(normal_frame)
+        is_occluded, debug = detector.update(
+            dark_blurry_frame, person_present=True, now=0.1,
+            primary_user_face_area_ratio=0.02,
+        )
+        self.assertFalse(is_occluded)
+        self.assertTrue(debug["face_clearly_visible"])
 
     def test_frozen_brightness_baseline_eventually_recalibrates(self):
         detector = _CameraOcclusionDetector()

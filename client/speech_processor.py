@@ -78,11 +78,8 @@ def transcribe_with_funasr(audio_data, sample_rate):
     return text.strip()
 
 
-def analyze_speech(text):
-    keyword = ""
-    intent = "unknown"
-    emotion = ""
-
+def detect_robot_keyword(text):
+    """Normalize robot-name homophones without running local intent models."""
     keyword_variants = {
         "邦布": [
             "邦布", "帮布", "帮不", "帮部", "帮步", "邦不", "邦部", "邦步",
@@ -98,8 +95,31 @@ def analyze_speech(text):
     }
     for standard, variants in keyword_variants.items():
         if any(item in text for item in variants):
-            keyword = standard
-            break
+            return standard
+    return ""
+
+
+def detect_command_stop(text):
+    """Keep the local safety stop available even in cloud-authoritative mode."""
+    normalized_text = re.sub(r"[\s，。！？、,.!?]", "", text or "")
+    continue_phrases = ("不要停", "别停", "不能停", "不许停")
+    stop_phrases = (
+        "停下来", "停止", "停下", "停住", "停手", "暂停",
+        "别动", "不要动", "别继续", "不要继续", "到此为止", "够了",
+    )
+    return (
+        normalized_text in {"停", "停吧", "停一下", "停一停"}
+        or (
+            not any(phrase in normalized_text for phrase in continue_phrases)
+            and any(phrase in normalized_text for phrase in stop_phrases)
+        )
+    )
+
+
+def analyze_speech(text):
+    keyword = detect_robot_keyword(text)
+    intent = "unknown"
+    emotion = ""
 
     greeting_keywords = ["你好", "嗨", "哈喽", "早上好", "下午好", "晚上好", "晚安", "嗨嗨"]
     praise_keywords = ["真棒", "厉害", "漂亮", "可爱", "好棒", "牛", "赞", "优秀"]
@@ -113,23 +133,9 @@ def analyze_speech(text):
     ]
     teasing_keywords = ["哈哈", "笑死", "好玩", "逗你", "开玩笑"]
 
-    normalized_text = re.sub(r"[\s，。！？、,.!?]", "", text or "")
-    continue_phrases = ("不要停", "别停", "不能停", "不许停")
-    stop_phrases = (
-        "停下来", "停止", "停下", "停住", "停手", "暂停",
-        "别动", "不要动", "别继续", "不要继续", "到此为止", "够了",
-    )
-    is_command_stop = (
-        normalized_text in {"停", "停吧", "停一下", "停一停"}
-        or (
-            not any(phrase in normalized_text for phrase in continue_phrases)
-            and any(phrase in normalized_text for phrase in stop_phrases)
-        )
-    )
-
     # Stop commands must win over wake words and question markers. For example,
     # both "邦布停下来" and "你能停下来吗" are immediate stop requests.
-    if is_command_stop:
+    if detect_command_stop(text):
         intent = "command_stop"
     elif any(kw in text for kw in abuse_keywords):
         # 辱骂语义高于唤醒词；“邦布你真垃圾”不能因为包含名字而降级成greeting。
@@ -303,7 +309,35 @@ class SpeechProcessor:
         self.voiced_frames = 0
         self.pre_roll.clear()
 
-    def check_and_extract_completed_sentence(self):
+    def _with_local_semantics(self, result):
+        """Run the standby rule/BGE intent path for offline fallback."""
+        text = str((result or {}).get("text") or "").strip()
+        enriched = {**dict(result or {}), **analyze_speech(text)}
+        fallback_intent = enriched["intent"]
+        locally_authoritative = fallback_intent in {"command_stop", "verbal_abuse"}
+        confidence = 1.0 if locally_authoritative else 0.0
+        if self.intent_classifier is not None and not locally_authoritative:
+            try:
+                intent, confidence = self.intent_classifier.classify(text)
+                enriched["intent"] = intent
+            except Exception as exc:
+                print(f"[本地意图模型] 使用文本规则降级: {exc}")
+        enriched.update({
+            "semantic_intent": enriched["intent"],
+            "semantic_intent_confidence": round(float(confidence), 4),
+            "_local_semantics_applied": True,
+        })
+        return enriched
+
+    def enrich_with_local_semantics(self, result):
+        """Public failover hook for a sentence first prepared for the cloud."""
+        if not result or not result.get("text"):
+            return result
+        if result.get("_local_semantics_applied"):
+            return dict(result)
+        return self._with_local_semantics(result)
+
+    def check_and_extract_completed_sentence(self, local_semantics_enabled=True):
         if not self.completed_utterances:
             return None
         audio, sample_rate = self.completed_utterances.popleft()
@@ -316,19 +350,25 @@ class SpeechProcessor:
 
         normalised_text = text.strip(" 。，！？,.!?")
         if text and normalised_text not in self.FILLER_ONLY_TEXT:
-            result = analyze_speech(text)
-            fallback_intent = result["intent"]
-            locally_authoritative = fallback_intent in {"command_stop", "verbal_abuse"}
-            confidence = 1.0 if locally_authoritative else 0.0
-            if self.intent_classifier is not None and not locally_authoritative:
-                try:
-                    intent, confidence = self.intent_classifier.classify(text)
-                    result["intent"] = intent
-                except Exception as exc:
-                    print(f"[本地意图模型] 使用文本规则降级: {exc}")
+            # Cloud-authoritative mode sends raw ASR text and keeps only the
+            # safety stop detector. Robot-name/homophone interpretation, normal
+            # intent classification and EUI all belong to Qwen. The complete
+            # local keyword/rule/BGE path stays warm for failover.
+            result = {
+                "text": text,
+                "keyword": "",
+                "intent": "command_stop" if detect_command_stop(text) else "unknown",
+                "emotion": speech_emotion,
+            }
+            if local_semantics_enabled:
+                result = self._with_local_semantics(result)
+            else:
+                result.update({
+                    "semantic_intent": result["intent"],
+                    "semantic_intent_confidence": 1.0 if result["intent"] == "command_stop" else 0.0,
+                    "_local_semantics_applied": False,
+                })
             result.update({
-                "semantic_intent": result["intent"],
-                "semantic_intent_confidence": round(float(confidence), 4),
                 "emotion": speech_emotion,
                 "speech_emotion": speech_emotion,
                 "speech_detected": False,

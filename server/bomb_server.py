@@ -97,6 +97,7 @@ async def websocket_endpoint(websocket: WebSocket):
     client_ip = websocket.client.host
     print(f"客户端已连接: {client_ip}")
     previous_person_detected = False
+    previous_model_output = None
 
     if not model_ready:
         await websocket.send_json({"error": "模型加载中，请稍后重试"})
@@ -146,6 +147,15 @@ async def websocket_endpoint(websocket: WebSocket):
             keyword = data.get("keyword", "")
             intent = data.get("intent", "")
             speech_detected = bool(data.get("speech_detected", False))
+            speech_eye_contact_during_utterance = bool(
+                data.get("speech_eye_contact_during_utterance", False)
+            )
+            if speech_text and not speech_eye_contact_during_utterance:
+                print("[语音门控] 请求缺少录制期间对视凭据，忽略ASR文本")
+                speech_text = ""
+                speech_emotion = ""
+                keyword = ""
+                intent = "unknown"
             vision_context = data.get("vision_context", {})
             if not isinstance(vision_context, dict):
                 vision_context = {}
@@ -201,6 +211,15 @@ async def websocket_endpoint(websocket: WebSocket):
                 await websocket.send_json({"error": "没有图像和语音数据"})
                 continue
 
+            if not camera_active or not primary_user_detected or frame is None:
+                await websocket.send_json({"error": "大模型仅接受B线已确认的primary_user裁剪画面"})
+                for temp_path in temp_path_list:
+                    try:
+                        os.remove(temp_path)
+                    except OSError:
+                        pass
+                continue
+
             print(f"[推理] 图像={frame is not None} 历史时序帧={len(history_img_paths)} 语音检测={speech_detected} 语音文本={bool(speech_text)}")
 
             # 同步推理函数，传入时序历史帧列表
@@ -216,6 +235,7 @@ async def websocket_endpoint(websocket: WebSocket):
                     keyword=keyword,
                     intent=intent,
                     vision_context=vision_context,
+                    previous_model_output=previous_model_output,
                 )
             infer_start = time.perf_counter()
             try:
@@ -235,18 +255,6 @@ async def websocket_endpoint(websocket: WebSocket):
                 continue
             infer_cost = (time.perf_counter() - infer_start) * 1000
             decision_start = time.perf_counter()
-            # Enforce facts supplied by the camera pipeline. The VLM still
-            # decides object/scene semantics, but cannot invent a social user
-            # when YOLO reports an environment-only frame.
-            if result and camera_active and not person_detected and result.get("scene_cue") in {
-                "user_present_no_interaction", "user_appearing", "user_approaching",
-                "user_gesture_to_robot", "gentle_touch", "abrupt_touch",
-            }:
-                result.update({
-                    "scene_cue": "environment_target",
-                    "action_class": "M1",
-                    "delta_I": 0,
-                })
             # A local stop intent is authoritative, and a visual stop detected
             # by Qwen must not be downgraded to ordinary user_speaking merely
             # because speech is present in the same request.
@@ -254,45 +262,50 @@ async def websocket_endpoint(websocket: WebSocket):
                 intent == "command_stop"
                 or result.get("scene_cue") == "command_stop"
             ):
-                result.update({"scene_cue": "command_stop", "action_class": "M4"})
+                result.update({
+                    "scene_cue": "command_stop", "action_class": "M4",
+                    "speech_intent": "none",
+                    "gesture_type": "none",
+                })
             elif result and speech_text and (
                 keyword not in ("none", "", None)
                 or intent != "environmental_play"
             ):
-                result.update({"scene_cue": "user_speaking", "action_class": "M2"})
-            elif result and visual_event == "user_appearing" and result.get("scene_cue") == "user_present_no_interaction":
-                result.update({"scene_cue": "user_appearing", "action_class": "M1", "delta_I": 0})
-            elif result and camera_active and primary_user_detected and result.get("scene_cue") in {
-                "no_user", "user_present_no_interaction", "unclear_scene",
-            }:
-                # The client tracker is authoritative about the primary user.
-                # Passive presence is an M1 attention target, not an M4 idle state.
-                result.update({
-                    "scene_cue": "user_present_no_interaction",
-                    "action_class": "M1",
-                    "delta_I": 0,
-                })
+                if result.get("scene_cue") not in {
+                    "user_speaking_positive", "user_speaking_normal",
+                    "user_speaking_negative",
+                }:
+                    result.update({
+                        "scene_cue": "user_speaking_normal",
+                        "action_class": "M2",
+                        "speech_intent": "question",
+                        "gesture_type": "none",
+                    })
+                else:
+                    result["action_class"] = "M2"
             # 组装返回响应
             if result:
                 print(f"\n[模型输出] {result}")
                 action_class = result.get("action_class", "未知")
-                delta_E = result.get("delta_E", 0)
-                delta_U = result.get("delta_U", 0)
-                delta_I = result.get("delta_I", 0)
-                confidence = result.get("confidence", 0.0)
-                reason = result.get("reason", "")
+                speech_intent = result.get("speech_intent", "none")
+                gesture_type = result.get("gesture_type", "none")
 
                 response = {
                     "action": action_class,
-                    "delta_E": delta_E,
-                    "delta_U": delta_U,
-                    "delta_I": delta_I,
-                    "confidence": confidence,
-                    "reason": reason
+                    "speech_intent": speech_intent,
+                    "gesture_type": gesture_type,
                 }
                 if result.get("scene_cue"):
                     response["scene_cue"] = result["scene_cue"]
-                print(f"[动作] {action_class} | delta_E={delta_E} delta_U={delta_U} delta_I={delta_I}")
+                print(f"[动作] {action_class} | speech_intent={speech_intent} | gesture_type={gesture_type}")
+                # 每条WebSocket连接独立保留上一轮最终实际返回的大模型决策，
+                # 下一轮与历史图像一起提供给模型判断是否为同一次持续交互。
+                previous_model_output = {
+                    "scene_cue": response.get("scene_cue", "unclear_scene"),
+                    "action_class": action_class,
+                    "speech_intent": speech_intent,
+                    "gesture_type": gesture_type,
+                }
             else:
                 response = {"error": "模型推理失败"}
                 print("[错误] 模型推理失败")

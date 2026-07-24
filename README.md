@@ -1,4 +1,14 @@
-# Bangboo_Qwen3VL_Based_Agent
+# Bangboo_Qwen2.5vl_Based_Agent
+
+**当前版本：v0.3.0**
+
+## 版本变化
+
+- **0.3.0：加入用户陪伴及好感度机制**
+- **0.2.0：实现网络断联时自动降级为规则系统**
+
+> 从 v0.3.0 开始，本项目不再通过网页查看运行结果，统一改为 OpenCV 本地窗口。
+> 在线大模型和离线规则系统使用同一套画面、用户存储、EUI、好感度与熟悉度状态。
 
 ## Server 配置
 
@@ -47,21 +57,41 @@ python scripts/download_local_models.py
 python scripts/verify_offline_bundle.py
 ```
 
-把 WebSocket 地址设置为 AutoDL 的 6008 公网映射地址：
+把 WebSocket 地址设置为云端6008端口对应的公网WebSocket地址，然后启动OpenCV窗口：
 
 ```bash
 export BOMB_SERVER_URL="wss://<AutoDL公网地址>/ws"
-export BOMB_CLIENT_PORT=7864
-python client/bomb_client.py
+python client/bombu_live_demo.py
 ```
 
-浏览器访问 `http://127.0.0.1:7864/`。
+### OpenCV 本地窗口（v0.3.0起的统一展示入口）
+
+直接运行本地窗口入口。当前默认采用“云端优先、本地自动降级”模式，
+无需设置 `BOMB_CLOUD_ENABLED`：
+
+```bash
+python client/bombu_live_demo.py
+```
+
+大模型无法连接、请求超时或连接中断时，同一进程会立即切回完整本地规则；云端恢复并完成
+首次有效推理后自动重新接管。只有明确设置 `BOMB_CLOUD_ENABLED=0` 时，入口才直接运行
+`client/rule_offline/` 中从
+`Bangboo_Rule_Based_Agent v0.3.0` 逐字复制的完整主链：B线视觉、C线音频子进程、
+D线触觉/姿态子进程、决策引擎、用户匹配、好感度与熟悉度。显示层只额外处理中文字体、
+版本号与传感器状态，不参与任何感知或决策。按 `q` 或 `Esc` 退出。D线串口需要手动指定时：
+
+```bash
+export BOMBU_D_LINE_PORT=/dev/cu.usbmodem1101
+```
+
+设置 `BOMB_CLOUD_ENABLED=0` 可以强制进入纯离线链路。在线与离线共用同一个本地EUI、
+用户关系和M4状态机；切换不会重置数值、用户数据或动作循环进度。
 
 ### 本地主链与可选云端增强
 
-Mac 本地的 YOLO、MediaPipe 手势/Pose/人脸子进程、DeepFace、SenseVoice、BGE意图、
-巨响/节拍检测、触觉/IMU 和完整规则决策引擎始终运行，
-云端 Qwen3-VL 只提供复杂视觉/语义增强。所有感知回调只更新最新状态；只有固定 10Hz 的
+Mac 本地保留YOLO、MediaPipe/Pose/人脸、SenseVoice、触觉/IMU和完整离线规则代码。
+云端健康时，Qwen3-VL只输出scene_cue、M、speech_intent和gesture_type，客户端把感知标签映射为
+Rule-Based项目原有的stimulus key；断线时则立即恢复本地BGE/手势语义检测。只有固定10Hz的
 本地 tick 推进规则引擎，因此相机帧率、云端响应次数和网络延迟不会改变 EUI 的变化速度。
 WebSocket 无法连接或响应超过默认 5 秒时，客户端立即撤销云端 M 候选，但不会清空本地
 EUI、重启动画状态或暂停本地感知；断线期间每 120 秒在后台探测一次云端，恢复后只接受
@@ -74,14 +104,18 @@ EUI、重启动画状态或暂停本地感知；断线期间每 120 秒在后台
 > 云端增强M3 > 本地M2 > 云端增强M2 > 本地M1 > 本地M4
 ```
 
-本地语音完成 ASR 后会立即缓存给规则引擎，不等待云端；M2 严格沿用纯规则系统的准则：
-必须先检测到主用户，`open_palm`、关键词或 command 意图等信号持续满足 0.5 秒才确认。
+本地语音完成 ASR 后，在录音期间至少发生过一次主用户对视时才发送给云端。云端健康时，
+由Qwen输出语言语义标签；断线后本地语义模型立即接管。M2仍要求先检测到主用户，并沿用
+规则系统的确认、优先级和动作切换保护。
 持续清晰的双前臂 X 作为额外本地安全手势触发 `COMMAND_STOP`。MediaPipe 在独立进程运行，
 避免与主进程中的 FunASR/torch 原生库冲突。模型下载脚本只需运行一次，之后可完全断网启动。
 
-Qwen 的 E/U/I 不再写入本地规则引擎的 excess 状态，而是在最终输出上叠加独立的平滑层。
-默认每一维最大偏移为 ±8，约 0.45 秒半衰期追上云端目标；断线或结果过期后，以 4 秒半衰期
-回归本地值。已经由本地手势、语音、人员/距离、触觉或 IMU 确认的同一事件不会重复计数。
+Qwen不再输出E/U/I。`praise`、`greeting_with_name`、`teasing`等语义和具体手势会分别
+映射到离线系统的`intent:praise`、`intent:greeting + keyword`、`intent:teasing`、
+`gesture:open_palm/thumbs_up/victory/love_you/thumbs_down`等事件。EUI幅度、首次60%响应、分类上限、各类恢复半衰期
+以及好感度调制全部直接复用离线EUIEngine；同一手势持续保持只在首次出现时触发一次。
+大模型健康期间只暂停本地重复的语言/手势语义检测；`primary_user_detected+5`等氛围、
+表情、触觉、物理和环境EUI仍由同一个离线引擎连续推进，断线切换不会突变。
 
 云端容错参数可调整：
 
@@ -91,10 +125,7 @@ export BOMB_CLOUD_SEND_TIMEOUT_SECONDS=2
 export BOMB_CLOUD_RESPONSE_TIMEOUT_SECONDS=5
 export BOMB_CLOUD_RETRY_SECONDS=120
 export BOMB_LOCAL_TICK_SECONDS=0.1
-export BOMB_QWEN_EUI_MAX_OFFSET=8
-export BOMB_QWEN_EUI_DELTA_SCALE=4
-export BOMB_QWEN_EUI_ATTACK_HALF_LIFE=0.45
-export BOMB_QWEN_EUI_RELEASE_HALF_LIFE=4
+export BOMB_SEND_INTERVAL_SECONDS=0.7
 ```
 
 若要关闭整个本地视觉子进程，可设置 `BOMB_LOCAL_GESTURE_ENABLED=0`；只关闭较重的
@@ -140,7 +171,7 @@ export BOMB_CAMERA_FX=520.0
 export BOMB_CAMERA_FY=520.0
 export BOMB_CAMERA_CX=319.5
 export BOMB_CAMERA_CY=239.5
-python client/bomb_client.py
+python client/bombu_live_demo.py
 ```
 
 建议使用相机标定得到的 `fx/fy/cx/cy`。未设置时会按
@@ -161,7 +192,7 @@ ESP32-S3 接入 Mac 后，客户端会自动扫描串口。也可以显式配置
 
 ```bash
 export BOMB_TACTILE_PORT=/dev/cu.usbmodem1101
-python client/bomb_client.py
+python client/bombu_live_demo.py
 ```
 
 触觉和 IMU 在 Mac 本地直接进入规则融合器，不发送给 Qwen3。最终优先级沿用
@@ -169,17 +200,42 @@ python client/bomb_client.py
 如果暂时不连接硬件，可设置 `BOMB_TACTILE_ENABLED=0` 关闭本地触觉线程；本地视觉、
 语音、EUI 和动作规则仍会继续运行。
 
-M1同样由Mac本地规则决定，不接受Qwen3返回的M1。客户端复用B线的主用户选择、
-IoU追踪、0.7秒距离趋势、距离层级和摄像头遮挡检测；主要用户、用户接近、本地巨响、
+M1可由本地环境规则或Qwen的`user_exist`场景触发，本地安全、停止、M3等更高优先级信号
+始终优先。客户端复用B线的主用户选择、
+IoU追踪、0.7秒距离趋势、距离层级和摄像头遮挡检测。主用户的初选和挑战改为比较
+人脸框占整幅画面的比例（门槛0.01），身份延续仍使用人体框IoU；距离层级也改为按
+人脸面积比例划分。主要用户、用户接近、本地巨响、
 节拍起始或 environmental_play 事件按原规则触发 M1。视觉状态超过3秒未更新后自动失效。
+
+### 本地用户关系机制
+
+离线客户端现已同步 Rule-Based 项目的 B.11-B.13：使用 SFace embedding 维护最多20人的
+本地用户库，连续成为主用户30秒且期间进入过M2后才自动注册，满员时按最近交互时间
+淘汰。身份在同一主用户会话内锁定，主用户追踪版本变化后才重新裁决，避免 known 标签
+在相近样本之间抖动。
+
+每个已识别用户拥有独立的好感度（1.0~5.0）和熟悉度（累计互动时长对应1.0~1.5）。
+好感度直接复用规则引擎的 `fired_stimuli` 更新；它还会按 Rule-Based 项目相同的方向和
+幅度调制事件层刺激及其恢复半衰期。熟悉度按主用户累计存在时长计算，用户安静存在也会
+正常计时。用户关系状态会直接显示在OpenCV画面中。设置 `BOMB_FACE_ID_ENABLED=0` 可关闭人脸匹配推理；用户数据默认
+保存在启动目录下的 `user_library/`。可用以下命令查看或删除用户：
+
+```bash
+cd client
+python manage_user_library.py --list
+python manage_user_library.py --remove known01
+```
+
+在线时，以上本地机制仍是唯一的用户关系与EUI状态；Qwen3只提供语言/手势语义标签和M建议，
+不会维护另一套好感度或EUI。
 
 当前 `line_d_dev.py` 的 `being_moved` 自测尚未通过，因此 IMU 融合默认关闭，避免错误
 物理状态抢占动作。修复该回归用例后，可设置 `BOMB_IMU_ENABLED=1` 开启；压力触觉通路
 不受影响，默认启用。
 
 当前客户端会完整保留新版D线的 `shake_trigger_count` 和
-`shake_intensity_active`。持续晃动由规则引擎按2秒窗口统计强度占比，并使用独立的
-`U_shake_bonus`；停止晃动后按规则引擎的真实时间半衰期回落。物理状态超过1秒没有收到
+`shake_intensity_active`。持续晃动由规则引擎按2秒窗口统计强度占比，并触发
+`shaking_intense`事件；停止晃动后按该事件独立的真实时间半衰期回落。物理状态超过1秒没有收到
 新IMU样本会自动失效，防止串口断开后长期卡在M3。可调整：
 
 ```bash
@@ -187,8 +243,8 @@ export BOMB_PHYSICAL_STATE_STALE_SECONDS=1.0
 export BOMB_TOUCH_EVENT_LATCH_SECONDS=0.2
 ```
 
-压力触觉的 `tap/pat/hold` 只选择M3，不再被转换成语音意图修改EUI；M3动画的持续播放
-仍由 `decision_engine.py` 的 `ActionSelector` 保护。摄像头持续遮挡超过规则文件定义的
+压力触觉的 `tap/pat/hold` 会按规则系统统一触发一次`touch` EUI/好感度事件并选择M3；
+M3动画的持续播放仍由 `decision_engine.py` 的 `ActionSelector` 保护。摄像头持续遮挡超过规则文件定义的
 `COVER_CAMERA_M3_MIN_SECONDS` 后同样进入M3，并由本地规则独占该事件的EUI更新。
 遮挡检测与最新版 `line_b_dev.py` 对齐：只使用亮度骤降、清晰度骤降和肤色占比三项
 图像信号投票，连续检测不到人仅作为调试信息，不再参与投票；遮挡导致亮度基线冻结
@@ -204,7 +260,8 @@ export BOMB_TOUCH_EVENT_LATCH_SECONDS=0.2
 cd client
 ../.client-venv311/bin/python -m unittest \
   test_decision_fusion test_primary_user_cropper test_speech_processor test_offline_audio_features \
-  test_head_pose_stabilizer test_cloud_resilience test_local_gesture_runtime
+  test_head_pose_stabilizer test_cloud_resilience test_local_gesture_runtime test_user_relationships \
+  test_json_compat test_opencv_live_demo
 ```
 
 macOS 原生 MediaPipe 子进程烟雾测试需要图形上下文：
@@ -215,10 +272,5 @@ BOMB_RUN_MEDIAPIPE_SMOKE=1 ../.client-venv311/bin/python -m unittest \
   test_local_gesture_runtime.LocalGestureTests.test_worker_starts_and_processes_a_frame
 ```
 
-点击摄像头和麦克风的“录制”。网页会显示：
-
-- 语音转写与关键词
-- 本地规则与 Qwen3-VL 增强融合后的动作决策结果
-- YOLO、SenseVoice、图片编码、云端解码、模型推理、决策、网络和端到端耗时
-
-按 `Ctrl+C` 停止客户端或服务端。
+运行后OpenCV窗口会直接显示摄像头画面、传感器状态、ASR文本、M及其原因、EUI及其原因、
+用户好感度、熟悉度和累计陪伴时长。按 `q` 或 `Esc` 关闭窗口；服务端使用 `Ctrl+C` 停止。

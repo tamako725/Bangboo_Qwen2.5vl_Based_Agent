@@ -8,6 +8,72 @@ from vllm import LLM, SamplingParams
 
 SERVER_DIR = os.path.dirname(os.path.abspath(__file__))
 PROJECT_DIR = os.path.dirname(SERVER_DIR)
+VALID_SCENE_CUES = {
+    "user_speaking_positive", "user_speaking_normal", "user_speaking_negative",
+    "user_gesture_positive", "user_gesture_normal", "user_gesture_negative",
+    "command_stop", "user_exist", "unclear_scene",
+}
+SPEECH_INTENTS_BY_SCENE = {
+    "user_speaking_positive": {"praise", "touch_affection"},
+    "user_speaking_normal": {
+        "greeting", "greeting_with_name", "question",
+        "emotional_disclosure", "goodbye",
+    },
+    "user_speaking_negative": {"teasing", "verbal_abuse"},
+}
+GESTURE_TYPES_BY_SCENE = {
+    "user_gesture_positive": {"open_palm", "thumbs_up", "victory", "love_you"},
+    "user_gesture_normal": {"other"},
+    "user_gesture_negative": {"thumbs_down"},
+}
+
+
+def normalize_model_result(parsed):
+    """Enforce the current scene-cue contract before fusion."""
+    if not isinstance(parsed, dict):
+        return None
+    result = dict(parsed)
+    if result.get("scene_cue") not in VALID_SCENE_CUES:
+        result.update({
+            "scene_cue": "unclear_scene",
+            "action_class": "M4",
+            "speech_intent": "none",
+            "gesture_type": "none",
+        })
+    elif result.get("scene_cue") == "user_exist":
+        result.update({
+            "action_class": "M1",
+            "speech_intent": "none",
+            "gesture_type": "none",
+        })
+    elif result.get("scene_cue", "").startswith("user_speaking_"):
+        result["action_class"] = "M2"
+        result["gesture_type"] = "none"
+        allowed = SPEECH_INTENTS_BY_SCENE[result["scene_cue"]]
+        if result.get("speech_intent") not in allowed:
+            result["speech_intent"] = {
+                "user_speaking_positive": "praise",
+                "user_speaking_normal": "question",
+                "user_speaking_negative": "verbal_abuse",
+            }[result["scene_cue"]]
+    elif result.get("scene_cue", "").startswith("user_gesture_"):
+        result.update({"action_class": "M2", "speech_intent": "none"})
+        allowed = GESTURE_TYPES_BY_SCENE[result["scene_cue"]]
+        if result.get("gesture_type") not in allowed:
+            # 不把不确定手势强行解释为正面或负面；无效组合统一降为中性。
+            result.update({
+                "scene_cue": "user_gesture_normal",
+                "gesture_type": "other",
+            })
+    elif result.get("scene_cue") == "command_stop":
+        result.update({"action_class": "M4", "speech_intent": "none", "gesture_type": "none"})
+    elif result.get("scene_cue") == "unclear_scene":
+        result.update({
+            "action_class": "M4",
+            "speech_intent": "none",
+            "gesture_type": "none",
+        })
+    return result
 
 def load_system_prompt():
     prompt_path = os.environ.get("BOMB_SYSTEM_PROMPT", os.path.join(SERVER_DIR, "bomb_action_system_prompt.txt"))
@@ -18,7 +84,7 @@ def load_system_prompt():
 
 def build_user_message(current_image_path, history_image_paths, prev_E, prev_U, prev_I,
                        speech_text="", speech_emotion="", keyword="", intent="",
-                       vision_context=None):
+                       vision_context=None, previous_model_output=None):
     content = []
     
     # 先加载时序历史帧（时间更早），再加载当前帧（最新），时序顺序严格区分
@@ -37,10 +103,11 @@ def build_user_message(current_image_path, history_image_paths, prev_E, prev_U, 
         "keyword": keyword,
         "intent": intent,
         "vision_context": vision_context or {},
-        "image_description": "图像可能是主用户裁剪或完整环境画面。先依据vision_context判断输入类型。任意单帧清楚看到面向机器人/镜头的手掌、明确指向或展示物体即可判定手势，不要求跨帧运动；时序图像主要用于识别相机或裁剪框造成的全局抖动，全局画面位移本身不是手势。",
+        "image_description": "图像是B线选出的primary_user人体检测框裁剪。手势按交互语义归类：打招呼类动作=open_palm，夸奖类动作=thumbs_up，开心愉悦类动作=victory，示爱或宠爱类动作=love_you，不友好动作=thumbs_down；中性或无法可靠归类的动作输出user_gesture_normal+other。没有有效语音或明确gesture时输出user_exist；全局画面位移本身不是手势。",
         "prev_E": prev_E,
         "prev_U": prev_U,
-        "prev_I": prev_I
+        "prev_I": prev_I,
+        "previous_model_output": previous_model_output or None,
     }
     
     content.append({"type": "text", "text": f"用户输入：{json.dumps(user_input, ensure_ascii=False)}"})
@@ -78,24 +145,16 @@ def clean_response(response):
     try:
         parsed = json.loads(cleaned)
         parsed.setdefault("scene_cue", "unclear_scene")
-        parsed.setdefault("confidence", 0.8)
-        return parsed
+        return normalize_model_result(parsed)
     except (json.JSONDecodeError, TypeError):
         action_match = re.search(r'M[1-4]', response)
-        delta_E_match = re.search(r'delta_E\s*[=:]\s*(-?\d+)', response)
-        delta_U_match = re.search(r'delta_U\s*[=:]\s*(-?\d+)', response)
-        delta_I_match = re.search(r'delta_I\s*[=:]\s*(-?\d+)', response)
-        
+
         if action_match:
-            return {
+            return normalize_model_result({
                 "scene_cue": "unclear_scene",
                 "action_class": action_match.group(),
-                "delta_E": int(delta_E_match.group(1)) if delta_E_match else 0,
-                "delta_U": int(delta_U_match.group(1)) if delta_U_match else 0,
-                "delta_I": int(delta_I_match.group(1)) if delta_I_match else 0,
-                "confidence": 0.5,
-                "reason": "正则匹配提取"
-            }
+                "speech_intent": "none",
+            })
         return None
 
 def process_image(frame, temp_dir=None):
@@ -159,7 +218,8 @@ def initialize(model_name="Qwen3-VL-4B-Instruct", model_dir=None):
 
 def run_bomb_pipeline(current_frame_path, prev_E=35, prev_U=15, prev_I=40,
                       history_image_paths=None, speech_text="", speech_emotion="",
-                      keyword="", intent="", vision_context=None):
+                      keyword="", intent="", vision_context=None,
+                      previous_model_output=None):
     global _llm, _system_prompt, _sampling_params
     
     if _llm is None:
@@ -171,6 +231,7 @@ def run_bomb_pipeline(current_frame_path, prev_E=35, prev_U=15, prev_I=40,
     user_content = build_user_message(
         image_path, history_image_paths, prev_E, prev_U, prev_I,
         speech_text, speech_emotion, keyword, intent, vision_context,
+        previous_model_output,
     )
     
     messages = [

@@ -20,6 +20,10 @@ REQUIRED = {
         MODEL_DIR, "deepface_home", ".deepface", "weights",
         "facial_expression_model_weights.h5",
     ),
+    "SFace用户匹配": os.path.join(
+        MODEL_DIR, "deepface_home", ".deepface", "weights",
+        "face_recognition_sface_2021dec.onnx",
+    ),
     "SenseVoice": os.path.join(MODEL_DIR, "SenseVoiceSmall", "model.pt"),
     "BGE意图": os.path.join(MODEL_DIR, "bge-small-zh-v1.5", "config.json"),
 }

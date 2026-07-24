@@ -24,9 +24,11 @@ os.environ.setdefault(
 HEIGHT_WINDOW_SECONDS = 0.7
 TREND_GROWTH_THRESHOLD = 1.15
 TREND_SHRINK_THRESHOLD = 0.87
-DISTANCE_LEVEL_TOO_CLOSE = 0.90
-DISTANCE_LEVEL_NEAR = 0.70
-DISTANCE_LEVEL_MID = 0.50
+FACE_AREA_THRESHOLD = 0.01
+YOLO_INFERENCE_IMGSZ = 416
+DISTANCE_LEVEL_TOO_CLOSE = 0.50
+DISTANCE_LEVEL_NEAR = 0.10
+DISTANCE_LEVEL_MID = 0.02
 
 OCCLUSION_BRIGHTNESS_DROP_RATIO = 0.5
 OCCLUSION_BLUR_VARIANCE_THRESHOLD = 50.0
@@ -104,15 +106,15 @@ class _PrimaryUserTracker:
             return "leaving"
         return "stable"
 
-    def get_distance_level(self, frame_height):
-        if self.primary is None or frame_height <= 0:
+    def get_distance_level(self):
+        if self.primary is None:
             return "unknown"
-        height_ratio = max(0.0, self.primary["bbox"][3] - self.primary["bbox"][1]) / frame_height
-        if height_ratio > DISTANCE_LEVEL_TOO_CLOSE:
+        face_area_ratio = self.primary.get("face_area_ratio", 0.0)
+        if face_area_ratio > DISTANCE_LEVEL_TOO_CLOSE:
             return "too_close"
-        if height_ratio > DISTANCE_LEVEL_NEAR:
+        if face_area_ratio > DISTANCE_LEVEL_NEAR:
             return "near"
-        if height_ratio > DISTANCE_LEVEL_MID:
+        if face_area_ratio > DISTANCE_LEVEL_MID:
             return "mid"
         return "far"
 
@@ -125,10 +127,13 @@ class _PrimaryUserTracker:
                 "bbox": predicted_primary_bbox,
                 "area_ratio": _area_ratio(predicted_primary_bbox, width, height),
             }
-        candidates = [p for p in persons if p["area_ratio"] > area_threshold]
+        candidates = [
+            p for p in persons
+            if p.get("face_area_ratio", 0.0) > area_threshold
+        ]
         if self.primary is None:
             if candidates:
-                self.primary = max(candidates, key=lambda p: p["area_ratio"])
+                self.primary = max(candidates, key=lambda p: p["face_area_ratio"])
                 self._reset_height_history()
                 if allow_height_update:
                     self._push_height_sample(self.primary["bbox"], now)
@@ -147,7 +152,7 @@ class _PrimaryUserTracker:
         if self.lost_since is not None:
             if now - self.lost_since < self.lost_tolerance:
                 return self.primary
-            self.primary = max(candidates, key=lambda p: p["area_ratio"], default=None)
+            self.primary = max(candidates, key=lambda p: p["face_area_ratio"], default=None)
             self.lost_since = None
             self.switch_candidate = None
             self.switch_candidate_since = None
@@ -159,9 +164,10 @@ class _PrimaryUserTracker:
         challengers = [
             p for p in candidates
             if p["bbox"] != self.primary["bbox"]
-            and p["area_ratio"] > self.primary["area_ratio"] * self.switch_margin
+            and p["face_area_ratio"]
+            > self.primary.get("face_area_ratio", 0.0) * self.switch_margin
         ]
-        challenger = max(challengers, key=lambda p: p["area_ratio"], default=None)
+        challenger = max(challengers, key=lambda p: p["face_area_ratio"], default=None)
         if challenger is None:
             self.switch_candidate = None
             self.switch_candidate_since = None
@@ -190,7 +196,8 @@ class _CameraOcclusionDetector:
         self.detection_fail_streak = 0
         self._baseline_frozen_since = None
 
-    def update(self, frame, person_present, now, camera_moving=False):
+    def update(self, frame, person_present, now, camera_moving=False,
+               primary_user_face_area_ratio=0.0):
         self.detection_fail_streak = 0 if person_present else self.detection_fail_streak + 1
         gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
         brightness = float(gray.mean())
@@ -221,7 +228,8 @@ class _CameraOcclusionDetector:
             blur_variance < OCCLUSION_BLUR_VARIANCE_THRESHOLD,
             skin_ratio > OCCLUSION_SKIN_RATIO_THRESHOLD,
         ))
-        is_occluded = signals_hit >= OCCLUSION_MIN_SIGNALS
+        face_clearly_visible = primary_user_face_area_ratio > FACE_AREA_THRESHOLD
+        is_occluded = signals_hit >= OCCLUSION_MIN_SIGNALS and not face_clearly_visible
         if not is_occluded:
             self._baseline_frozen_since = None
             alpha = OCCLUSION_BASELINE_EMA_ALPHA
@@ -242,6 +250,7 @@ class _CameraOcclusionDetector:
             "signals_hit": signals_hit,
             # Debug only: absence of a person is no longer an occlusion vote.
             "detection_fail_streak": self.detection_fail_streak,
+            "face_clearly_visible": face_clearly_visible,
         }
 
 
@@ -255,6 +264,7 @@ class PrimaryUserCropper:
         self._model = None
         self._tracker = _PrimaryUserTracker()
         self._occlusion_detector = _CameraOcclusionDetector()
+        self._face_scout = None
         self._lock = threading.Lock()
 
     def _load_model(self):
@@ -267,6 +277,45 @@ class PrimaryUserCropper:
             from ultralytics import YOLO
             self._model = YOLO(self.model_path)
 
+    def _load_face_scout(self):
+        if self._face_scout is not None:
+            return
+        cv2_data = getattr(cv2, "data", None)
+        cascade_dir = getattr(cv2_data, "haarcascades", "")
+        if not cascade_dir:
+            return
+        scout = cv2.CascadeClassifier(os.path.join(
+            cascade_dir, "haarcascade_frontalface_default.xml"
+        ))
+        self._face_scout = None if scout.empty() else scout
+
+    def _detect_candidate_faces(self, frame, boxes):
+        self._load_face_scout()
+        if self._face_scout is None:
+            return [None] * len(boxes)
+        frame_height, frame_width = frame.shape[:2]
+        detected = []
+        for body_bbox in boxes:
+            x1, y1, x2, y2 = (
+                max(0, int(body_bbox[0])), max(0, int(body_bbox[1])),
+                min(frame_width, int(body_bbox[2])),
+                min(frame_height, int(body_bbox[3])),
+            )
+            crop = frame[y1:y2, x1:x2]
+            if crop.size == 0:
+                detected.append(None)
+                continue
+            gray = cv2.cvtColor(crop, cv2.COLOR_BGR2GRAY)
+            faces = self._face_scout.detectMultiScale(
+                gray, scaleFactor=1.1, minNeighbors=5, minSize=(24, 24)
+            )
+            if len(faces) == 0:
+                detected.append(None)
+                continue
+            fx, fy, fw, fh = max(faces, key=lambda item: item[2] * item[3])
+            detected.append((x1 + fx, y1 + fy, x1 + fx + fw, y1 + fy + fh))
+        return detected
+
     def crop(self, frame, now=None, camera_motion_homography=None,
              camera_moving=False):
         if frame is None or frame.size == 0:
@@ -275,15 +324,34 @@ class PrimaryUserCropper:
             now = now if now is not None else time.monotonic()
             self._load_model()
             height, width = frame.shape[:2]
-            results = self._model(frame, classes=[0], conf=self.confidence, verbose=False)
-            persons = []
+            results = self._model(
+                frame, classes=[0], conf=self.confidence,
+                imgsz=YOLO_INFERENCE_IMGSZ, verbose=False,
+            )
+            raw_persons = []
             for box in results[0].boxes:
                 bbox = tuple(box.xyxy[0].tolist())
-                persons.append({
+                raw_persons.append({
                     "bbox": bbox,
                     "area_ratio": _area_ratio(bbox, width, height),
                     "conf": float(box.conf[0].item()),
                 })
+            eligible = [person for person in raw_persons if person["area_ratio"] > self.area_threshold]
+            face_boxes = self._detect_candidate_faces(
+                frame, [person["bbox"] for person in eligible]
+            )
+            for person, face_bbox in zip(eligible, face_boxes):
+                person["face_bbox"] = face_bbox
+                person["face_area_ratio"] = (
+                    _area_ratio(face_bbox, width, height) if face_bbox else 0.0
+                )
+            persons = []
+            eligible_ids = {id(person) for person in eligible}
+            for person in raw_persons:
+                if id(person) not in eligible_ids:
+                    person["face_bbox"] = None
+                    person["face_area_ratio"] = 0.0
+                persons.append(person)
             predicted_primary_bbox = None
             if camera_motion_homography is not None and self._tracker.primary is not None:
                 predicted_primary_bbox = transform_bbox(
@@ -292,14 +360,18 @@ class PrimaryUserCropper:
             person_present = bool(persons)
             primary = self._tracker.update(
                 persons,
-                self.area_threshold,
+                FACE_AREA_THRESHOLD,
                 now,
                 predicted_primary_bbox=predicted_primary_bbox,
                 frame_size=(width, height),
                 allow_height_update=not camera_moving,
             )
+            primary_face_area_ratio = (
+                primary.get("face_area_ratio", 0.0) if primary is not None else 0.0
+            )
             is_occluded, occlusion_debug = self._occlusion_detector.update(
-                frame, person_present, now, camera_moving=camera_moving
+                frame, person_present, now, camera_moving=camera_moving,
+                primary_user_face_area_ratio=primary_face_area_ratio,
             )
             vision_state = {
                 "person_present": person_present,
@@ -307,8 +379,10 @@ class PrimaryUserCropper:
                 "primary_user_track_id": (
                     f"user_{self._tracker.identity_version}" if primary is not None else "none"
                 ),
+                "primary_user_identity_version": self._tracker.identity_version,
                 "distance_trend": self._tracker.get_distance_trend(),
-                "distance_level": self._tracker.get_distance_level(height),
+                "distance_level": self._tracker.get_distance_level(),
+                "primary_user_face_area_ratio": primary_face_area_ratio,
                 "gesture": "cover_camera" if is_occluded else "none",
                 "eye_contact": False,
                 "face_emotion": "unknown",
@@ -318,6 +392,21 @@ class PrimaryUserCropper:
                 "camera_moving": camera_moving,
                 "motion_compensated": camera_motion_homography is not None,
                 "confidence": primary.get("conf", 0.0) if primary is not None else 0.0,
+                "detected_persons": [
+                    {
+                        "bbox": [float(value) for value in person["bbox"]],
+                        "face_bbox": (
+                            [float(value) for value in person["face_bbox"]]
+                            if person.get("face_bbox") is not None else None
+                        ),
+                        "face_area_ratio": float(person.get("face_area_ratio", 0.0)),
+                        "confidence": float(person.get("conf", 0.0)),
+                        "is_primary": bool(
+                            primary is not None and person["bbox"] == primary["bbox"]
+                        ),
+                    }
+                    for person in persons
+                ],
             }
             if primary is None:
                 return CropResult(None, None, vision_state=vision_state)

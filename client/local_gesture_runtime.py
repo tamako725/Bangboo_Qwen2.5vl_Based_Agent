@@ -22,6 +22,24 @@ GESTURE_LABELS = {
     "ILoveYou": "love_you",
 }
 
+# Exact B.6 emotion configuration from Bangboo_Rule_Based_Agent/line_b_dev.py.
+EMOTION_MODEL_NAME = "enet_b2_7"
+EMOTION_INFER_INTERVAL_SECONDS = 0.6
+EMOTION_SMOOTHING_WINDOW_SECONDS = 1.5
+EMOTION_CONFIDENCE_THRESHOLD_HAPPY = 0.6
+EMOTION_CONFIDENCE_THRESHOLD_SURPRISE = 0.8
+EMOTION_CONFIDENCE_THRESHOLD_NEGATIVE = 0.8
+EMOTION_CONFIDENCE_THRESHOLD_DEFAULT = 0.6
+_HSEMOTION_LABEL_MAP = {
+    "Anger": "angry",
+    "Disgust": "disgust",
+    "Fear": "fear",
+    "Happiness": "happy",
+    "Neutral": "neutral",
+    "Sadness": "sad",
+    "Surprise": "surprise",
+}
+
 
 def _candidate_model_path(env_name, filename):
     configured = os.environ.get(env_name, "").strip()
@@ -143,8 +161,35 @@ def _face_bbox(landmarks, width, height, margin=0.1):
     return max(0, int(x1 - dx)), max(0, int(y1 - dy)), min(width, int(x2 + dx)), min(height, int(y2 + dy))
 
 
+def _eye_centers(landmarks, width, height, offset_x=0, offset_y=0):
+    try:
+        left = (
+            (landmarks[33].x + landmarks[133].x) * width / 2 - offset_x,
+            (landmarks[33].y + landmarks[133].y) * height / 2 - offset_y,
+        )
+        right = (
+            (landmarks[362].x + landmarks[263].x) * width / 2 - offset_x,
+            (landmarks[362].y + landmarks[263].y) * height / 2 - offset_y,
+        )
+        return left, right
+    except (IndexError, AttributeError):
+        return None
+
+
+def _align_face_by_eyes(face_crop, eye_points):
+    import cv2
+    left, right = eye_points
+    center = (face_crop.shape[1] / 2.0, face_crop.shape[0] / 2.0)
+    angle = math.degrees(math.atan2(right[1] - left[1], right[0] - left[0]))
+    matrix = cv2.getRotationMatrix2D(center, angle, 1.0)
+    return cv2.warpAffine(
+        face_crop, matrix, (face_crop.shape[1], face_crop.shape[0]),
+        flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE,
+    )
+
+
 def _worker(frame_queue, result_queue, gesture_model_path, pose_model_path,
-            face_model_path, min_score, emotion_enabled):
+            face_model_path, min_score, emotion_enabled, identity_enabled):
     try:
         matplotlib_cache = os.path.join(
             os.path.dirname(os.path.abspath(__file__)), "model_cache", "matplotlib"
@@ -152,6 +197,7 @@ def _worker(frame_queue, result_queue, gesture_model_path, pose_model_path,
         os.makedirs(matplotlib_cache, exist_ok=True)
         os.environ.setdefault("MPLCONFIGDIR", matplotlib_cache)
         import cv2
+        import numpy as np
         import mediapipe as mediapipe
         from mediapipe.tasks import python as mp_tasks
         from mediapipe.tasks.python import vision as mp_vision
@@ -191,8 +237,17 @@ def _worker(frame_queue, result_queue, gesture_model_path, pose_model_path,
                 min_tracking_confidence=0.5,
             )
             face_landmarker = mp_vision.FaceLandmarker.create_from_options(face_options)
-        deepface = None
+        emotion_recognizer = None
         if emotion_enabled:
+            try:
+                from hsemotion_onnx.facial_emotions import HSEmotionRecognizer
+                emotion_recognizer = HSEmotionRecognizer(model_name=EMOTION_MODEL_NAME)
+            except Exception as exc:
+                result_queue.put({
+                    "status": "warning", "warning": f"emotion_unavailable:{exc}"
+                })
+        deepface = None
+        if identity_enabled:
             try:
                 deepface_home = os.path.expanduser(os.environ.get(
                     "BOMB_DEEPFACE_HOME",
@@ -204,11 +259,13 @@ def _worker(frame_queue, result_queue, gesture_model_path, pose_model_path,
                 from deepface import DeepFace
                 deepface = DeepFace
             except Exception as exc:
-                result_queue.put({"status": "warning", "warning": f"emotion_unavailable:{exc}"})
+                result_queue.put({
+                    "status": "warning", "warning": f"face_identity_unavailable:{exc}"
+                })
         result_queue.put({
             "status": "ready", "pose_available": pose_landmarker is not None,
             "face_available": face_landmarker is not None,
-            "emotion_available": deepface is not None,
+            "emotion_available": emotion_recognizer is not None,
         })
     except Exception as exc:
         result_queue.put({"status": "error", "error": f"{type(exc).__name__}: {exc}"})
@@ -219,6 +276,7 @@ def _worker(frame_queue, result_queue, gesture_model_path, pose_model_path,
     emotion_votes = deque()
     current_emotion = "unknown"
     last_emotion_at = 0.0
+    last_identity_at = 0.0
     previous_timestamp_ms = 0
     while True:
         message = frame_queue.get()
@@ -226,6 +284,7 @@ def _worker(frame_queue, result_queue, gesture_model_path, pose_model_path,
             break
         frame = message["frame"]
         captured_at = float(message["captured_at"])
+        face_area_scale = float(message.get("face_area_scale", 1.0))
         timestamp_ms = max(previous_timestamp_ms + 1, int(captured_at * 1000))
         previous_timestamp_ms = timestamp_ms
         rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
@@ -247,42 +306,91 @@ def _worker(frame_queue, result_queue, gesture_model_path, pose_model_path,
             if pose_result.pose_landmarks:
                 raw_x = arms_form_x(pose_result.pose_landmarks[0])
         face_detected, eye_contact, face_pose = False, False, None
+        face_embedding, identity_face_crop, local_face_area_ratio = None, None, 0.0
         if face_landmarker is not None:
             face_result = face_landmarker.detect_for_video(mp_image, timestamp_ms)
             if face_result.face_landmarks:
                 face_detected = True
                 landmarks = face_result.face_landmarks[0]
                 height, width = frame.shape[:2]
+                face_x1, face_y1, face_x2, face_y2 = _face_bbox(landmarks, width, height)
+                local_face_area_ratio = (
+                    max(0, face_x2 - face_x1) * max(0, face_y2 - face_y1)
+                    / float(width * height)
+                )
                 raw_eye, face_pose = compute_eye_contact(landmarks, width, height)
                 eye_votes.append((captured_at, raw_eye))
                 while eye_votes and captured_at - eye_votes[0][0] > 0.5:
                     eye_votes.popleft()
                 eye_contact = sum(value for _, value in eye_votes) > len(eye_votes) / 2
-                if deepface is not None and captured_at - last_emotion_at >= 0.6:
+                if (
+                    emotion_recognizer is not None
+                    and captured_at - last_emotion_at >= EMOTION_INFER_INTERVAL_SECONDS
+                ):
                     last_emotion_at = captured_at
                     label = "unknown"
-                    x1, y1, x2, y2 = _face_bbox(landmarks, width, height)
-                    face_crop = frame[y1:y2, x1:x2]
+                    face_crop = frame[face_y1:face_y2, face_x1:face_x2]
                     if face_crop.size:
                         try:
-                            analyzed = deepface.analyze(
-                                img_path=face_crop, actions=["emotion"],
-                                detector_backend="skip", enforce_detection=False,
+                            face_rgb = cv2.cvtColor(face_crop, cv2.COLOR_BGR2RGB)
+                            raw_label, scores = emotion_recognizer.predict_emotions(
+                                face_rgb, logits=False
                             )
-                            analyzed = analyzed[0] if isinstance(analyzed, list) else analyzed
-                            probabilities = analyzed["emotion"]
-                            dominant = max(probabilities, key=probabilities.get)
-                            if float(probabilities[dominant]) >= 60.0:
+                            dominant = _HSEMOTION_LABEL_MAP.get(raw_label, "unknown")
+                            confidence = float(np.max(scores))
+                            if dominant == "happy":
+                                threshold = EMOTION_CONFIDENCE_THRESHOLD_HAPPY
+                            elif dominant == "surprise":
+                                threshold = EMOTION_CONFIDENCE_THRESHOLD_SURPRISE
+                            elif dominant in ("sad", "angry", "fear", "disgust"):
+                                threshold = EMOTION_CONFIDENCE_THRESHOLD_NEGATIVE
+                            else:
+                                threshold = EMOTION_CONFIDENCE_THRESHOLD_DEFAULT
+                            if confidence >= threshold:
                                 label = dominant
                         except Exception as exc:
                             result_queue.put({"status": "warning", "warning": f"emotion_error:{exc}"})
                     emotion_votes.append((captured_at, label))
-                    while emotion_votes and captured_at - emotion_votes[0][0] > 1.5:
+                    while (
+                        emotion_votes
+                        and captured_at - emotion_votes[0][0]
+                        > EMOTION_SMOOTHING_WINDOW_SECONDS
+                    ):
                         emotion_votes.popleft()
                     counts = {}
                     for _, item in emotion_votes:
                         counts[item] = counts.get(item, 0) + 1
                     current_emotion = max(counts, key=counts.get) if counts else "unknown"
+                if (
+                    identity_enabled and deepface is not None
+                    and local_face_area_ratio * face_area_scale >= 0.02
+                    and captured_at - last_identity_at >= 1.0
+                ):
+                    last_identity_at = captured_at
+                    identity_face_crop = frame[face_y1:face_y2, face_x1:face_x2].copy()
+                    if identity_face_crop.size:
+                        try:
+                            eyes = _eye_centers(
+                                landmarks, width, height,
+                                offset_x=face_x1, offset_y=face_y1,
+                            )
+                            aligned = (
+                                _align_face_by_eyes(identity_face_crop, eyes)
+                                if eyes is not None else identity_face_crop
+                            )
+                            represented = deepface.represent(
+                                img_path=aligned,
+                                model_name="SFace",
+                                detector_backend="skip" if eyes is not None else "centerface",
+                                enforce_detection=False,
+                            )
+                            face_embedding = represented[0]["embedding"]
+                        except Exception as exc:
+                            result_queue.put({
+                                "status": "warning",
+                                "warning": f"face_identity_error:{exc}",
+                            })
+                            identity_face_crop = None
             else:
                 while eye_votes and captured_at - eye_votes[0][0] > 0.5:
                     eye_votes.popleft()
@@ -298,6 +406,9 @@ def _worker(frame_queue, result_queue, gesture_model_path, pose_model_path,
             "face_emotion": current_emotion if face_detected else "unknown",
             "eye_contact": eye_contact,
             "face_head_pose": face_pose,
+            "primary_user_face_area_ratio": local_face_area_ratio * face_area_scale,
+            "_face_embedding": face_embedding,
+            "_face_crop_bgr": identity_face_crop,
         }
         try:
             result_queue.put_nowait(result)
@@ -344,16 +455,22 @@ class LocalGestureRuntime:
             args=(self._frames, self._results, self.gesture_model_path, self.pose_model_path,
                   self.face_model_path, float(os.environ.get("BOMB_GESTURE_MIN_SCORE", "0.6")),
                   os.environ.get("BOMB_FACE_EMOTION_ENABLED", "1").lower()
+                  not in {"0", "false", "no", "off"},
+                  os.environ.get("BOMB_FACE_ID_ENABLED", "1").lower()
                   not in {"0", "false", "no", "off"}),
             daemon=True,
         )
         self._process.start()
         self.status = "starting"
 
-    def submit(self, frame, captured_at):
+    def submit(self, frame, captured_at, face_area_scale=1.0):
         if self._process is None or not self._process.is_alive() or frame is None:
             return
-        message = {"frame": frame, "captured_at": float(captured_at)}
+        message = {
+            "frame": frame,
+            "captured_at": float(captured_at),
+            "face_area_scale": float(face_area_scale),
+        }
         try:
             self._frames.put_nowait(message)
         except queue.Full:

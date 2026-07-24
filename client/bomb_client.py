@@ -13,8 +13,10 @@ import tempfile
 import warnings
 from collections import deque
 from cloud_resilience import CloudResilienceState
+from cloud_speech_gate import EyeContactDuringSpeechGate
 from decision_fusion import LocalDecisionFusion
 from head_pose_stabilizer import HeadPoseStabilizer, JsonHeadPoseProvider
+from json_compat import dumps as json_dumps
 from local_gesture_runtime import LocalGestureRuntime
 from primary_user_cropper import PrimaryUserCropper
 from speech_processor import SpeechProcessor, warmup_offline_audio_models
@@ -34,7 +36,7 @@ os.environ["FUNASR_CACHE_DIR"] = MODEL_CACHE_DIR
 
 SERVER_URL = os.environ.get(
     "BOMB_SERVER_URL",
-    "wss://uu1073577-rxs0-97fca3f0.westd.seetacloud.com:8443/ws",
+    "wss://uu1083020-eeac-8c6f4038.weste.seetacloud.com:8443/ws",
 )
 
 latest_frame = None
@@ -48,6 +50,7 @@ frame_lock = threading.Lock()
 audio_lock = threading.Lock()
 ws_connected = False
 cloud_status = "local_only"
+cloud_retry_at = 0.0
 frame_id = 0
 primary_user_cropper = PrimaryUserCropper(YOLO_MODEL_PATH)
 local_gesture_runtime = LocalGestureRuntime()
@@ -67,7 +70,8 @@ speech_processor = SpeechProcessor(
     end_silence_ms=int(os.environ.get("BOMB_VAD_END_SILENCE_MS", "400")),
     min_voiced_ms=int(os.environ.get("BOMB_VAD_MIN_VOICED_MS", "500")),
 )
-FRAME_SEND_INTERVAL_SECONDS = float(os.environ.get("BOMB_SEND_INTERVAL_SECONDS", "1.0"))
+cloud_speech_gate = EyeContactDuringSpeechGate()
+FRAME_SEND_INTERVAL_SECONDS = float(os.environ.get("BOMB_SEND_INTERVAL_SECONDS", "0.7"))
 CLOUD_RETRY_INTERVAL_SECONDS = float(os.environ.get("BOMB_CLOUD_RETRY_SECONDS", "120"))
 CLOUD_CONNECT_TIMEOUT_SECONDS = float(os.environ.get("BOMB_CLOUD_CONNECT_TIMEOUT_SECONDS", "3"))
 CLOUD_SEND_TIMEOUT_SECONDS = float(os.environ.get("BOMB_CLOUD_SEND_TIMEOUT_SECONDS", "2"))
@@ -131,7 +135,41 @@ def prepare_stabilized_history_frame(sample, current_pose, current_crop_box,
 
 def publish_fused_result(snapshot):
     global latest_result_display
-    latest_result_display = json.dumps(snapshot, ensure_ascii=False, indent=2)
+    latest_result_display = json_dumps(snapshot, ensure_ascii=False, indent=2)
+
+
+def cloud_model_healthy():
+    return bool(decision_fusion is not None and decision_fusion.is_cloud_available())
+
+
+def cloud_retry_seconds(now=None):
+    """Seconds until the next background cloud probe, for the OpenCV status line."""
+    now = time.monotonic() if now is None else float(now)
+    if ws_connected or cloud_status in {"probing", "verifying", "enhanced"}:
+        return 0
+    return max(0, int(np.ceil(cloud_retry_at - now)))
+
+
+def handoff_speech_to_local(speech_data, reason="cloud_unavailable"):
+    """Enrich one cloud-prepared ASR sentence and hand it to offline rules."""
+    if (
+        decision_fusion is None
+        or not speech_data
+        or not speech_data.get("text")
+        or speech_data.get("_local_semantics_applied")
+    ):
+        return None
+    local_result = speech_processor.enrich_with_local_semantics(speech_data)
+    if local_result.get("semantic_intent") == "command_stop":
+        snapshot = decision_fusion.accept_command_stop(local_result)
+    else:
+        snapshot = decision_fusion.accept_audio_state(local_result)
+    publish_fused_result(snapshot)
+    print(
+        f"[云端转本地] {reason}，已对本句补做本地语义并交给规则引擎: "
+        f"{local_result['text']} | 意图={local_result.get('semantic_intent', 'unknown')}"
+    )
+    return local_result
 
 
 def local_decision_loop():
@@ -180,15 +218,18 @@ def handle_tactile_status(status):
 async def send_frames():
     global ws_connected, cloud_status, frame_id, latest_frame
     global latest_result_display, latest_timing_display
+    global cloud_retry_at
     resilience = CloudResilienceState(CLOUD_RETRY_INTERVAL_SECONDS)
     
     while True:
+        inflight_speech_data = None
         now = time.monotonic()
         if not resilience.should_probe(now):
             await asyncio.sleep(min(1.0, resilience.seconds_until_probe(now)))
             continue
         resilience.probing()
         cloud_status = "probing"
+        cloud_retry_at = 0.0
         try:
             async with websockets.connect(
                 SERVER_URL,
@@ -198,14 +239,19 @@ async def send_frames():
                 close_timeout=2,
             ) as ws:
                 ws_connected = True
+                cloud_retry_at = 0.0
                 resilience.connected(time.monotonic())
-                cloud_status = "enhanced"
-                if decision_fusion is not None:
-                    publish_fused_result(decision_fusion.set_cloud_available(True))
-                print("✅ 云端增强已连接；Mac 本地规则主链持续运行")
-                
+                cloud_status = "verifying"
+                print("✅ 云端连接已建立，等待首次有效推理确认模型健康")
+                next_cycle_at = time.monotonic()
                 while True:
-                    await asyncio.sleep(FRAME_SEND_INTERVAL_SECONDS)
+                    # Pace request starts at 0.7s rather than sleeping 0.7s
+                    # after each response. Requests remain strictly sequential:
+                    # if one inference exceeds the interval, the next cycle
+                    # begins immediately after that response without piling up.
+                    await asyncio.sleep(max(0.0, next_cycle_at - time.monotonic()))
+                    cycle_started_at = time.monotonic()
+                    next_cycle_at = cycle_started_at + FRAME_SEND_INTERVAL_SECONDS
                     
                     frame_id += 1
                     current_frame = None
@@ -221,7 +267,10 @@ async def send_frames():
                         "person_detected": False,
                         "frame_age_seconds": None,
                     }
-                    speech_data = {"text": "", "emotion": "", "keyword": "", "intent": ""}
+                    speech_data = {
+                        "text": "", "emotion": "", "keyword": "", "intent": "",
+                        "_eye_contact_during_utterance": False,
+                    }
                     speech_detected = False
                     encode_start = time.perf_counter()
                     
@@ -243,15 +292,29 @@ async def send_frames():
                         elif latest_frame is not None:
                             latest_frame = None
                             frame_history.clear()
-                        # 当前帧已经单独放在 image 中，历史序列不能重复包含它。
-                        # 人物动作保留2张过去帧；环境全景只需1张过去帧，避免视觉token超限。
-                        history_limit = 2 if latest_vision_mode == "primary_user_crop" else 1
-                        history_samples = [
-                            sample
-                            for sample in frame_history
-                            if now - sample["captured_at"] <= CAMERA_STALE_AFTER_SECONDS
-                            and sample["captured_at"] < latest_frame_timestamp
-                        ][-history_limit:]
+                        primary_user_active = bool(
+                            camera_active
+                            and current_frame is not None
+                            and vision_context.get("primary_user_detected", False)
+                            and vision_context.get("visual_mode") == "primary_user_crop"
+                        )
+                        if not primary_user_active:
+                            history_samples = []
+                        else:
+                            # 大模型只接收主用户人体框：当前帧之外最多补两张历史裁剪帧。
+                            history_samples = [
+                                sample
+                                for sample in frame_history
+                                if now - sample["captured_at"] <= CAMERA_STALE_AFTER_SECONDS
+                                and sample["captured_at"] < latest_frame_timestamp
+                                and sample["visual_mode"] == "primary_user_crop"
+                            ][-2:]
+
+                    if not primary_user_active:
+                        # 语音事件发生时没有主用户，不允许稍后在另一位主用户出现后补发。
+                        with audio_lock:
+                            pending_speech_events.clear()
+                        continue
 
                     # Frames are already transport-sized. Encode outside the locks so
                     # camera callbacks are not blocked by JPEG/Base64 work.
@@ -315,6 +378,9 @@ async def send_frames():
                     message["speech_detected"] = speech_detected
                     if speech_data["text"]:
                         message["speech_text"] = speech_data["text"]
+                        message["speech_eye_contact_during_utterance"] = bool(
+                            speech_data.get("_eye_contact_during_utterance", False)
+                        )
                         if speech_data.get("emotion"):
                             message["speech_emotion"] = speech_data["emotion"]
                         if speech_data.get("keyword"):
@@ -325,9 +391,12 @@ async def send_frames():
                     encode_cost = (time.perf_counter() - encode_start) * 1000
                     
                     try:
+                        inflight_speech_data = (
+                            dict(speech_data) if speech_data.get("text") else None
+                        )
                         request_start = time.perf_counter()
                         await asyncio.wait_for(
-                            ws.send(json.dumps(message)),
+                            ws.send(json_dumps(message)),
                             timeout=CLOUD_SEND_TIMEOUT_SECONDS,
                         )
                         
@@ -357,8 +426,13 @@ async def send_frames():
                                     audio_state=speech_data if speech_data.get("text") else None,
                                 )
                             )
+                            cloud_status = "enhanced"
                         else:
-                            latest_result_display = json.dumps(response, ensure_ascii=False, indent=2)
+                            latest_result_display = json_dumps(
+                                response, ensure_ascii=False, indent=2
+                            )
+                            cloud_status = "enhanced"
+                        inflight_speech_data = None
                         latest_timing_display = (
                             f"1. YOLO人物检测/裁剪: {timing['client_yolo_preprocess_ms']:.2f} ms\n"
                             f"2. FunASR语音感知（最近一次）: {timing['client_audio_asr_ms']:.2f} ms\n"
@@ -371,10 +445,14 @@ async def send_frames():
                         )
                         
                         if "action" in response:
-                            if "delta_E" in response:
-                                print(f"[服务器返回] 动作: {response['action']} | delta_E={response['delta_E']} delta_U={response['delta_U']} delta_I={response['delta_I']}")
-                            else:
-                                print(f"[服务器返回] 动作: {response['action']} | E={response['E']} U={response['U']} I={response['I']}")
+                            # 当前云端只负责scene/M/语言与手势语义，不再返回
+                            # E/U/I或delta_E/U/I；EUI由本地离线规则计算。
+                            print(
+                                f"[服务器返回] 动作: {response['action']} | "
+                                f"scene_cue={response.get('scene_cue', 'unclear_scene')} | "
+                                f"speech_intent={response.get('speech_intent', 'none')} | "
+                                f"gesture_type={response.get('gesture_type', 'none')}"
+                            )
                         else:
                             print(f"[服务器返回] {response}")
                     
@@ -387,8 +465,12 @@ async def send_frames():
             ws_connected = False
             resilience.failed(time.monotonic(), e)
             cloud_status = "local_only"
+            cloud_retry_at = time.monotonic() + CLOUD_RETRY_INTERVAL_SECONDS
             if decision_fusion is not None:
                 publish_fused_result(decision_fusion.set_cloud_available(False))
+            if inflight_speech_data is not None:
+                handoff_speech_to_local(inflight_speech_data, reason=type(e).__name__)
+                inflight_speech_data = None
             print(
                 f"⚠️ 云端增强不可用，Mac 本地链无缝接管；"
                 f"{CLOUD_RETRY_INTERVAL_SECONDS:.0f}秒后后台重试: {e}"
@@ -439,8 +521,23 @@ def video_callback(img):
         "interesting_event": False,
     }
     gesture_frame = crop_result.image if crop_result.image is not None else None
-    local_gesture_runtime.submit(gesture_frame, captured_at)
+    crop_area_ratio = 1.0
+    if crop_result.bbox is not None:
+        bx1, by1, bx2, by2 = crop_result.bbox
+        frame_height, frame_width = frame_bgr.shape[:2]
+        crop_area_ratio = (
+            max(0, bx2 - bx1) * max(0, by2 - by1)
+            / float(frame_width * frame_height)
+        )
+    local_gesture_runtime.submit(
+        gesture_frame, captured_at, face_area_scale=crop_area_ratio
+    )
     gesture_state = local_gesture_runtime.latest(captured_at)
+    observed_face_area_ratio = float(
+        gesture_state.get("primary_user_face_area_ratio", 0.0) or 0.0
+    )
+    if observed_face_area_ratio > 0:
+        vision_state["primary_user_face_area_ratio"] = observed_face_area_ratio
     vision_state = {
         **vision_state,
         "hand_gesture": gesture_state.get("hand_gesture", "none"),
@@ -450,7 +547,16 @@ def video_callback(img):
         "face_emotion": gesture_state.get("face_emotion", "unknown"),
         "eye_contact": bool(gesture_state.get("eye_contact", False)),
         "face_head_pose": gesture_state.get("face_head_pose"),
+        "_face_embedding": gesture_state.get("_face_embedding"),
+        "_face_crop_bgr": gesture_state.get("_face_crop_bgr"),
     }
+    public_vision_state = {
+        key: value for key, value in vision_state.items() if not key.startswith("_")
+    }
+    cloud_speech_gate.observe_vision(
+        primary_user_detected=vision_state.get("primary_user_detected", False),
+        eye_contact=vision_state.get("eye_contact", False),
+    )
     output_frame = crop_result.image if person_detected else frame_bgr
     output_frame = resize_frame(output_frame)
     visual_mode = "primary_user_crop" if person_detected else "environment_scene"
@@ -463,7 +569,7 @@ def video_callback(img):
         latest_frame_timestamp = captured_at
         latest_vision_mode = visual_mode
         latest_person_detected = person_detected
-        latest_vision_state = vision_state
+        latest_vision_state = public_vision_state
         # 推入时序滑动窗口，自动淘汰最早帧，最多存3帧
         frame_history.append({
             "captured_at": captured_at,
@@ -488,6 +594,12 @@ def audio_callback(audio):
     sample_rate, data = audio
     
     detected = speech_processor.process_audio_chunk(sample_rate, data)
+    vision_snapshot = latest_vision_state
+    completed_cloud_eligibility = cloud_speech_gate.observe_speech(
+        detected,
+        primary_user_detected=vision_snapshot.get("primary_user_detected", False),
+        eye_contact=vision_snapshot.get("eye_contact", False),
+    )
     audio_observation = speech_processor.consume_audio_observation()
     if decision_fusion is not None:
         decision_fusion.accept_audio_observation(audio_observation)
@@ -503,23 +615,38 @@ def audio_callback(audio):
     # This is normally a no-op. ASR runs only after the VAD state machine has
     # observed enough trailing silence to emit a complete utterance event.
     asr_start = time.perf_counter()
-    result = speech_processor.check_and_extract_completed_sentence()
+    use_local_semantics = not cloud_model_healthy()
+    result = speech_processor.check_and_extract_completed_sentence(
+        local_semantics_enabled=use_local_semantics
+    )
     if result:
         asr_cost = (time.perf_counter() - asr_start) * 1000
         with audio_lock:
-            pending_speech_events.append({**result, "_captured_at": time.monotonic()})
+            if completed_cloud_eligibility is True:
+                pending_speech_events.append({
+                    **result,
+                    "_captured_at": time.monotonic(),
+                    "_eye_contact_during_utterance": True,
+                })
             latest_audio_asr_ms = asr_cost
             latest_transcript_display = result["text"]
             latest_keyword_display = result["keyword"]
-        if decision_fusion is not None:
-            snapshot = decision_fusion.accept_audio_state(result)
+        if completed_cloud_eligibility is not True:
+            print("[云端语音门控] 本句录制期间未检测到与主用户对视，不传输ASR文本")
+        if decision_fusion is not None and result.get("semantic_intent") == "command_stop":
+            # Safety stop remains local even while Qwen owns ordinary speech.
+            snapshot = decision_fusion.accept_command_stop(result)
             publish_fused_result(snapshot)
             fused = snapshot["fused_decision"]
-            if result.get("intent") == "command_stop":
-                print(
-                    f"[本地停止指令] {result['text']} -> "
-                    f"{fused['action_code']} ({fused['action_name']})"
-                )
+            print(
+                f"[本地停止指令] {result['text']} -> "
+                f"{fused['action_code']} ({fused['action_name']})"
+            )
+        elif decision_fusion is not None and result.get("_local_semantics_applied"):
+            snapshot = decision_fusion.accept_audio_state(result)
+            publish_fused_result(snapshot)
+        elif decision_fusion is not None:
+            print("[云端语义接管] 本句跳过本地规则意图/BGE与本地ASR-EUI事件")
         print(f"[语音整句] {result['text']} | 关键词={result['keyword']} | 意图={result['intent']}")
 
 def start_ws_thread():
@@ -532,7 +659,7 @@ def main():
     print(f"启动邦布实时客户端（时序3帧动态手势版）...")
     print(f"服务器地址: {SERVER_URL}")
     print(f"模型缓存目录: {MODEL_CACHE_DIR}")
-    print("语音引擎: 本地 SenseVoice（ASR + 语音情绪）/ BGE意图")
+    print("语音引擎: SenseVoice持续提供ASR；BGE/文本规则仅在云端不可用时推理")
     print(
         f"VAD: min_rms={speech_processor.min_rms:.0f}, "
         f"end_silence={speech_processor.end_silence_frames * speech_processor.frame_duration_ms}ms, "
@@ -552,7 +679,7 @@ def main():
     if os.environ.get("BOMB_OFFLINE_AUDIO_WARMUP", "1").lower() not in {
         "0", "false", "no", "off"
     }:
-        print("加载本地 SenseVoice 与 BGE 模型...")
+        print("预加载本地 SenseVoice 与 BGE 备用模型（云端健康时BGE不推理）...")
         warmup_offline_audio_models()
         print("✅ 本地语音与意图模型加载完成")
     threading.Thread(target=local_decision_loop, daemon=True).start()
